@@ -1,7 +1,4 @@
-// ============================================================================
-// FILE 4 DARI 5: modules_cell_physio_gen.js
-// Mencakup Bab 3 (Sel & Klasifikasi), Bab 4 (Fisiologi), Bab 5 (Genetika & Ekologi)
-// ============================================================================
+
 
 window.MODULES_CELL_PHYSIO_GEN = {
   // ==========================================================================
@@ -11,8 +8,8 @@ window.MODULES_CELL_PHYSIO_GEN = {
     category: 'cell',
     title: '🔬 Osmosis & Plasmolisis Sel Tumbuhan (Rhoeo discolor)',
     state: {
-      solution: 'isotonic', // 'hypotonic' | 'isotonic' | 'hypertonic'
-      turgor: 1.0           // 0.45 (plasmolisis) .. 1.0 (isotonik) .. 1.15 (turgid)
+      solution: 'isotonic',
+      turgor: 1.0
     },
     init(s) {
       s.solution = 'isotonic';
@@ -48,31 +45,29 @@ window.MODULES_CELL_PHYSIO_GEN = {
       helpers.setFeedback(
         `Transpor Pasif Osmosis: ${statusTxt}`,
         s.solution === 'hypertonic'
-          ? 'Karena cairan di luar sel lebih pekat (potensial air rendah), air di dalam vakuola ungu keluar secara osmosis sehingga sitoplasma menyusut dan membran plasma terlepas dari dinding sel (Plasmolisis).'
+          ? `<b>Mekanisme Plasmolisis:</b> Larutan gula pekat memiliki konsentrasi zat terlarut lebih tinggi (<b>potensial air rendah</b>) daripada cairan sel. Molekul air berosmosis keluar menembus membran semipermeabel sehingga vakuola antosianin menyusut dan <b>membran plasma terlepas dari dinding sel selulosa</b>.`
           : s.solution === 'hypotonic'
-          ? 'Air dari luar masuk ke dalam vakuola yang lebih pekat sehingga sel menggembung dan menekan dinding sel (tekanan turgor), namun sel tidak pecah karena terlindungi dinding selulosa.'
-          : 'Potensial air di dalam dan di luar sel sama besar sehingga laju air masuk dan keluar seimbang.'
+          ? `<b>Kondisi Turgid:</b> Akuades memiliki potensial air lebih tinggi daripada sitoplasma sehingga air berosmosis masuk ke vakuola. Sel membengkak dan menimbulkan <b>tekanan turgor</b> terhadap dinding sel kaku (sel tumbuhan tidak lisis/pecah karena ditahan dinding selulosa).`
+          : `<b>Kondisi Isotonik (Setimbang Dinamis):</b> Konsentrasi zat terlarut di dalam vakuola sama dengan lingkungan luar sehingga laju molekul air yang masuk dan keluar sel sama besar.`
       );
     },
     draw(ctx, w, h, s, helpers) {
-      const mx = w * 0.5, my = h * 0.46;
-      helpers.drawMicroscopeLens(ctx, mx, my, 125, 'Epidermis Bawah Daun Rhoeo discolor (400x)', () => {
+      const mx = w * 0.5, my = h * 0.43;
+      helpers.drawMicroscopeLens(ctx, mx, my, 118, 'Epidermis Bawah Daun Rhoeo discolor (400x)', () => {
         const cols = [-1, 0, 1];
         const rows = [-1, 0, 1];
         cols.forEach(c => {
           rows.forEach(r => {
-            const cellX = mx + c * 74;
-            const cellY = my + r * 54;
-            // Dinding Sel Kaku (Selulosa)
+            const cellX = mx + c * 70;
+            const cellY = my + r * 50;
             ctx.strokeStyle = '#34d399';
             ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.roundRect(cellX - 34, cellY - 24, 68, 48, 6);
+            ctx.roundRect(cellX - 32, cellY - 22, 64, 44, 6);
             ctx.stroke();
 
-            // Membran Plasma & Vakuola Ungu (Antosianin) menyusut saat plasmolisis
-            const vw = Math.min(62, 60 * s.turgor);
-            const vh = Math.min(42, 40 * s.turgor);
+            const vw = Math.min(58, 56 * s.turgor);
+            const vh = Math.min(38, 36 * s.turgor);
             ctx.fillStyle = 'rgba(168, 85, 247, 0.72)';
             ctx.beginPath();
             ctx.roundRect(cellX - vw / 2, cellY - vh / 2, vw, vh, s.turgor < 0.7 ? 14 : 5);
@@ -93,7 +88,7 @@ window.MODULES_CELL_PHYSIO_GEN = {
     category: 'cell',
     title: '🧬 Laboratorium Klasifikasi 5 Kingdom (Whittaker)',
     state: {
-      kingdom: 'monera' // 'monera' | 'protista' | 'fungi' | 'plantae' | 'animalia'
+      kingdom: 'monera'
     },
     init(s) { s.kingdom = 'monera'; },
     renderControls(s) {
@@ -122,15 +117,14 @@ window.MODULES_CELL_PHYSIO_GEN = {
       helpers.setMeters('Tipe Sel', d[0], 'Dinding Sel', d[1], 'Organisasi Sel', d[2], d[3]);
       helpers.pushChart(s.kingdom === 'monera' ? 20 : s.kingdom === 'protista' ? 40 : s.kingdom === 'fungi' ? 60 : s.kingdom === 'plantae' ? 80 : 100, 75);
       helpers.setFeedback(
-        `Kingdom ${s.kingdom.toUpperCase()} — ${d[3]}`,
-        `Ciri utama: ${d[0]}, dinding sel tersusun atas ${d[1]}, dan merupakan organisme ${d[2]}.`
+        `Sistem Klasifikasi 5 Kingdom (R.H. Whittaker) — ${s.kingdom.toUpperCase()}`,
+        `<b>Kriteria Taksonomi Utama:</b> (1) Struktur sel: <b>${d[0]}</b>. (2) Komposisi dinding sel: <b>${d[1]}</b>. (3) Tingkat organisasi tubuh: <b>${d[2]}</b>. Contoh organisme: <i>${d[3]}</i>.`
       );
     },
     draw(ctx, w, h, s, helpers) {
-      const mx = w * 0.5, my = h * 0.46;
-      helpers.drawMicroscopeLens(ctx, mx, my, 120, `Struktur Sel Kingdom ${s.kingdom.toUpperCase()}`, () => {
+      const mx = w * 0.5, my = h * 0.43;
+      helpers.drawMicroscopeLens(ctx, mx, my, 115, `Struktur Sel Kingdom ${s.kingdom.toUpperCase()}`, () => {
         if (s.kingdom === 'monera') {
-          // Sel Prokariotik: DNA nukleoid tersebar tanpa membran inti + flagela
           ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4;
           ctx.beginPath(); ctx.roundRect(mx - 65, my - 30, 130, 60, 30); ctx.stroke();
           ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2;
@@ -138,12 +132,10 @@ window.MODULES_CELL_PHYSIO_GEN = {
           ctx.strokeStyle = '#94a3b8';
           ctx.beginPath(); ctx.moveTo(mx + 65, my); ctx.quadraticCurveTo(mx + 90, my - 15, mx + 105, my + 8); ctx.stroke();
         } else if (s.kingdom === 'protista') {
-          // Paramecium bersilia dengan vakuola kontraktil & inti
           ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.ellipse(mx, my, 75, 32, -0.2, 0, Math.PI * 2); ctx.stroke();
           ctx.fillStyle = '#c084fc'; ctx.beginPath(); ctx.arc(mx - 10, my, 13, 0, Math.PI * 2); ctx.fill();
         } else if (s.kingdom === 'fungi') {
-          // Sel hifa bersekat dengan dinding kitin & banyak inti
           ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 4;
           ctx.beginPath(); ctx.roundRect(mx - 85, my - 26, 170, 52, 12); ctx.stroke();
           ctx.beginPath(); ctx.moveTo(mx, my - 26); ctx.lineTo(mx, my + 26); ctx.stroke();
@@ -151,7 +143,6 @@ window.MODULES_CELL_PHYSIO_GEN = {
           ctx.beginPath(); ctx.arc(mx - 42, my, 10, 0, Math.PI * 2); ctx.fill();
           ctx.beginPath(); ctx.arc(mx + 42, my, 10, 0, Math.PI * 2); ctx.fill();
         } else if (s.kingdom === 'plantae') {
-          // Sel tumbuhan segi enam kaku + kloroplas hijau + vakuola besar
           ctx.strokeStyle = '#34d399'; ctx.lineWidth = 5;
           ctx.strokeRect(mx - 70, my - 55, 140, 110);
           ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
@@ -160,7 +151,6 @@ window.MODULES_CELL_PHYSIO_GEN = {
           ctx.beginPath(); ctx.ellipse(mx + 48, my - 30, 11, 6, 0.3, 0, Math.PI * 2); ctx.fill();
           ctx.beginPath(); ctx.ellipse(mx - 52, my + 32, 11, 6, -0.3, 0, Math.PI * 2); ctx.fill();
         } else {
-          // Sel hewan lentur tanpa dinding sel dengan nukleus pusat & mitokondria
           ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.arc(mx, my, 68, 0, Math.PI * 2); ctx.stroke();
           ctx.fillStyle = '#f43f5e';
@@ -182,7 +172,7 @@ window.MODULES_CELL_PHYSIO_GEN = {
     },
     init(s) { s.step = 0; },
     renderControls(s) {
-      const specs = ['Lumut Daun (Bryophyta)', 'Tumbuhan Paku (Pteridophyta)', 'Melinjo (Gymnospermae)', 'Mangga (Angiospermae)'];
+      const specs = ['Lumut Daun', 'Tumbuhan Paku', 'Melinjo (Gymnos)', 'Mangga (Angios)'];
       return `
         <div class="section-title">3. Pilih Spesimen Tumbuhan Uji</div>
         <div class="btn-row" style="margin-bottom:6px;">
@@ -210,37 +200,35 @@ window.MODULES_CELL_PHYSIO_GEN = {
       helpers.pushChart((s.step + 1) * 33, (s.specimenIdx + 1) * 25);
       helpers.setFeedback(
         `Identifikasi Taksonomi: ${s.step >= 2 ? cur[2] : 'Sedang Menelusuri Kunci Dikotom...'}`,
-        'Kunci determinasi membandingkan dua ciri berlawanan (dikotom) secara bertahap hingga ditemukan takson dan nama ilmiah (Binomial Nomenklatur) yang tepat.'
+        `<b>Aturan Binomial Nomenklatur (Carolus Linnaeus):</b> Nama ilmiah terdiri dari 2 kata bahasa Latin; kata pertama menunjukkan <b>Genus</b> (diawali huruf kapital) dan kata kedua menunjukkan <b>penunjuk spesies</b> (huruf kecil), ditulis miring atau digarisbawahi terpisah.`
       );
     },
     draw(ctx, w, h, s) {
-      const cx = w * 0.5, cy = h * 0.44;
+      const cx = w * 0.5, cy = h * 0.42;
       ctx.textAlign = 'center';
-      ctx.font = 'bold 13px Segoe UI';
 
-      // Bagan Pohon Kunci Dikotom Interaktif
       const nodes = [
-        { x: cx, y: cy - 85, txt: '1. Organisme Kingdom Plantae', active: true },
-        { x: cx - 135, y: cy - 15, txt: '1a. Tidak Berpembuluh', active: s.specimenIdx === 0 },
+        { x: cx, y: cy - 82, txt: '1. Organisme Kingdom Plantae', active: true },
+        { x: cx - 135, y: cy - 15, txt: '1a. Tidak Berpembuluh (Atracheophyta)', active: s.specimenIdx === 0 },
         { x: cx + 135, y: cy - 15, txt: '1b. Berpembuluh (Tracheophyta)', active: s.specimenIdx > 0 },
-        { x: cx + 45, y: cy + 55, txt: '2a. Berspora (Paku)', active: s.specimenIdx === 1 && s.step >= 1 },
-        { x: cx + 215, y: cy + 55, txt: '2b. Berbiji (Spermatophyta)', active: s.specimenIdx >= 2 && s.step >= 1 }
+        { x: cx + 45, y: cy + 52, txt: '2a. Berspora (Paku)', active: s.specimenIdx === 1 && s.step >= 1 },
+        { x: cx + 215, y: cy + 52, txt: '2b. Berbiji (Spermatophyta)', active: s.specimenIdx >= 2 && s.step >= 1 }
       ];
 
       ctx.strokeStyle = 'rgba(148,163,184,0.4)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(cx, cy - 70); ctx.lineTo(cx - 135, cy - 30);
-      ctx.moveTo(cx, cy - 70); ctx.lineTo(cx + 135, cy - 30);
-      ctx.moveTo(cx + 135, cy); ctx.lineTo(cx + 45, cy + 40);
-      ctx.moveTo(cx + 135, cy); ctx.lineTo(cx + 215, cy + 40);
+      ctx.moveTo(cx, cy - 66); ctx.lineTo(cx - 135, cy - 30);
+      ctx.moveTo(cx, cy - 66); ctx.lineTo(cx + 135, cy - 30);
+      ctx.moveTo(cx + 135, cy); ctx.lineTo(cx + 45, cy + 36);
+      ctx.moveTo(cx + 135, cy); ctx.lineTo(cx + 215, cy + 36);
       ctx.stroke();
 
       nodes.forEach(n => {
         ctx.fillStyle = n.active ? '#0284c7' : '#1e293b';
         ctx.strokeStyle = n.active ? '#34d399' : '#475569';
         ctx.beginPath();
-        ctx.roundRect(n.x - 95, n.y - 16, 190, 32, 8);
+        ctx.roundRect(n.x - 102, n.y - 16, 204, 32, 8);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = '#ffffff';
@@ -257,8 +245,8 @@ window.MODULES_CELL_PHYSIO_GEN = {
     category: 'physio',
     title: '🫀 Fisiologi Jantung 4 Ruang & Monitor EKG',
     state: {
-      activity: 1,     // 1: Istirahat, 2: Jalan Cepat, 3: Lari Sprint
-      plaque: 0,       // 0..70% penyumbatan arteri koroner
+      activity: 1,
+      plaque: 0,
       beatPhase: 0
     },
     init(s) {
@@ -285,10 +273,9 @@ window.MODULES_CELL_PHYSIO_GEN = {
       const dia = Math.round(75 + (s.activity - 1) * 8 + s.plaque * 0.4);
 
       s.beatPhase += (bpm / 60) * dt * Math.PI * 2;
-      // Gelombang EKG sintetis (P - QRS - T)
       const p = s.beatPhase % (Math.PI * 2);
       let ecg = Math.sin(p) * 8;
-      if (p > 2.2 && p < 2.6) ecg = 95; // Puncak gelombang R (kontraksi ventrikel)
+      if (p > 2.2 && p < 2.6) ecg = 95;
       else if (p >= 2.6 && p < 2.9) ecg = 15;
 
       helpers.setMeters(
@@ -299,35 +286,46 @@ window.MODULES_CELL_PHYSIO_GEN = {
       );
       helpers.pushChart(ecg, bpm / 2);
       helpers.setFeedback(
-        `Peredaran Darah Ganda Manusia (${bpm} BPM | ${sys}/${dia} mmHg)`,
-        'Bilik kiri (ventrikel sinister) memompa darah kaya O₂ ke seluruh tubuh melalui aorta, sedangkan bilik kanan memompa darah kaya CO₂ menuju paru-paru.'
+        `Sistem Peredaran Darah Ganda Tertutup (${bpm} BPM | ${sys}/${dia} mmHg)`,
+        `<b>Siklus Jantung (Sistol & Diastol):</b> (1) <b>Peredaran Darah Kecil:</b> Bilik kanan → arteri pulmonalis → paru-paru → vena pulmonalis → serambi kiri. (2) <b>Peredaran Darah Besar:</b> Bilik kiri (otot paling tebal) memompa darah kaya O₂ ke seluruh tubuh melalui <b>aorta</b>. Gelombang <b>QRS</b> pada grafik EKG menunjukkan depolarisasi (kontraksi) bilik jantung.`
       );
     },
     draw(ctx, w, h, s) {
-      const cx = w * 0.5, cy = h * 0.45;
+      const cx = w * 0.5, cy = h * 0.43;
       const pulse = 1 + Math.sin(s.beatPhase) * 0.08;
+      const valveOpen = Math.sin(s.beatPhase) > 0;
 
       ctx.save();
       ctx.translate(cx, cy);
       ctx.scale(pulse, pulse);
 
-      // Jantung 4 Ruang (Kanan layar = Jantung Kiri kaya O2 merah; Kiri layar = Jantung Kanan kaya CO2 biru)
-      // Serambi & Bilik Kanan (Kaya CO2)
+      // Jantung Kanan (Darah kaya CO2)
       ctx.fillStyle = '#1d4ed8';
-      ctx.beginPath(); ctx.roundRect(-85, -70, 80, 55, 16); ctx.fill();
-      ctx.beginPath(); ctx.roundRect(-85, -10, 80, 90, 22); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(-85, -70, 80, 52, 16); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(-85, -10, 80, 88, 22); ctx.fill();
 
-      // Serambi & Bilik Kiri (Kaya O2)
+      // Jantung Kiri (Darah kaya O2)
       ctx.fillStyle = '#dc2626';
-      ctx.beginPath(); ctx.roundRect(5, -70, 80, 55, 16); ctx.fill();
-      ctx.beginPath(); ctx.roundRect(5, -10, 80, 90, 22); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(5, -70, 80, 52, 16); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(5, -10, 80, 88, 22); ctx.fill();
+
+      // Katup Trikuspidalis & Bikuspidalis membuka-menutup dinamis
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 3.5;
+      const vAng = valveOpen ? 0.5 : 0;
+      ctx.beginPath();
+      ctx.moveTo(-65, -14); ctx.lineTo(-45, -14 + vAng * 14);
+      ctx.moveTo(-25, -14); ctx.lineTo(-45, -14 + vAng * 14);
+      ctx.moveTo(25, -14); ctx.lineTo(45, -14 + vAng * 14);
+      ctx.moveTo(65, -14); ctx.lineTo(45, -14 + vAng * 14);
+      ctx.stroke();
 
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 10.5px Segoe UI';
       ctx.textAlign = 'center';
-      ctx.fillText('Serambi Kanan', -45, -40);
+      ctx.fillText('Serambi Kanan', -45, -42);
       ctx.fillText('Bilik Kanan (CO₂)', -45, 38);
-      ctx.fillText('Serambi Kiri', 45, -40);
+      ctx.fillText('Serambi Kiri', 45, -42);
       ctx.fillText('Bilik Kiri (O₂)', 45, 38);
       ctx.restore();
     }
@@ -340,7 +338,7 @@ window.MODULES_CELL_PHYSIO_GEN = {
     category: 'physio',
     title: '🫁 Mekanisme Pernapasan & Spirometer Paru-Paru',
     state: {
-      breathMode: 'tidal', // 'tidal' (500 mL) | 'deep' (Kapasitas Vital 4500 mL)
+      breathMode: 'tidal',
       phase: 0
     },
     init(s) { s.phase = 0; },
@@ -367,45 +365,42 @@ window.MODULES_CELL_PHYSIO_GEN = {
       );
       helpers.pushChart(vol / 60, isInhale ? 75 : 30);
       helpers.setFeedback(
-        `Spirometer Digital: ${isInhale ? 'Inspirasi (Udara Masuk)' : 'Ekspirasi (Udara Keluar)'}`,
-        'Saat otot diafragma berkontraksi (mendatar), volume rongga dada membesar sehingga tekanan udara paru-paru turun di bawah tekanan atmosfer dan udara masuk ke alveolus.'
+        `Spirometer Digital: ${isInhale ? 'Fase Inspirasi (Udara Masuk)' : 'Fase Ekspirasi (Udara Keluar)'}`,
+        `<b>Mekanisme Pernapasan Perut:</b> Pada fase <b>inspirasi</b>, otot diafragma berkontraksi (mendatar), volume rongga dada membesar, tekanan intrapulmonal turun menjadi ~758 mmHg (&lt; 760 mmHg atmosfer), sehingga udara mengalir masuk hingga ke <b>alveolus</b> untuk berdifusi dengan kapiler darah.`
       );
     },
     draw(ctx, w, h, s) {
-      const cx = w * 0.5, cy = h * 0.44;
+      const cx = w * 0.5, cy = h * 0.42;
       const expand = (Math.sin(s.phase) + 1) / 2;
       const scale = 0.85 + expand * (s.breathMode === 'tidal' ? 0.12 : 0.32);
 
-      // Trakea & Bronkus
       ctx.strokeStyle = '#94a3b8';
       ctx.lineWidth = 10;
       ctx.beginPath();
-      ctx.moveTo(cx, cy - 110);
-      ctx.lineTo(cx, cy - 45);
+      ctx.moveTo(cx, cy - 105);
+      ctx.lineTo(cx, cy - 42);
       ctx.lineTo(cx - 45, cy - 15);
-      ctx.moveTo(cx, cy - 45);
+      ctx.moveTo(cx, cy - 42);
       ctx.lineTo(cx + 45, cy - 15);
       ctx.stroke();
 
-      // Paru-paru Kanan & Kiri mengembang-mengempis
       ctx.fillStyle = 'rgba(244, 114, 182, 0.45)';
       ctx.strokeStyle = '#f472b6';
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.ellipse(cx - 58 * scale, cy + 10, 46 * scale, 75 * scale, 0.15, 0, Math.PI * 2);
+      ctx.ellipse(cx - 58 * scale, cy + 10, 46 * scale, 72 * scale, 0.15, 0, Math.PI * 2);
       ctx.fill(); ctx.stroke();
 
       ctx.beginPath();
-      ctx.ellipse(cx + 58 * scale, cy + 10, 46 * scale, 75 * scale, -0.15, 0, Math.PI * 2);
+      ctx.ellipse(cx + 58 * scale, cy + 10, 46 * scale, 72 * scale, -0.15, 0, Math.PI * 2);
       ctx.fill(); ctx.stroke();
 
-      // Otot Diafragma (Melengkung saat relaksasi, mendatar saat kontraksi)
-      const curveY = cy + 115 - (1 - expand) * 32;
+      const curveY = cy + 110 - (1 - expand) * 32;
       ctx.strokeStyle = '#fbbf24';
       ctx.lineWidth = 5;
       ctx.beginPath();
-      ctx.moveTo(cx - 115, cy + 105);
-      ctx.quadraticCurveTo(cx, curveY, cx + 115, cy + 105);
+      ctx.moveTo(cx - 115, cy + 100);
+      ctx.quadraticCurveTo(cx, curveY, cx + 115, cy + 100);
       ctx.stroke();
     }
   },
@@ -418,7 +413,7 @@ window.MODULES_CELL_PHYSIO_GEN = {
     title: '💪 Mekanisme Kontraksi Otot & Sarkomer (Sliding Filament)',
     state: {
       contracted: false,
-      slide: 0 // 0: Relaksasi, 1: Kontraksi penuh
+      slide: 0
     },
     init(s) { s.contracted = false; s.slide = 0; },
     renderControls(s) {
@@ -442,47 +437,44 @@ window.MODULES_CELL_PHYSIO_GEN = {
       );
       helpers.pushChart(s.slide * 90 + 10, s.contracted ? 85 : 15);
       helpers.setFeedback(
-        'Teori Pergeseran Filamen (Sliding Filament Theory)',
-        'Ion Ca²⁺ membuka sisi aktif troponin-tropomiosin pada aktin sehingga kepala miosin (dengan energi ATP) menarik filamen aktin ke tengah sarkomer. Pita I dan Zona H memendek, sedangkan Pita A tetap.'
+        'Teori Pergeseran Filamen (Sliding Filament Theory — Huxley)',
+        `<b>Urutan Kontraksi Otot Lurik:</b> Impuls saraf memicu pelepasan ion <b>Ca²⁺</b> dari retikulum sarkoplasma → Ca²⁺ berikatan dengan <b>troponin</b> menggeser <b>tropomiosin</b> sehingga sisi aktif aktin terbuka → kepala <b>miosin</b> (dengan hidrolisis <b>ATP</b>) menarik filamen aktin ke tengah sarkomer. Akibatnya <b>Garis Z saling mendekat</b>, <b>Pita I dan Zona H memendek</b>, sedangkan panjang <b>Pita A tetap</b>.`
       );
     },
     draw(ctx, w, h, s) {
-      const cx = w * 0.5, cy = h * 0.46;
+      const cx = w * 0.5, cy = h * 0.44;
       const offset = s.slide * 38;
 
-      // Garis Z kiri & kanan bergerak saling mendekat saat kontraksi
       const zLeft = cx - 150 + offset;
       const zRight = cx + 150 - offset;
 
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 6;
       ctx.beginPath();
-      ctx.moveTo(zLeft, cy - 75); ctx.lineTo(zLeft, cy + 75);
-      ctx.moveTo(zRight, cy - 75); ctx.lineTo(zRight, cy + 75);
+      ctx.moveTo(zLeft, cy - 70); ctx.lineTo(zLeft, cy + 70);
+      ctx.moveTo(zRight, cy - 70); ctx.lineTo(zRight, cy + 70);
       ctx.stroke();
 
-      // Filamen Tipis Aktin (Hijau) menempel pada Garis Z
       ctx.strokeStyle = '#34d399';
       ctx.lineWidth = 4;
-      [-45, 0, 45].forEach(dy => {
+      [-42, 0, 42].forEach(dy => {
         ctx.beginPath(); ctx.moveTo(zLeft, cy + dy); ctx.lineTo(zLeft + 105, cy + dy); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(zRight, cy + dy); ctx.lineTo(zRight - 105, cy + dy); ctx.stroke();
       });
 
-      // Filamen Tebal Miosin (Merah) tetap di tengah (Pita A)
       ctx.strokeStyle = '#f43f5e';
       ctx.lineWidth = 8;
-      [-22, 22].forEach(dy => {
+      [-21, 21].forEach(dy => {
         ctx.beginPath(); ctx.moveTo(cx - 85, cy + dy); ctx.lineTo(cx + 85, cy + dy); ctx.stroke();
       });
 
       ctx.fillStyle = '#cbd5e1';
       ctx.font = 'bold 11.5px Segoe UI';
       ctx.textAlign = 'center';
-      ctx.fillText('Garis Z', zLeft, cy - 85);
-      ctx.fillText('Garis Z', zRight, cy - 85);
+      ctx.fillText('Garis Z', zLeft, cy - 80);
+      ctx.fillText('Garis Z', zRight, cy - 80);
       ctx.fillStyle = '#fbbf24';
-      ctx.fillText('Sarkomer: Filamen Aktin (Hijau) & Miosin (Merah)', cx, cy + 102);
+      ctx.fillText('Sarkomer: Filamen Aktin (Hijau) & Miosin (Merah)', cx, cy + 95);
     }
   },
 
@@ -493,7 +485,7 @@ window.MODULES_CELL_PHYSIO_GEN = {
     category: 'genetics',
     title: '🧬 Sintesis Protein (Transkripsi-Translasi) & Mutasi DNA',
     state: {
-      dnaStrand: 'TAC-GGA-CTT-ATT', // Normal -> AUG-CCU-GAA-UAA (Met - Pro - Glu - Stop)
+      dnaStrand: 'TAC-GGA-CTT-ATT',
       mutationType: 'normal'
     },
     init(s) {
@@ -529,23 +521,21 @@ window.MODULES_CELL_PHYSIO_GEN = {
       );
       helpers.pushChart(s.mutationType === 'normal' ? 100 : s.mutationType === 'silent' ? 95 : 40, 80);
       helpers.setFeedback(
-        `Dogma Sentral Biologi: DNA → Transkripsi (mRNA) → Translasi (Protein)`,
-        `Hasil penerjemahan ribosom: ${cur[1]}. (${cur[2]})`
+        `Dogma Sentral Biologi: DNA → Transkripsi (Nukleus) → Translasi (Ribosom)`,
+        `<b>Aturan Pasangan Basa:</b> Saat transkripsi oleh <b>RNA Polimerase</b>, basa DNA A→U, T→A, G→C, C→G. Pada mutasi <b>Missense</b> (CTT → CAT), kodon mRNA berubah dari <b>GAA (Asam Glutamat)</b> menjadi <b>GUA (Valin)</b> yang menyebabkan kelainan bentuk eritrosit pada penyakit <b>Anemia Sel Sabit (Sickle Cell Anemia)</b>.`
       );
     },
     draw(ctx, w, h, s) {
-      const cx = w * 0.5, cy = h * 0.45;
+      const cx = w * 0.5, cy = h * 0.43;
       ctx.textAlign = 'center';
 
-      // Untai DNA Template (Atas)
       ctx.fillStyle = 'rgba(56, 189, 248, 0.2)';
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.roundRect(cx - 190, cy - 75, 380, 42, 8); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(cx - 190, cy - 72, 380, 40, 8); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 14px Courier New';
-      ctx.fillText(`DNA 3':  ${s.dnaStrand}  :5'`, cx, cy - 49);
+      ctx.fillText(`DNA 3':  ${s.dnaStrand}  :5'`, cx, cy - 47);
 
-      // Untai mRNA hasil Transkripsi (Tengah)
       const mrnaMap = {
         normal: 'AUG - CCU - GAA - UAA',
         silent: 'AUG - CCC - GAA - UAA',
@@ -554,11 +544,10 @@ window.MODULES_CELL_PHYSIO_GEN = {
       };
       ctx.fillStyle = 'rgba(52, 211, 153, 0.2)';
       ctx.strokeStyle = '#34d399';
-      ctx.beginPath(); ctx.roundRect(cx - 190, cy - 12, 380, 42, 8); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(cx - 190, cy - 12, 380, 40, 8); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#34d399';
-      ctx.fillText(`mRNA 5': ${mrnaMap[s.mutationType]} :3'`, cx, cy + 14);
+      ctx.fillText(`mRNA 5': ${mrnaMap[s.mutationType]} :3'`, cx, cy + 13);
 
-      // Ribosom & Asam Amino hasil Translasi (Bawah)
       const aaMap = {
         normal: ['Met (Start)', 'Prolin', 'Asam Glutamat', 'STOP'],
         silent: ['Met (Start)', 'Prolin', 'Asam Glutamat', 'STOP'],
@@ -569,10 +558,10 @@ window.MODULES_CELL_PHYSIO_GEN = {
       aaMap[s.mutationType].forEach((aa, idx) => {
         const ax = cx - 135 + idx * 90;
         ctx.fillStyle = colors[idx];
-        ctx.beginPath(); ctx.arc(ax, cy + 72, 22, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(ax, cy + 68, 22, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#020617';
         ctx.font = 'bold 9.5px Segoe UI';
-        ctx.fillText(aa.split(' ')[0], ax, cy + 75);
+        ctx.fillText(aa.split(' ')[0], ax, cy + 71);
       });
     }
   },
@@ -584,7 +573,7 @@ window.MODULES_CELL_PHYSIO_GEN = {
     category: 'genetics',
     title: '🌱 Persilangan Genetika Hukum Mendel (Diagram Punnett)',
     state: {
-      crossType: 'mono' // 'mono' (Bb x Bb -> 3:1) | 'test' (Bb x bb -> 1:1)
+      crossType: 'mono'
     },
     init(s) { s.crossType = 'mono'; },
     renderControls(s) {
@@ -607,11 +596,11 @@ window.MODULES_CELL_PHYSIO_GEN = {
       helpers.pushChart(isMono ? 75 : 50, isMono ? 25 : 50);
       helpers.setFeedback(
         `Hukum I Mendel (Segregasi Bebas): ${isMono ? 'Persilangan Monohibrid Dominan Penuh' : 'Uji Silang (Testcross)'}`,
-        'Pada pembentukan gamet, pasangan alel berpisah secara bebas sehingga setiap gamet hanya menerima satu alel dari induknya.'
+        `<b>Penjelasan Genetika:</b> Pada tahap Anafase I Meiosis, pasangan kromosom homolog memisah sehingga alel dominan (<b>B</b> = biji bulat) dan resesif (<b>b</b> = biji keriput) bersegregasi secara bebas ke dalam gamet. <b>Testcross</b> dilakukan dengan menyilangkan individu berfenotipe dominan dengan induk homozigot resesif (<b>bb</b>) untuk menguji kemurnian galurnya.`
       );
     },
     draw(ctx, w, h, s) {
-      const cx = w * 0.5, cy = h * 0.45;
+      const cx = w * 0.5, cy = h * 0.43;
       const isMono = s.crossType === 'mono';
       const topG = ['B', 'b'];
       const leftG = isMono ? ['B', 'b'] : ['b', 'b'];
@@ -619,20 +608,18 @@ window.MODULES_CELL_PHYSIO_GEN = {
       ctx.textAlign = 'center';
       ctx.font = 'bold 14px Segoe UI';
       ctx.fillStyle = '#fbbf24';
-      ctx.fillText(`Diagram Punnett: ${isMono ? 'Bb × Bb' : 'Bb × bb'}`, cx, cy - 95);
+      ctx.fillText(`Diagram Punnett: ${isMono ? 'Bb × Bb' : 'Bb × bb'}`, cx, cy - 90);
 
-      // Header Gamet
       ctx.fillStyle = '#38bdf8';
-      ctx.fillText(topG[0], cx - 35, cy - 62);
-      ctx.fillText(topG[1], cx + 55, cy - 62);
-      ctx.fillText(leftG[0], cx - 95, cy - 15);
-      ctx.fillText(leftG[1], cx - 95, cy + 55);
+      ctx.fillText(topG[0], cx - 35, cy - 58);
+      ctx.fillText(topG[1], cx + 55, cy - 58);
+      ctx.fillText(leftG[0], cx - 95, cy - 12);
+      ctx.fillText(leftG[1], cx - 95, cy + 56);
 
-      // 4 Kotak Keturunan Punnett
       for (let r = 0; r < 2; r++) {
         for (let c = 0; c < 2; c++) {
           const bx = cx - 75 + c * 90;
-          const by = cy - 48 + r * 70;
+          const by = cy - 45 + r * 68;
           const g1 = leftG[r], g2 = topG[c];
           const geno = (g1 === 'B' || g2 === 'B') ? (g1 === g2 ? 'BB' : 'Bb') : 'bb';
           const isDom = geno.includes('B');
@@ -640,14 +627,14 @@ window.MODULES_CELL_PHYSIO_GEN = {
           ctx.fillStyle = isDom ? 'rgba(52, 211, 153, 0.25)' : 'rgba(244, 63, 94, 0.25)';
           ctx.strokeStyle = isDom ? '#34d399' : '#fb7185';
           ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.roundRect(bx, by, 82, 62, 8); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.roundRect(bx, by, 82, 60, 8); ctx.fill(); ctx.stroke();
 
           ctx.fillStyle = '#ffffff';
           ctx.font = 'bold 15px Segoe UI';
-          ctx.fillText(geno, bx + 41, by + 26);
+          ctx.fillText(geno, bx + 41, by + 25);
           ctx.font = '10.5px Segoe UI';
           ctx.fillStyle = '#cbd5e1';
-          ctx.fillText(isDom ? '🟡 Bulat' : '🟢 Keriput', bx + 41, by + 46);
+          ctx.fillText(isDom ? '🟡 Bulat' : '🟢 Keriput', bx + 41, by + 44);
         }
       }
     }
@@ -660,7 +647,7 @@ window.MODULES_CELL_PHYSIO_GEN = {
     category: 'genetics',
     title: '🌍 Dinamika Ekosistem, Piramida Energi 10% & Biomagnifikasi',
     state: {
-      producerEnergy: 10000, // kkal
+      producerEnergy: 10000,
       pesticide: false
     },
     init(s) {
@@ -691,14 +678,14 @@ window.MODULES_CELL_PHYSIO_GEN = {
       );
       helpers.pushChart(t2 / 20, s.pesticide ? 95 : 20);
       helpers.setFeedback(
-        'Piramida Energi (Aturan 10%) & Biomagnifikasi Polutan',
+        'Piramida Energi (Aturan 10% Lindeman) & Biomagnifikasi Polutan',
         s.pesticide
-          ? 'Peringatan Biomagnifikasi: Zat beracun non-biodegradable (DDT) terakumulasi paling tinggi pada tubuh Konsumen Puncak (Trofik IV) karena memakan banyak organisme di bawahnya!'
-          : 'Hanya sekitar 10% energi dari satu tingkat trofik yang berpindah ke tingkat trofik berikutnya; sisanya digunakan untuk respirasi dan hilang sebagai panas.'
+          ? `<b>Peringatan Biomagnifikasi (DDT):</b> Polutan persisten yang larut dalam lemak tidak dapat diuraikan oleh tubuh sehingga konsentrasinya meningkat berlipat ganda pada setiap kenaikan tingkat trofik dan mencapai titik paling mematikan pada <b>Konsumen Puncak (Elang)</b>.`
+          : `<b>Aliran Energi Ekosistem:</b> Sesuai Hukum II Termodinamika, hanya ~10% energi kimia yang disimpan menjadi biomassa pada tingkat trofik berikutnya, sementara ~90% sisanya digunakan untuk aktivitas respirasi seluler dan dilepaskan sebagai energi panas ke lingkungan.`
       );
     },
     draw(ctx, w, h, s) {
-      const cx = w * 0.5, cy = h * 0.46;
+      const cx = w * 0.5, cy = h * 0.44;
       const levels = [
         { name: 'Trofik IV: Elang (Konsumen III)', e: s.producerEnergy * 0.001, w: 120, col: s.pesticide ? '#f43f5e' : '#fbbf24' },
         { name: 'Trofik III: Ular (Konsumen II)', e: s.producerEnergy * 0.01, w: 200, col: '#fb923c' },
@@ -708,10 +695,10 @@ window.MODULES_CELL_PHYSIO_GEN = {
 
       ctx.textAlign = 'center';
       levels.forEach((lv, i) => {
-        const y = cy - 95 + i * 50;
+        const y = cy - 92 + i * 48;
         ctx.fillStyle = lv.col;
         ctx.globalAlpha = 0.28;
-        ctx.beginPath(); ctx.roundRect(cx - lv.w / 2, y, lv.w, 42, 8); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(cx - lv.w / 2, y, lv.w, 40, 8); ctx.fill();
         ctx.globalAlpha = 1;
         ctx.strokeStyle = lv.col;
         ctx.lineWidth = 2;
@@ -719,7 +706,7 @@ window.MODULES_CELL_PHYSIO_GEN = {
 
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 11.5px Segoe UI';
-        ctx.fillText(`${lv.name} — ${lv.e} kkal`, cx, y + 25);
+        ctx.fillText(`${lv.name} — ${lv.e} kkal`, cx, y + 24);
       });
     }
   }

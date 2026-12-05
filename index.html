@@ -17,7 +17,7 @@
   <aside id="sidebar">
     <div class="brand">
       <h1>🧬 Virtual BioLab SMA</h1>
-      <span>All-in-One • Ala PhET</span>
+      <span>Realistis • Ala PhET</span>
     </div>
 
     <!-- 1. Pilih Bab / Klaster Materi -->
@@ -67,7 +67,7 @@
         <span id="chart-title">5. Grafik Dinamis Real-Time</span>
         <span id="chart-legend" style="font-size:9px; color:#34d399;">● Kurva Data</span>
       </div>
-      <canvas id="chartCanvas" width="315" height="110"></canvas>
+      <canvas id="chartCanvas" width="315" height="105"></canvas>
     </div>
 
     <!-- 6. Jurnal & Ekspor Laporan Praktikum -->
@@ -99,21 +99,20 @@
     <!-- Kanvas Utama -->
     <canvas id="labCanvas"></canvas>
 
-    <!-- Panel Penjelasan Materi Bawah -->
+    <!-- Panel Penjelasan Materi Detail Bawah -->
     <div id="bio-feedback">
       <h3 id="fb-title">Virtual BioLab SMA Realistis</h3>
-      <p id="fb-desc">Pilih kategori materi dan modul praktikum di sidebar kiri. Gunakan kontrol variabel ala PhET, klik/seret langsung pada alat di layar, atau gunakan gestur tangan di depan kamera.</p>
+      <p id="fb-desc">Pilih kategori materi dan modul praktikum di sidebar kiri.</p>
     </div>
 
     <!-- Preview Webcam -->
     <div id="cam-box">
       <div id="cam-status">Kamera Opsional<br>(Mouse/Touch Aktif)</div>
       <video id="webcam" autoplay playsinline></video>
-      <canvas id="cam_overlay" width="170" height="124"></canvas>
+      <canvas id="cam_overlay" width="170" height="138"></canvas>
     </div>
   </main>
 
-  <!-- Urutan Pemanggilan Script Terpisah -->
   <script src="modules_biotech_micro.js"></script>
   <script src="modules_cell_physio_gen.js"></script>
   <script src="core.js"></script>

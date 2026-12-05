@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Virtual BioLab SMA Lengkap - Simulasi Biologi Realistis Ala PhET</title>
+  <link rel="stylesheet" href="style.css">
+
+  <!-- MediaPipe Hands via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR KIRI ================= -->
+  <aside id="sidebar">
+    <div class="brand">
+      <h1>🧬 Virtual BioLab SMA</h1>
+      <span>All-in-One • Ala PhET</span>
+    </div>
+
+    <!-- 1. Pilih Bab / Klaster Materi -->
+    <div class="section-box">
+      <div class="section-title">1. Kategori Materi Biologi SMA</div>
+      <select id="category-select" class="ui-select" onchange="onCategoryChange()">
+        <option value="biotech">🧫 Bab 1: Bioteknologi & Metabolisme</option>
+        <option value="micro">🦠 Bab 2: Mikrobiologi (Virus, Bakteri, Fungi)</option>
+        <option value="cell">🔬 Bab 3: Sel, Osmosis & Klasifikasi Kingdom</option>
+        <option value="physio">🫀 Bab 4: Fisiologi Manusia & Tumbuhan</option>
+        <option value="genetics">🧬 Bab 5: Genetika Molekuler & Ekosistem</option>
+      </select>
+
+      <div class="section-title" style="margin-top:7px;">2. Pilih Praktikum</div>
+      <div id="module-buttons" class="btn-col"></div>
+    </div>
+
+    <!-- 3. Panel Kontrol Variabel Dinamis -->
+    <div class="section-box" id="dynamic-controls"></div>
+
+    <!-- 4. Instrumen Pengukur Digital Real-Time -->
+    <div class="section-box">
+      <div class="section-title">4. Instrumen & Sensor Digital</div>
+      <div class="meter-grid">
+        <div class="digital-meter">
+          <div class="meter-label" id="m1-label">Parameter 1</div>
+          <div class="meter-val" id="m1-val">--</div>
+        </div>
+        <div class="digital-meter">
+          <div class="meter-label" id="m2-label">Parameter 2</div>
+          <div class="meter-val" id="m2-val">--</div>
+        </div>
+        <div class="digital-meter">
+          <div class="meter-label" id="m3-label">Hasil / Laju</div>
+          <div class="meter-val" id="m3-val" style="color:#fbbf24;">--</div>
+        </div>
+        <div class="digital-meter">
+          <div class="meter-label" id="m4-label">Status Biologis</div>
+          <div class="meter-val" id="m4-val" style="color:#38bdf8; font-size:11px;">Siap</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Grafik Kurva Real-Time Ala PhET -->
+    <div class="section-box">
+      <div class="section-title">
+        <span id="chart-title">5. Grafik Dinamis Real-Time</span>
+        <span id="chart-legend" style="font-size:9px; color:#34d399;">● Kurva Data</span>
+      </div>
+      <canvas id="chartCanvas" width="315" height="110"></canvas>
+    </div>
+
+    <!-- 6. Jurnal & Ekspor Laporan Praktikum -->
+    <div class="section-box" style="margin-top:auto;">
+      <div class="btn-row">
+        <button class="ui-btn" onclick="recordLog()">📌 Catat Data (<span id="log-count">0</span>)</button>
+        <button class="ui-btn active" onclick="downloadLog()">📥 Unduh Laporan (.txt)</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= AREA KANVAS UTAMA ================= -->
+  <main id="main-stage">
+    <!-- HUD Kontrol Waktu Ala PhET -->
+    <div id="top-hud">
+      <div class="hud-pill">
+        <span id="hud-time">⏱️ t: <b>0.0 s</b></span>
+        <button class="ui-btn green-active" id="btn-play" onclick="setTimeScale(1)">▶️ Normal</button>
+        <button class="ui-btn" id="btn-slow" onclick="setTimeScale(0.25)">🐢 Slow-Mo</button>
+        <button class="ui-btn" id="btn-pause" onclick="setTimeScale(0)">⏸️ Pause</button>
+      </div>
+      <div class="hud-pill">
+        <span id="hud-input" style="color:#94a3b8; font-size:11px;">🖱️ Mouse/Touch & 🖐️ Kamera Aktif</span>
+        <button class="ui-btn" onclick="resetSimulation()">🔄 Reset</button>
+        <button class="ui-btn" id="btn-sound" onclick="toggleSound()">🔊 Suara</button>
+      </div>
+    </div>
+
+    <!-- Kanvas Utama -->
+    <canvas id="labCanvas"></canvas>
+
+    <!-- Panel Penjelasan Materi Bawah -->
+    <div id="bio-feedback">
+      <h3 id="fb-title">Virtual BioLab SMA Realistis</h3>
+      <p id="fb-desc">Pilih kategori materi dan modul praktikum di sidebar kiri. Gunakan kontrol variabel ala PhET, klik/seret langsung pada alat di layar, atau gunakan gestur tangan di depan kamera.</p>
+    </div>
+
+    <!-- Preview Webcam -->
+    <div id="cam-box">
+      <div id="cam-status">Kamera Opsional<br>(Mouse/Touch Aktif)</div>
+      <video id="webcam" autoplay playsinline></video>
+      <canvas id="cam_overlay" width="170" height="124"></canvas>
+    </div>
+  </main>
+
+  <!-- Urutan Pemanggilan Script Terpisah -->
+  <script src="modules_biotech_micro.js"></script>
+  <script src="modules_cell_physio_gen.js"></script>
+  <script src="core.js"></script>
+</body>
+</html>

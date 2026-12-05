@@ -1,3 +1,4 @@
+
 const ALL_MODULES = Object.assign(
   {},
   window.MODULES_BIOTECH_MICRO || {},
@@ -19,11 +20,8 @@ window.addEventListener('resize', () => {
   height = canvas.height = stage.clientHeight;
 });
 
-// ============================================================================
-// 1. STATE GLOBAL SIMULASI & KONTROL WAKTU ALA PHET
-// ============================================================================
-let currentModKey = 'virus';
-let timeScale = 1; // 1 = Normal, 0.25 = Slow-Mo, 0 = Pause
+let currentModKey = 'fermentation';
+let timeScale = 1;
 let simTime = 0;
 let chartSeries1 = [];
 let chartSeries2 = [];
@@ -31,9 +29,6 @@ let chartSampleTimer = 0;
 let labLogs = [];
 let soundEnabled = true;
 
-// ============================================================================
-// 2. WEB AUDIO API (EFEK SUARA SINTETIS LABORATORIUM)
-// ============================================================================
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
 function playClickSound() {
@@ -66,9 +61,6 @@ function setTimeScale(scale) {
   playClickSound();
 }
 
-// ============================================================================
-// 3. HELPER VISUAL REALISTIS (TABUNG KACA, MENISKUS, LENSA MIKROSKOP & GRAFIK)
-// ============================================================================
 const helpers = {
   setMeters(l1, v1, l2, v2, l3, v3, status) {
     document.getElementById('m1-label').textContent = l1;
@@ -184,7 +176,7 @@ function drawRealtimeChart() {
 
   chartCtx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
   chartCtx.lineWidth = 1;
-  for (let y = 22; y < ch; y += 25) {
+  for (let y = 20; y < ch; y += 24) {
     chartCtx.beginPath();
     chartCtx.moveTo(0, y);
     chartCtx.lineTo(cw, y);
@@ -198,7 +190,7 @@ function drawRealtimeChart() {
     chartCtx.beginPath();
     arr.forEach((val, idx) => {
       const px = (idx / 64) * cw;
-      const py = ch - 8 - (val / 100) * (ch - 18);
+      const py = ch - 8 - (val / 100) * (ch - 16);
       if (idx === 0) chartCtx.moveTo(px, py);
       else chartCtx.lineTo(px, py);
     });
@@ -209,9 +201,6 @@ function drawRealtimeChart() {
   plotLine(chartSeries2, '#fbbf24');
 }
 
-// ============================================================================
-// 4. NAVIGASI BAB, MODUL PRAKTIKUM & JURNAL DATA
-// ============================================================================
 function onCategoryChange() {
   const cat = document.getElementById('category-select').value;
   const container = document.getElementById('module-buttons');
@@ -260,6 +249,14 @@ window.setModProp = function (prop, value) {
   playClickSound();
 };
 
+window.chooseDichotomy = function (choice) {
+  const mod = ALL_MODULES['taxonomy'];
+  if (!mod) return;
+  mod.state.userChoices.push(choice);
+  refreshDynamicControls();
+  playClickSound();
+};
+
 function resetSimulation() {
   switchModule(currentModKey);
 }
@@ -276,19 +273,16 @@ function recordLog() {
 
 function downloadLog() {
   if (labLogs.length === 0) recordLog();
-  let content = 'LAPORAN PRAKTIKUM VIRTUAL BIOLAB SMA (ALA PHET)\n';
-  content += '=================================================\n\n';
+  let content = 'LAPORAN PRAKTIKUM VIRTUAL BIOLAB SMA v3 (ALA PHET)\n';
+  content += '====================================================\n\n';
   content += labLogs.map((row, i) => `${i + 1}. ${row}`).join('\n');
   const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'Laporan_Praktikum_BioLab_SMA.txt';
+  a.download = 'Laporan_Praktikum_BioLab_SMA_v3.txt';
   a.click();
 }
 
-// ============================================================================
-// 5. INPUT MOUSE / TOUCH & MEDIAPIPE HANDS (HAND TRACKING)
-// ============================================================================
 let pointerDown = false;
 let handCursor = { x: -100, y: -100, isPinching: false, active: false };
 
@@ -385,9 +379,6 @@ if (typeof Hands !== 'undefined') {
   });
 }
 
-// ============================================================================
-// 6. MAIN RENDER LOOP 60 FPS
-// ============================================================================
 onCategoryChange();
 
 let lastFrameTime = performance.now();
@@ -404,12 +395,12 @@ function mainLoop(now) {
   ctx.clearRect(0, 0, width, height);
 
   ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
-  ctx.fillRect(0, height * 0.70, width, height * 0.30);
+  ctx.fillRect(0, height * 0.69, width, height * 0.31);
   ctx.strokeStyle = 'rgba(56, 189, 248, 0.2)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(0, height * 0.70);
-  ctx.lineTo(width, height * 0.70);
+  ctx.moveTo(0, height * 0.69);
+  ctx.lineTo(width, height * 0.69);
   ctx.stroke();
 
   const mod = ALL_MODULES[currentModKey];

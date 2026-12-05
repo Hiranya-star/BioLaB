@@ -1,6 +1,5 @@
 // ============================================================================
-// FILE 5 DARI 5: core.js
-// Mesin Utama Kanvas Realistis, Grafik PhET, Audio, Jurnal & MediaPipe Hands
+// core.js
 // ============================================================================
 
 const ALL_MODULES = Object.assign(
@@ -87,7 +86,8 @@ const helpers = {
 
   setFeedback(title, desc) {
     document.getElementById('fb-title').textContent = title;
-    document.getElementById('fb-desc').textContent = desc;
+    document.getElementById('fb-desc').innerHTML = desc;
+  
   },
 
   pushChart(v1, v2) {

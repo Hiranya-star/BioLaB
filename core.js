@@ -1,7 +1,3 @@
-// ============================================================================
-// core.js
-// ============================================================================
-
 const ALL_MODULES = Object.assign(
   {},
   window.MODULES_BIOTECH_MICRO || {},
@@ -26,7 +22,7 @@ window.addEventListener('resize', () => {
 // ============================================================================
 // 1. STATE GLOBAL SIMULASI & KONTROL WAKTU ALA PHET
 // ============================================================================
-let currentModKey = 'fermentation';
+let currentModKey = 'virus';
 let timeScale = 1; // 1 = Normal, 0.25 = Slow-Mo, 0 = Pause
 let simTime = 0;
 let chartSeries1 = [];
@@ -87,7 +83,6 @@ const helpers = {
   setFeedback(title, desc) {
     document.getElementById('fb-title').textContent = title;
     document.getElementById('fb-desc').innerHTML = desc;
-  
   },
 
   pushChart(v1, v2) {
@@ -99,14 +94,12 @@ const helpers = {
     if (chartSeries2.length > 65) chartSeries2.shift();
   },
 
-  // Menggambar Beaker / Tabung Reaksi / Bioreaktor Kaca Realistis dengan Meniskus
   drawGlassVessel(ctx, cx, cy, w, h, fillRatio, liquidColor) {
     const left = cx - w / 2;
     const top = cy - h / 2;
     const liqH = h * fillRatio;
     const liqTop = top + h - liqH;
 
-    // Cairan di dalam tabung + permukaan melengkung (meniskus)
     if (fillRatio > 0) {
       ctx.save();
       ctx.beginPath();
@@ -114,7 +107,6 @@ const helpers = {
       ctx.fillStyle = liquidColor;
       ctx.fill();
 
-      // Garis permukaan meniskus cairan
       ctx.beginPath();
       ctx.ellipse(cx, liqTop, (w - 6) / 2, 5, 0, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
@@ -122,7 +114,6 @@ const helpers = {
       ctx.restore();
     }
 
-    // Dinding Kaca Transparan + Kilau Cahaya (Specular Highlight)
     ctx.save();
     ctx.strokeStyle = 'rgba(226, 232, 240, 0.72)';
     ctx.lineWidth = 3;
@@ -130,14 +121,12 @@ const helpers = {
     ctx.roundRect(left, top, w, h, [4, 4, 20, 20]);
     ctx.stroke();
 
-    // Pantulan cahaya vertikal kaca
     const shineGrad = ctx.createLinearGradient(left, top, left + 22, top);
     shineGrad.addColorStop(0, 'rgba(255, 255, 255, 0.25)');
     shineGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
     ctx.fillStyle = shineGrad;
     ctx.fillRect(left + 6, top + 8, 16, h - 22);
 
-    // Garis skala mililiter (mL)
     ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
     ctx.lineWidth = 1.5;
     for (let i = 1; i <= 4; i++) {
@@ -150,14 +139,12 @@ const helpers = {
     ctx.restore();
   },
 
-  // Menggambar Lensa Mikroskop Bundar Realistis dengan Efek Vignette Optik
   drawMicroscopeLens(ctx, cx, cy, radius, caption, drawContentFn) {
     ctx.save();
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, Math.PI * 2);
     ctx.clip();
 
-    // Latar pencahayaan kondensor mikroskop
     const bgGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, radius);
     bgGrad.addColorStop(0, '#1e293b');
     bgGrad.addColorStop(0.75, '#0f172a');
@@ -165,10 +152,8 @@ const helpers = {
     ctx.fillStyle = bgGrad;
     ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
 
-    // Konten spesimen di dalam lensa
     drawContentFn();
 
-    // Skala mikrometer okuler tipis
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -179,7 +164,6 @@ const helpers = {
     ctx.stroke();
     ctx.restore();
 
-    // Bingkai logam lensa objektif
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, Math.PI * 2);
     ctx.strokeStyle = '#38bdf8';
@@ -198,7 +182,6 @@ function drawRealtimeChart() {
   const ch = chartCanvas.height;
   chartCtx.clearRect(0, 0, cw, ch);
 
-  // Grid tipis grafik
   chartCtx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
   chartCtx.lineWidth = 1;
   for (let y = 22; y < ch; y += 25) {
@@ -342,7 +325,6 @@ window.addEventListener('touchend', () => {
   pointerDown = false;
 });
 
-// Inisialisasi MediaPipe Hands
 const videoElement = document.getElementById('webcam');
 const camOverlay = document.getElementById('cam_overlay');
 const camCtx = camOverlay.getContext('2d');
@@ -421,14 +403,13 @@ function mainLoop(now) {
 
   ctx.clearRect(0, 0, width, height);
 
-  // Meja laboratorium halus di bagian bawah
   ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
-  ctx.fillRect(0, height * 0.72, width, height * 0.28);
+  ctx.fillRect(0, height * 0.70, width, height * 0.30);
   ctx.strokeStyle = 'rgba(56, 189, 248, 0.2)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(0, height * 0.72);
-  ctx.lineTo(width, height * 0.72);
+  ctx.moveTo(0, height * 0.70);
+  ctx.lineTo(width, height * 0.70);
   ctx.stroke();
 
   const mod = ALL_MODULES[currentModKey];
@@ -439,7 +420,6 @@ function mainLoop(now) {
 
   drawRealtimeChart();
 
-  // Gambar kursor tangan jika terdeteksi kamera
   if (handCursor.active) {
     ctx.beginPath();
     ctx.arc(handCursor.x, handCursor.y, handCursor.isPinching ? 10 : 18, 0, Math.PI * 2);

@@ -201,7 +201,7 @@ canvas#labCanvas:active { cursor: grabbing; }
   bottom: 12px;
   left: 14px;
   right: 195px;
-  max-height: 155px;
+  max-height: 165px;
   overflow-y: auto;
   background: rgba(15, 23, 42, 0.95);
   border: 1.5px solid #34d399;

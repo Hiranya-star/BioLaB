@@ -273,18 +273,18 @@ function recordLog() {
 
 function downloadLog() {
   if (labLogs.length === 0) recordLog();
-  let content = 'LAPORAN PRAKTIKUM VIRTUAL BIOLAB SMA v3 (ALA PHET)\n';
+  let content = 'LAPORAN PRAKTIKUM VIRTUAL BIOLAB SMA v6 (ALA PHET)\n';
   content += '====================================================\n\n';
   content += labLogs.map((row, i) => `${i + 1}. ${row}`).join('\n');
   const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'Laporan_Praktikum_BioLab_SMA_v3.txt';
+  a.download = 'Laporan_Praktikum_BioLab_SMA_v6.txt';
   a.click();
 }
 
 let pointerDown = false;
-let handCursor = { x: -100, y: -100, isPinching: false, active: false };
+let handCursor = { x: -100, y: -100, normX: 0.5, normY: 0.5, pinchDist: 0.2, isPinching: false, openFingers: 0, active: false };
 
 function handleCanvasInteraction(clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
@@ -292,7 +292,7 @@ function handleCanvasInteraction(clientX, clientY) {
   const py = clientY - rect.top;
   const mod = ALL_MODULES[currentModKey];
   if (mod && mod.onPointer) {
-    mod.onPointer(mod.state, px, py, width, height);
+    mod.onPointer(mod.state, px, py, width, height, { isMouse: true });
     refreshDynamicControls();
   }
 }
@@ -348,18 +348,30 @@ if (typeof Hands !== 'undefined') {
 
       const thumb = lm[4];
       const index = lm[8];
-      const hx = (1 - (thumb.x + index.x) / 2) * width;
-      const hy = ((thumb.y + index.y) / 2) * height;
-      const isPinching = Math.hypot(thumb.x - index.x, thumb.y - index.y) < 0.058;
+      const wrist = lm[0];
+      const normX = 1 - (thumb.x + index.x) / 2;
+      const normY = (thumb.y + index.y) / 2;
+      const hx = normX * width;
+      const hy = normY * height;
+      const pinchDist = Math.hypot(thumb.x - index.x, thumb.y - index.y);
+      const isPinching = pinchDist < 0.058;
 
-      handCursor = { x: hx, y: hy, isPinching, active: true };
+      // Hitung jumlah jari terangkat (telunjuk, tengah, manis, kelingking)
+      let openFingers = 0;
+      if (lm[8].y < lm[6].y) openFingers++;
+      if (lm[12].y < lm[10].y) openFingers++;
+      if (lm[16].y < lm[14].y) openFingers++;
+      if (lm[20].y < lm[18].y) openFingers++;
 
-      if (isPinching) {
-        const mod = ALL_MODULES[currentModKey];
-        if (mod && mod.onPointer) {
-          mod.onPointer(mod.state, hx, hy, width, height);
-          refreshDynamicControls();
-        }
+      handCursor = { x: hx, y: hy, normX, normY, pinchDist, isPinching, openFingers, active: true };
+
+      const mod = ALL_MODULES[currentModKey];
+      if (mod && mod.onHand) {
+        mod.onHand(mod.state, handCursor, width, height);
+      }
+      if (isPinching && mod && mod.onPointer) {
+        mod.onPointer(mod.state, hx, hy, width, height, { isMouse: false });
+        refreshDynamicControls();
       }
     } else {
       handCursor.active = false;

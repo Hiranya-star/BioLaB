@@ -99,6 +99,7 @@
       </div>
       <div class="topbar-right">
         <input type="text" id="global-search" class="search-input" placeholder="🔍 Cari praktikum / spesimen..." onkeyup="handleGlobalSearch(this.value)">
+        <button class="ui-btn amber-active" onclick="toggleGuideModal(true)">❓ Panduan</button>
         <button class="ui-btn active" onclick="navigateTo('notebook')">📓 Lab Notebook (<span id="nb-badge">0</span>)</button>
       </div>
     </header>
@@ -114,6 +115,15 @@
           <button class="ui-btn green-active" onclick="navigateTo('simulator')">⚗️ Buka 14 Simulasi Praktikum</button>
           <button class="ui-btn amber-active" onclick="navigateTo('microscope')">🔬 Mikroskop Virtual</button>
         </div>
+      </div>
+      
+      <!-- Alur Penggunaan Singkat untuk Pengguna Baru -->
+      <div class="guide-steps-bar">
+        <div class="step-pill"><b>1. Pilih Modul</b> • Buka Beranda atau Sidebar</div>
+        <div class="step-pill"><b>2. Praktikum / Eksplorasi</b> • Atur variabel & amati</div>
+        <div class="step-pill"><b>3. Catat & Bandingkan</b> • Simpan ke Lab Notebook</div>
+        <div class="step-pill"><b>4. Cetak Laporan</b> • Ekspor otomatis ke PDF</div>
+        <button class="chip-btn" onclick="toggleGuideModal(true)">📖 Detail Panduan</button>
       </div>
 
       <!-- 4 Kartu Pilar Utama (Grid 2x2) -->
@@ -556,7 +566,35 @@
     <video id="webcam" autoplay playsinline></video>
     <canvas id="cam_overlay" width="150" height="115"></canvas>
   </div>
-
+  
+<!-- ================= POP-UP MODAL PANDUAN PENGGUNAAN ================= -->
+  <div id="guide-modal" class="modal-backdrop" onclick="if(event.target===this) toggleGuideModal(false)">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>📖 Panduan Singkat Penggunaan Virtual BioLab SMA</h3>
+        <button class="icon-btn" onclick="toggleGuideModal(false)">✖</button>
+      </div>
+      <div class="modal-body">
+        <div class="guide-block">
+          <h4>1. Navigasi Dasar</h4>
+          <p>• Gunakan <b>Sidebar Kiri</b> atau <b>4 Kartu di Beranda</b> untuk berpindah antarfitur.<br>
+             • Klik tombol <b>☰</b> di pojok kiri atas untuk menyembunyikan sidebar agar layar praktikum lebih luas.</p>
+        </div>
+        <div class="guide-block">
+          <h4>2. Alur Praktikum & Pembuatan Laporan Otomatis</h4>
+          <p>• <b>Langkah 1 (Amati & Uji):</b> Buka <i>Virtual Microscope</i> atau <i>Experiment Simulator</i> (14 modul praktikum SMA), lalu ubah variabel suhu, pH, perbesaran, atau perlakuan.<br>
+             • <b>Langkah 2 (Simpan Data):</b> Klik tombol <b>📌 Simpan ke Lab Notebook</b> agar hasil otomatis tercatat.<br>
+             • <b>Langkah 3 (Susun PDF):</b> Buka menu <i>Scientific Report Builder</i>, klik <b>🔄 Tarik Data dari Lab Notebook</b>, lengkapi identitas, lalu klik <b>🖨️ Cetak / Simpan PDF</b>.</p>
+        </div>
+        <div class="guide-block">
+          <h4>3. Kontrol Gestur Kamera (Opsional)</h4>
+          <p>• <b>Di 3D Biology Viewer:</b> Gerakkan tangan di depan kamera untuk memutar objek 360°, cubit jari untuk <i>zoom & bedah lapisan</i>, atau tunjukkan 1–3 jari untuk memilih bagian.<br>
+             • <b>Di Simulasi Fermentasi:</b> Miringkan/cubit tangan di atas wadah untuk menuang starter mikroba.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  
   <!-- Memuat seluruh 14 modul praktikum lama + data eksplorasi baru + aplikasi terpadu -->
   <script src="modules_biotech_micro.js"></script>
   <script src="modules_cell_physio_gen.js"></script>

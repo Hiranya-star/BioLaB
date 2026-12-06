@@ -25,13 +25,28 @@
       <select id="category-select" class="ui-select" onchange="onCategoryChange()">
         <option value="biotech">🧫 Bab 1: Bioteknologi & Metabolisme</option>
         <option value="micro">🦠 Bab 2: Mikrobiologi (Virus, Bakteri, Fungi)</option>
-        <option value="cell">🔬 Bab 3: Sel, Osmosis & Klasifikasi Kingdom</option>
-        <option value="physio">🫀 Bab 4: Fisiologi Manusia & Tumbuhan</option>
+        <option value="cell">🔬 Bab 3: Sel, Transpor & Klasifikasi</option>
+        <option value="physio">🫀 Bab 4: Fisiologi Manusia & Saraf</option>
         <option value="genetics">🧬 Bab 5: Genetika Molekuler & Ekosistem</option>
       </select>
 
-      <div class="section-title" style="margin-top:7px;">2. Pilih Praktikum</div>
+      <div class="section-title" style="margin-top:6px;">2. Pilih Praktikum</div>
       <div id="module-buttons" class="btn-col"></div>
+    </div>
+
+    <!-- Mode Tantangan Praktikum Mandiri -->
+    <div class="section-box" id="challenge-box">
+      <div class="section-title">
+        <span>🎯 Tantangan Praktikum</span>
+        <span id="challenge-score" style="color:#fbbf24;">Skor: 0</span>
+      </div>
+      <div id="challenge-text" style="font-size:10.5px; color:#cbd5e1; line-height:1.35; margin-bottom:5px;">
+        Klik tombol di bawah untuk mendapatkan studi kasus praktikum mandiri pada modul aktif.
+      </div>
+      <div class="btn-row">
+        <button class="ui-btn amber-active" onclick="startChallenge()">🎲 Soal Baru</button>
+        <button class="ui-btn green-active" onclick="verifyChallenge()">✅ Cek Jawaban</button>
+      </div>
     </div>
 
     <!-- 3. Panel Kontrol Variabel Dinamis -->
@@ -60,13 +75,13 @@
       </div>
     </div>
 
-    <!-- 5. Grafik Kurva Real-Time Ala PhET -->
+    <!-- 5. Grafik Kurva Real-Time -->
     <div class="section-box">
       <div class="section-title">
         <span id="chart-title">5. Grafik Dinamis Real-Time</span>
         <span id="chart-legend" style="font-size:9px; color:#34d399;">● Kurva 1  <span style="color:#fbbf24;">● Kurva 2</span></span>
       </div>
-      <canvas id="chartCanvas" width="315" height="96"></canvas>
+      <canvas id="chartCanvas" width="315" height="90"></canvas>
     </div>
 
     <!-- 6. Jurnal & Ekspor Laporan Praktikum -->
@@ -80,7 +95,7 @@
 
   <!-- ================= AREA KANVAS UTAMA ================= -->
   <main id="main-stage">
-    <!-- HUD Kontrol Waktu Ala PhET -->
+    <!-- HUD Kontrol Waktu -->
     <div id="top-hud">
       <div class="hud-pill">
         <span id="hud-time">⏱️ t: <b>0.0 s</b></span>
@@ -89,7 +104,7 @@
         <button class="ui-btn" id="btn-pause" onclick="setTimeScale(0)">⏸️ Pause</button>
       </div>
       <div class="hud-pill">
-        <span id="hud-input" style="color:#94a3b8; font-size:11px;">🖱️ Mouse/Touch & 🖐️ Kamera</span>
+        <span id="hud-input" style="color:#38bdf8; font-size:11px;">🖐️ Kamera & Mouse Aktif</span>
         <button class="ui-btn" onclick="resetSimulation()">🔄 Reset</button>
         <button class="ui-btn" id="btn-sound" onclick="toggleSound()">🔊 Suara</button>
       </div>
@@ -100,13 +115,13 @@
 
     <!-- Panel Penjelasan Materi Detail Bawah -->
     <div id="bio-feedback">
-      <h3 id="fb-title">Virtual BioLab</h3>
+      <h3 id="fb-title">Virtual BioLab SMA</h3>
       <p id="fb-desc">Pilih kategori materi dan modul praktikum di sidebar kiri.</p>
     </div>
 
-    <!-- Preview Webcam -->
+    <!-- Preview Webcam Interaktif -->
     <div id="cam-box">
-      <div id="cam-status">Kamera Opsional<br>(Mouse/Touch Aktif)</div>
+      <div id="cam-status">Kamera Gestur Tangan<br>(Arahkan Tangan ke Kamera)</div>
       <video id="webcam" autoplay playsinline></video>
       <canvas id="cam_overlay" width="170" height="138"></canvas>
     </div>

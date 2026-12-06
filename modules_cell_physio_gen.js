@@ -1,5 +1,5 @@
-
-// (Sel, Osmosis, Transpor Aktif & Klasifikasi), (Fisiologi & Saraf), (Sintesis Protein, Mendel & Dinamika Ekosistem)
+// Bab 3 (Sel, Osmosis, Transpor Aktif & Klasifikasi), Bab 4 (Fisiologi & Saraf),
+// Bab 5 (Sintesis Protein, Mendel & Dinamika Ekosistem)
 
 window.MODULES_CELL_PHYSIO_GEN = {
   // ==========================================================================

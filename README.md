@@ -1,4 +1,5 @@
 🧬 Virtual BioLab SMA
+
 Platform Laboratorium Virtual, Eksplorasi Konsep, & Riset Biologi Interaktif Berbasis Web
 Virtual BioLab SMA adalah aplikasi laboratorium virtual berbasis web (HTML5 Canvas, CSS3, dan Vanilla JavaScript) yang dirancang khusus untuk pembelajaran dan praktikum Biologi tingkat SMA (Kelas 10, 11, dan 12). Aplikasi ini menggabungkan simulasi eksperimen interaktif, mikroskop digital, penjelajah model 3D berbasis gestur tangan (hand-tracking), pencatatan data riset digital, hingga penyusunan laporan ilmiah siap ekspor PDF dalam satu antarmuka ringkas.
 

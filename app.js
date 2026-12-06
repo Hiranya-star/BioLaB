@@ -52,6 +52,19 @@ function toggleGuideModal(show) {
   if (modal) modal.classList.toggle('open', show);
 }
 
+function toggleThemeMode() {
+  const isLight = document.body.classList.toggle('light-mode');
+  const btn = document.getElementById('btn-theme-toggle');
+  if (btn) btn.textContent = isLight ? '🌙' : '☀️';
+  localStorage.setItem('biolab_theme', isLight ? 'light' : 'dark');
+}
+
+if (localStorage.getItem('biolab_theme') === 'light') {
+  document.body.classList.add('light-mode');
+  const btn = document.getElementById('btn-theme-toggle');
+  if (btn) btn.textContent = '🌙';
+}
+
 function toggleNavGroup(groupId) {
   const el = document.getElementById(groupId);
   const wasOpen = el.classList.contains('open');

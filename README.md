@@ -20,7 +20,7 @@ Virtual-BioLab-SMA/
 
 ```
 
-*(Catatan: File `core.js` dari versi awal telah dilebur dan diperbarui sepenuhnya ke dalam `app.js`.)*
+
 
 ## ✨ Fitur Utama (4 Pilar & 12 Modul Terpadu)
 

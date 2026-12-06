@@ -18,8 +18,8 @@ body {
 
 /* ================= SIDEBAR KIRI ================= */
 #sidebar {
-  width: 375px;
-  min-width: 340px;
+  width: 382px;
+  min-width: 345px;
   height: 100vh;
   background: #0f172a;
   border-right: 1px solid rgba(56, 189, 248, 0.25);
@@ -122,6 +122,17 @@ body {
 .control-label span.val-tag { color: #38bdf8; font-weight: 700; }
 input[type="range"] { width: 100%; accent-color: #34d399; cursor: pointer; margin: 2px 0 4px 0; }
 
+.guide-card {
+  background: rgba(15, 23, 42, 0.75);
+  border-left: 3px solid #fbbf24;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 10.5px;
+  color: #e2e8f0;
+  line-height: 1.4;
+  margin-top: 5px;
+}
+
 .meter-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -137,11 +148,11 @@ input[type="range"] { width: 100%; accent-color: #34d399; cursor: pointer; margi
 }
 
 .meter-label { font-size: 9px; color: #94a3b8; font-family: 'Segoe UI', sans-serif; }
-.meter-val { font-size: 12px; font-weight: 700; color: #34d399; margin-top: 1px; }
+.meter-val { font-size: 11.5px; font-weight: 700; color: #34d399; margin-top: 1px; }
 
 canvas#chartCanvas {
   width: 100%;
-  height: 98px;
+  height: 94px;
   background: #020617;
   border: 1px solid #334155;
   border-radius: 7px;
@@ -201,7 +212,7 @@ canvas#labCanvas:active { cursor: grabbing; }
   bottom: 10px;
   left: 14px;
   right: 192px;
-  max-height: 170px;
+  max-height: 175px;
   overflow-y: auto;
   background: rgba(15, 23, 42, 0.95);
   border: 1.5px solid #34d399;

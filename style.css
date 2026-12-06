@@ -477,3 +477,88 @@ input[type="range"] { width: 100%; accent-color: #34d399; cursor: pointer; }
 }
 .guide-block h4 { font-size: 12px; color: #fbbf24; margin-bottom: 3px; }
 .guide-block p { font-size: 11.5px; color: #e2e8f0; line-height: 1.45; }
+
+/* ================= MODE TERANG (LIGHT MODE) ================= */
+body.light-mode {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+body.light-mode .sidebar,
+body.light-mode #topbar {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+
+body.light-mode #main-wrapper {
+  background: #f8fafc !important;
+}
+
+body.light-mode .brand h1 { color: #059669 !important; }
+body.light-mode .brand small,
+body.light-mode #breadcrumb,
+body.light-mode .ctrl-lbl,
+body.light-mode .pillar-card p {
+  color: #475569 !important;
+}
+
+body.light-mode .nav-home-btn,
+body.light-mode .icon-btn,
+body.light-mode .search-input,
+body.light-mode .ui-select,
+body.light-mode .form-input,
+body.light-mode .chip-btn,
+body.light-mode .step-pill {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+body.light-mode .nav-home-btn.active { background: #059669 !important; color: #ffffff !important; }
+body.light-mode .nav-group { background: #f8fafc !important; border-color: #e2e8f0 !important; }
+body.light-mode .nav-group-header { color: #1e293b !important; }
+body.light-mode .nav-item { color: #475569 !important; }
+body.light-mode .nav-item:hover { background: #e2e8f0 !important; color: #0f172a !important; }
+body.light-mode .nav-item.active { background: #0284c7 !important; color: #ffffff !important; }
+
+body.light-mode .pillar-card,
+body.light-mode .control-panel,
+body.light-mode .spec-card,
+body.light-mode .sensor-box,
+body.light-mode .sim-top-strip,
+body.light-mode .home-quick-bar,
+body.light-mode .guide-steps-bar,
+body.light-mode .modal-box {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+body.light-mode .pillar-card h3,
+body.light-mode .control-label,
+body.light-mode .ctrl-row,
+body.light-mode .home-hero p,
+body.light-mode .spec-card p {
+  color: #1e293b !important;
+}
+
+body.light-mode .info-card,
+body.light-mode .guide-card,
+body.light-mode .guide-block,
+body.light-mode .nb-item {
+  background: #f1f5f9 !important;
+  color: #1e293b !important;
+}
+
+body.light-mode .ui-btn {
+  background: #e2e8f0 !important;
+  color: #1e293b !important;
+  border-color: #cbd5e1 !important;
+}
+body.light-mode .ui-btn.active { background: #0284c7 !important; color: #ffffff !important; }
+body.light-mode .ui-btn.green-active { background: #059669 !important; color: #ffffff !important; }
+body.light-mode .ui-btn.amber-active { background: #d97706 !important; color: #ffffff !important; }
+body.light-mode .ui-btn.danger-active { background: #be123c !important; color: #ffffff !important; }
+
+body.light-mode .data-table th { background: #e2e8f0 !important; color: #0369a1 !important; }
+body.light-mode .data-table td { border-color: #cbd5e1 !important; color: #0f172a !important; }

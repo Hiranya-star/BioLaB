@@ -47,6 +47,11 @@ function toggleSidebar() {
   document.getElementById('sidebar').classList.toggle('collapsed');
 }
 
+function toggleGuideModal(show) {
+  const modal = document.getElementById('guide-modal');
+  if (modal) modal.classList.toggle('open', show);
+}
+
 function toggleNavGroup(groupId) {
   const el = document.getElementById(groupId);
   const wasOpen = el.classList.contains('open');

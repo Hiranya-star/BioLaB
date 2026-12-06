@@ -1,4 +1,5 @@
-// mikrobiologi & bioteknologi
+// Bab 1 (Bioteknologi Konvensional, Modern & Metabolisme) + Bab 2 (Mikrobiologi)
+
 window.MODULES_BIOTECH_MICRO = {
   // ==========================================================================
   // 1. BIOTEKNOLOGI PANGAN KONVENSIONAL: PENCAMPURAN SUBSTRAT & MIKROBA (GESTUR TUANG WEBCAM!)
@@ -820,84 +821,423 @@ window.MODULES_BIOTECH_MICRO = {
   },
 
   // ==========================================================================
-  // 6. REPLIKASI VIRUS: SIKLUS LITIK & LISOGENIK (BAKTERIOFAG T4)
+  // 6. REPLIKASI VIRUS: SIKLUS LITIK & LISOGENIK (DETAIL ASAM NUKLEAT & PENETRASI)
   // ==========================================================================
   virus: {
     category: 'micro',
     title: '🦠 Replikasi Virus Bakteriofag T4 (Litik & Lisogenik)',
-    state: { cycle: 'lytic', phaseProgress: 0, virions: 1, bacteriaAlive: 100 },
-    init(s) { s.phaseProgress = 0; s.virions = 1; s.bacteriaAlive = 100; },
+    state: {
+      cycle: 'lytic',
+      phaseProgress: 0,
+      virions: 1,
+      bacteriaAlive: 100,
+      manualStage: -1
+    },
+    init(s) {
+      s.phaseProgress = 0;
+      s.virions = 1;
+      s.bacteriaAlive = 100;
+      s.manualStage = -1;
+    },
     renderControls(s) {
+      const stageNames = s.cycle === 'lytic'
+        ? ['1. Adsorpsi', '2. Penetrasi DNA', '3. Sintesis & Replikasi', '4. Perakitan', '5. Lisis Sel']
+        : ['1. Adsorpsi', '2. Penetrasi DNA', '3. Integrasi Profag', '4. Pembelahan Sel', '5. Pewarisan Profag'];
+      const curIdx = s.manualStage >= 0 ? s.manualStage : Math.floor(s.phaseProgress / 20);
       return `
         <div class="section-title">3. Jalur Replikasi Bakteriofag T4</div>
         <div class="btn-row" style="margin-bottom:5px;">
-          <button class="ui-btn ${s.cycle === 'lytic' ? 'danger-active' : ''}" onclick="setModProp('cycle','lytic'); setModProp('phaseProgress',0)">💥 Siklus Litik (Virulen)</button>
-          <button class="ui-btn ${s.cycle === 'lysogenic' ? 'active' : ''}" onclick="setModProp('cycle','lysogenic'); setModProp('phaseProgress',0)">🧬 Siklus Lisogenik (Profag)</button>
+          <button class="ui-btn ${s.cycle === 'lytic' ? 'danger-active' : ''}" onclick="setModProp('cycle','lytic'); setModProp('phaseProgress',0); setModProp('manualStage',-1)">💥 Siklus Litik (Virulen)</button>
+          <button class="ui-btn ${s.cycle === 'lysogenic' ? 'active' : ''}" onclick="setModProp('cycle','lysogenic'); setModProp('phaseProgress',0); setModProp('manualStage',-1)">🧬 Siklus Lisogenik (Profag)</button>
+        </div>
+        <div class="section-title">Pilih Tahap Spesifik (atau Otomatis)</div>
+        <div class="btn-row" style="margin-bottom:4px;">
+          ${stageNames.map((nm, i) => `<button class="ui-btn ${curIdx === i ? 'green-active' : ''}" onclick="setModProp('manualStage',${i}); setModProp('phaseProgress',${i * 20 + 10})">${nm}</button>`).join('')}
         </div>
         <div class="btn-row">
-          <button class="ui-btn amber-active" onclick="setModProp('cycle','lytic'); setModProp('phaseProgress',42)">☀️ Paparan UV (Induksi Profag → Litik!)</button>
+          <button class="ui-btn ${s.manualStage === -1 ? 'active' : ''}" onclick="setModProp('manualStage',-1)">▶️ Putar Otomatis</button>
+          <button class="ui-btn amber-active" onclick="setModProp('cycle','lytic'); setModProp('manualStage',2); setModProp('phaseProgress',45)">☀️ Induksi UV (Profag → Litik)</button>
         </div>
       `;
     },
     update(s, dt, simTime, helpers) {
-      s.phaseProgress = (s.phaseProgress + dt * 9.5) % 100;
-      const stageIdx = Math.floor(s.phaseProgress / 20);
-      const lyticTitles = ['1. Adsorpsi (Penempelan Reseptor)', '2. Penetrasi (Injeksi DNA Fag)', '3. Sintesis & Eklifase', '4. Perakitan Virion T4', '5. Lisis (Enzim Lisozim Merobek Sel)'];
-      const lysoTitles = ['1. Adsorpsi & Penetrasi DNA Fag', '2. Integrasi Membentuk Profag', '3. Pembelahan Biner Sel Inang', '4. Pewarisan Profag ke Anakan', '5. Keadaan Lisogenik Stabil'];
-
-      if (s.cycle === 'lytic') {
-        s.virions = stageIdx >= 3 ? Math.round((s.phaseProgress - 60) * 4) + 1 : (stageIdx === 2 ? 0 : 1);
-        s.bacteriaAlive = stageIdx === 4 ? 0 : 100;
+      if (s.manualStage >= 0) {
+        const base = s.manualStage * 20;
+        s.phaseProgress = base + ((s.phaseProgress - base + dt * 12) % 19.5);
       } else {
-        s.virions = 0; s.bacteriaAlive = 100;
+        s.phaseProgress = (s.phaseProgress + dt * 7.2) % 100;
       }
 
-      helpers.setMeters('Jalur Replikasi', s.cycle === 'lytic' ? 'Siklus Litik' : 'Siklus Lisogenik', 'Tahap Aktif', `Tahap ${stageIdx + 1}/5`, 'Virion Baru', s.cycle === 'lytic' ? `${s.virions} partikel` : '0 (Profag)', s.cycle === 'lytic' && stageIdx === 4 ? 'SEL BAKTERI LISIS!' : 'Sel Inang E. coli');
-      helpers.pushChart(s.bacteriaAlive, Math.min(100, s.virions));
+      const stageIdx = s.manualStage >= 0 ? s.manualStage : Math.floor(s.phaseProgress / 20);
+      const lyticTitles = [
+        '1. Adsorpsi (Pengenalan Reseptor Dinding Sel)',
+        '2. Penetrasi (Kontraksi Selubung Ekor & Injeksi Asam Nukleat DNA)',
+        '3. Sintesis & Eklifase (Replikasi DNA Virus & Sintesis Kapsid)',
+        '4. Perakitan / Maturasi (Pengemasan DNA ke Kepala Kapsid)',
+        '5. Lisis (Enzim Lisozim Merobek Dinding Sel & Pelepasan Virion)'
+      ];
+      const lysoTitles = [
+        '1. Adsorpsi (Penempelan Serabut Ekor pada Reseptor E. coli)',
+        '2. Penetrasi (Penyuntikan Asam Nukleat DNA Virus ke Sitoplasma)',
+        '3. Penggabungan / Integrasi (DNA Virus Menyisip Membentuk Profag)',
+        '4. Pembelahan Biner (Kromosom + Profag Tereplikasi Bersama)',
+        '5. Pewarisan Profag (Terbentuk Sel Anak Berisi Profag)'
+      ];
+
+      if (s.cycle === 'lytic') {
+        s.virions = stageIdx >= 3 ? Math.round(((s.phaseProgress - 60) / 40) * 140) + 12 : (stageIdx === 2 ? 0 : 1);
+        s.bacteriaAlive = stageIdx === 4 ? 0 : 100;
+      } else {
+        s.virions = 0;
+        s.bacteriaAlive = 100;
+      }
+
+      const dnaLoc = stageIdx === 0
+        ? 'Di Dalam Kepala Kapsid'
+        : stageIdx === 1
+        ? 'Mengalir Masuk via Jarum Inti Ekor'
+        : s.cycle === 'lytic'
+        ? (stageIdx === 2 ? 'Replikasi Masif & Hidrolisis DNA Inang' : 'Terkemas di Dalam Virion Baru')
+        : 'Terintegrasi sebagai Profag';
+
+      helpers.setMeters(
+        'Jalur Replikasi', s.cycle === 'lytic' ? 'Siklus Litik' : 'Siklus Lisogenik',
+        'Posisi Asam Nukleat', dnaLoc,
+        'Virion Terbentuk', s.cycle === 'lytic' ? `${s.virions} partikel` : '0 (Dormansi Profag)',
+        s.cycle === 'lytic' && stageIdx === 4 ? 'SEL BAKTERI LISIS!' : 'Sel Inang E. coli'
+      );
+      helpers.pushChart(s.bacteriaAlive, Math.min(100, s.virions * 0.7));
+
+      const lyticDesc = [
+        '<b>Tahap Adsorpsi:</b> Ujung serabut ekor (<i>tail fibers</i>) dan pin lempeng dasar bakteriofag T4 mengenali serta mengikat reseptor lipopolisakarida spesifik pada permukaan dinding sel <i>Escherichia coli</i>.',
+        '<b>Tahap Penetrasi (Injeksi Asam Nukleat):</b> Selubung ekor kontraktil memendek seperti pegas dan mendorong tabung inti ekor berongga (<i>tail tube</i>) menembus lapisan peptidoglikan dan membran plasma. Untai <b>DNA virus (asam nukleat)</b> disuntikkan masuk ke sitoplasma sementara kapsid kosong tertinggal di luar sel.',
+        '<b>Tahap Sintesis (Fase Eklifase):</b> DNA virus mengambil alih mesin ribosom dan enzim bakteri, menghancurkan kromosom bakteri, menggandakan puluhan salinan <b>DNA virus</b>, serta mensintesis protein kapsid, leher, dan serabut ekor.',
+        '<b>Tahap Perakitan (Maturasi):</b> Protein kapsid dirakit membentuk kepala ikosahedral, selubung ekor, dan serabut ekor, kemudian setiap untai <b>asam nukleat DNA virus</b> dikemas rapat ke dalam kepala kapsid.',
+        '<b>Tahap Lisis:</b> Virus memproduksi enzim <b>lisozim</b> yang merusak dinding peptidoglikan hingga sel bakteri pecah (lisis) dan melepaskan ratusan bakteriofag baru yang siap menginfeksi bakteri lain.'
+      ];
+      const lysoDesc = [
+        '<b>Tahap Adsorpsi:</b> Serabut ekor bakteriofag menempel erat pada reseptor spesifik dinding sel <i>E. coli</i>.',
+        '<b>Tahap Penetrasi (Injeksi DNA):</b> Selubung ekor berkontraksi menyuntikkan untai <b>asam nukleat DNA virus</b> melewati dinding sel dan membran plasma ke dalam sitoplasma bakteri.',
+        '<b>Tahap Penggabungan (Integrasi Profag):</b> DNA virus membentuk cincin dan menyisip (rekombinasi) ke dalam kromosom sirkuler bakteri dengan bantuan enzim <i>integrase</i>, membentuk <b>profag</b> yang tidak aktif (virulensi ditekan protein represor).',
+        '<b>Tahap Pembelahan Biner:</b> Sel bakteri tetap hidup normal dan membelah diri. Setiap kali kromosom bakteri bereplikasi, <b>DNA profag</b> ikut digandakan.',
+        '<b>Tahap Pewarisan Profag:</b> Terbentuk sel-sel anakan bakteri yang masing-masing mewarisi gen profag di dalam kromosomnya. Jika terkena radiasi UV atau zat kimia, profag dapat terlepas dan masuk ke siklus litik.'
+      ];
+
       helpers.setFeedback(
         s.cycle === 'lytic' ? lyticTitles[stageIdx] : lysoTitles[stageIdx],
-        s.cycle === 'lytic'
-          ? '<b>Siklus Litik:</b> Adsorpsi serabut ekor pada reseptor → injeksi DNA → sintesis komponen fag → perakitan → enzim <b>lisozim</b> melisiskan dinding sel bakteri.'
-          : '<b>Siklus Lisogenik:</b> DNA virus menyisip ke kromosom bakteri membentuk <b>profag</b> dan ikut diwariskan saat bakteri membelah tanpa mematikan sel inang.'
+        s.cycle === 'lytic' ? lyticDesc[stageIdx] : lysoDesc[stageIdx]
       );
     },
     draw(ctx, w, h, s) {
       const cx = w * 0.5, cy = h * 0.44;
-      const stageIdx = Math.floor(s.phaseProgress / 20), subP = (s.phaseProgress % 20) / 20;
+      const stageIdx = s.manualStage >= 0 ? s.manualStage : Math.floor(s.phaseProgress / 20);
+      const subP = (s.phaseProgress % 20) / 20;
       const isLysed = (s.cycle === 'lytic' && stageIdx === 4);
 
-      function drawFag(fx, fy, scale, contract = 0, dnaFill = 1, injectDepth = 0) {
-        ctx.save(); ctx.translate(fx, fy); ctx.scale(scale, scale);
-        const sheathLen = 36 - contract * 15, baseY = 12 + sheathLen;
-        if (injectDepth > 0) { ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-2.2, baseY, 4.4, 24 * injectDepth); }
-        ctx.fillStyle = '#7c3aed'; ctx.strokeStyle = '#c4b5fd'; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.roundRect(-5, 12, 10, sheathLen, 2); ctx.fill(); ctx.stroke();
-        ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2.2;
-        [-1, 1].forEach(dir => [0, 1, 2].forEach(idx => {
-          ctx.beginPath(); ctx.moveTo(dir * 7, baseY + 2); ctx.lineTo(dir * (18 + idx * 5), baseY - 6); ctx.lineTo(dir * (24 + idx * 7), baseY + 18); ctx.stroke();
-        }));
-        ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(19, -23); ctx.lineTo(19, -2); ctx.lineTo(0, 9); ctx.lineTo(-19, -2); ctx.lineTo(-19, -23); ctx.closePath();
-        ctx.fillStyle = dnaFill > 0.2 ? 'rgba(139, 92, 246, 0.45)' : 'rgba(148, 163, 184, 0.15)'; ctx.fill(); ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2.2; ctx.stroke();
+      function drawHelixSegment(x1, y1, x2, y2, color1, color2, amp = 5) {
+        const dx = x2 - x1, dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 2) return;
+        const ang = Math.atan2(dy, dx);
+        ctx.save();
+        ctx.translate(x1, y1);
+        ctx.rotate(ang);
+        for (let strand = 0; strand < 2; strand++) {
+          ctx.strokeStyle = strand === 0 ? color1 : color2;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          for (let t = 0; t <= len; t += 3) {
+            const yy = Math.sin(t * 0.35 + strand * Math.PI) * amp;
+            if (t === 0) ctx.moveTo(t, yy);
+            else ctx.lineTo(t, yy);
+          }
+          ctx.stroke();
+        }
         ctx.restore();
       }
 
-      const cellTopY = cy - 35;
-      ctx.strokeStyle = isLysed ? '#fb7185' : '#10b981'; ctx.lineWidth = 6;
+      function drawFag(fx, fy, scale, contract = 0, dnaFill = 1, injectDepth = 0) {
+        ctx.save();
+        ctx.translate(fx, fy);
+        ctx.scale(scale, scale);
+
+        const sheathLen = 38 - contract * 16;
+        const baseY = 12 + sheathLen;
+
+        // 1. Tabung inti ekor (hollow tail core) yang menusuk dinding sel
+        if (injectDepth > 0) {
+          const needleLen = 36 * injectDepth;
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillRect(-3.5, baseY, 7, needleLen);
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(-3.5, baseY, 7, needleLen);
+
+          // Untai Asam Nukleat (DNA Virus) mengalir turun melewati tabung ekor ke dalam sitoplasma!
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          for (let py = 4; py <= baseY + needleLen + 18 * injectDepth; py += 3) {
+            const wave = Math.sin(py * 0.45 - subP * 14) * (py > baseY + needleLen ? 6 : 1.6);
+            if (py === 4) ctx.moveTo(wave, py);
+            else ctx.lineTo(wave, py);
+          }
+          ctx.stroke();
+        }
+
+        // 2. Kerah leher (collar)
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(-8, 9, 16, 4);
+
+        // 3. Selubung ekor kontraktil (cincin-cincin protein)
+        const rings = 6;
+        const ringH = sheathLen / rings;
+        for (let r = 0; r < rings; r++) {
+          ctx.fillStyle = r % 2 === 0 ? '#7c3aed' : '#6d28d9';
+          ctx.strokeStyle = '#c4b5fd';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(-6 - contract * 2.5, 13 + r * ringH, 12 + contract * 5, ringH - 0.5, 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // 4. Lempeng dasar (baseplate) & pin penancap
+        ctx.fillStyle = '#34d399';
+        ctx.beginPath();
+        ctx.moveTo(-11, baseY);
+        ctx.lineTo(11, baseY);
+        ctx.lineTo(8, baseY + 5);
+        ctx.lineTo(-8, baseY + 5);
+        ctx.closePath();
+        ctx.fill();
+
+        // 5. Serabut ekor (6 kaki penempel reseptor)
+        ctx.strokeStyle = '#a78bfa';
+        ctx.lineWidth = 2.2;
+        [-1, 1].forEach(dir => {
+          [0, 1, 2].forEach(idx => {
+            const kneeX = dir * (18 + idx * 5 + contract * 4);
+            const kneeY = baseY - 7 + contract * 6;
+            const footX = dir * (25 + idx * 7);
+            const footY = baseY + 18;
+            ctx.beginPath();
+            ctx.moveTo(dir * 7, baseY + 2);
+            ctx.lineTo(kneeX, kneeY);
+            ctx.lineTo(footX, footY);
+            ctx.stroke();
+          });
+        });
+
+        // 6. Kepala kapsid ikosahedral
+        ctx.beginPath();
+        ctx.moveTo(0, -36);
+        ctx.lineTo(20, -24);
+        ctx.lineTo(20, -2);
+        ctx.lineTo(0, 9);
+        ctx.lineTo(-20, -2);
+        ctx.lineTo(-20, -24);
+        ctx.closePath();
+        ctx.fillStyle = dnaFill > 0.2 ? 'rgba(139, 92, 246, 0.35)' : 'rgba(148, 163, 184, 0.14)';
+        ctx.fill();
+        ctx.strokeStyle = '#c084fc';
+        ctx.lineWidth = 2.3;
+        ctx.stroke();
+
+        // Untai Asam Nukleat (DNA Virus) berpilin di dalam kepala kapsid
+        if (dnaFill > 0.05) {
+          ctx.save();
+          ctx.clip();
+          const topLimit = -30 + (1 - dnaFill) * 34;
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          for (let yy = topLimit; yy <= 5; yy += 2.5) {
+            const xx = Math.sin(yy * 0.65) * 11;
+            if (yy === topLimit) ctx.moveTo(xx, yy);
+            else ctx.lineTo(xx, yy);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // ================= GAMBAR SEL BAKTERI E. COLI (2 LAPIS DINDING & MEMBRAN) =================
+      const cellTopY = cy - 30;
+      const cellW = (s.cycle === 'lysogenic' && stageIdx === 3) ? 330 + subP * 40 : 320;
+      const cellH = 136;
+
+      // Dinding sel peptidoglikan (lapisan luar hijau)
+      ctx.strokeStyle = isLysed ? '#fb7185' : '#10b981';
+      ctx.lineWidth = 6;
       if (isLysed) ctx.setLineDash([16, 14]);
-      ctx.beginPath(); ctx.roundRect(cx - 155, cellTopY, 310, 130, 65); ctx.stroke();
+      ctx.beginPath();
+      ctx.roundRect(cx - cellW / 2, cellTopY, cellW, cellH, 68);
+      ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = 'rgba(16, 185, 129, 0.08)'; ctx.fill();
 
-      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(cx - 42, cellTopY + 70, 34, 24, 0.2, 0, Math.PI * 2); ctx.stroke();
-      if (s.cycle === 'lysogenic' && stageIdx >= 1) { ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(cx - 42, cellTopY + 70, 34, 24, 0.2, -0.5, 0.8); ctx.stroke(); }
+      // Membran plasma (lapisan dalam biru muda)
+      ctx.strokeStyle = isLysed ? 'rgba(251, 113, 133, 0.5)' : '#38bdf8';
+      ctx.lineWidth = 2.2;
+      if (isLysed) ctx.setLineDash([10, 12]);
+      ctx.beginPath();
+      ctx.roundRect(cx - cellW / 2 + 7, cellTopY + 7, cellW - 14, cellH - 14, 60);
+      ctx.stroke();
+      ctx.setLineDash([]);
 
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.08)';
+      ctx.fill();
+
+      // Label lapisan sel bakteri
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 10px Segoe UI';
+      ctx.textAlign = 'left';
+      ctx.fillText('Dinding Sel (Peptidoglikan)', cx - cellW / 2 + 24, cellTopY - 8);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText('Membran Plasma', cx - cellW / 2 + 28, cellTopY + 21);
+
+      // ================= KROMOSOM BAKTERI & ASAM NUKLEAT DI SITOPLASMA =================
+      const chromX = cx - 64;
+      const chromY = cellTopY + 72;
+
+      if (s.cycle === 'lytic' && stageIdx >= 2 && !isLysed) {
+        // Kromosom bakteri terhidrolisis (terpotong-potong) oleh enzim virus
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+        ctx.lineWidth = 2.5;
+        for (let f = 0; f < 6; f++) {
+          const ang = (f / 6) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(chromX, chromY, 26, ang, ang + 0.45);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#fb7185';
+        ctx.font = 'bold 9.5px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText('DNA Bakteri Terhidrolisis', chromX, chromY + 40);
+      } else if (!isLysed) {
+        // Kromosom sirkuler bakteri utuh
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(chromX, chromY, 34, 24, 0.2, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Jika Siklus Lisogenik tahap >= 2: DNA virus menyisip menjadi PROFAG (segmen emas menyatu di kromosom)
+        if (s.cycle === 'lysogenic' && stageIdx >= 2) {
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 5.5;
+          ctx.beginPath();
+          ctx.ellipse(chromX, chromY, 34, 24, 0.2, -0.55, 0.85);
+          ctx.stroke();
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = 'bold 10px Segoe UI';
+          ctx.textAlign = 'center';
+          ctx.fillText('DNA Profag (Terintegrasi)', chromX, chromY + 40);
+
+          // Jika tahap pembelahan sel (stage 3-4), tampilkan kromosom + profag kedua di sisi kanan
+          if (stageIdx >= 3) {
+            const chrom2X = cx + 64;
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(chrom2X, chromY, 34, 24, -0.2, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 5.5;
+            ctx.beginPath();
+            ctx.ellipse(chrom2X, chromY, 34, 24, -0.2, -0.55, 0.85);
+            ctx.stroke();
+            ctx.fillText('Salinan Kromosom + Profag', chrom2X, chromY + 40);
+          }
+        } else {
+          ctx.fillStyle = '#7dd3fc';
+          ctx.font = 'bold 9.5px Segoe UI';
+          ctx.textAlign = 'center';
+          ctx.fillText('Kromosom E. coli', chromX, chromY + 40);
+        }
+      }
+
+      // ================= VISUALISASI TIAP TAHAP REPLIKASI =================
       if (!isLysed) {
-        const fagY = stageIdx === 0 ? cellTopY - 95 + subP * 47 : cellTopY - 33;
-        drawFag(cx, fagY, 1.05, stageIdx >= 1 ? 1 : 0, stageIdx === 0 ? 1 : (stageIdx === 1 ? 1 - subP : 0), stageIdx >= 1 ? 1 : 0);
+        // Posisi bakteriofag di atas permukaan dinding sel
+        const fagY = stageIdx === 0 ? cellTopY - 102 + subP * 34 : cellTopY - 68;
+        const contract = stageIdx === 1 ? subP : (stageIdx >= 2 ? 1 : 0);
+        const dnaInHead = stageIdx === 0 ? 1 : (stageIdx === 1 ? Math.max(0, 1 - subP * 1.15) : 0);
+        const injectDepth = stageIdx === 1 ? subP : (stageIdx >= 2 ? 1 : 0);
+
+        drawFag(cx + 15, fagY, 1.05, contract, dnaInHead, injectDepth);
+
+        // Label detail saat Penetrasi (Tahap 2)
+        if (stageIdx === 1) {
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = 'bold 11px Segoe UI';
+          ctx.textAlign = 'left';
+          ctx.fillText('⬅️ Selubung Ekor Berkontraksi', cx + 52, cellTopY - 36);
+          ctx.fillText('💉 Injeksi DNA Virus ke Sitoplasma', cx + 32, cellTopY + 38);
+        }
+
+        // Untai DNA virus bebas di sitoplasma saat akhir penetrasi atau tahap sintesis
+        if (stageIdx === 1 && subP > 0.45) {
+          drawHelixSegment(cx + 15, cellTopY + 34, cx - 12, cellTopY + 58, '#fbbf24', '#f59e0b', 4);
+        }
+
+        // Tahap 3 Litik: Replikasi DNA Virus & Sintesis Komponen Kapsid di Sitoplasma
+        if (s.cycle === 'lytic' && stageIdx === 2) {
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = 'bold 10px Segoe UI';
+          ctx.textAlign = 'center';
+          ctx.fillText('Replikasi Asam Nukleat DNA Virus & Kapsid Baru', cx + 48, cellTopY + 32);
+
+          // Gambar beberapa salinan untai DNA virus & bagian kapsid yang sedang disintesis
+          drawHelixSegment(cx + 10, cellTopY + 48, cx + 46, cellTopY + 48, '#fbbf24', '#f97316', 4);
+          drawHelixSegment(cx + 18, cellTopY + 68, cx + 54, cellTopY + 68, '#fbbf24', '#f97316', 4);
+
+          // Kepala kapsid kosong & serabut ekor terpisah sebelum dirakit
+          ctx.strokeStyle = '#c084fc';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(cx + 72, cellTopY + 44, 18, 22);
+          ctx.strokeRect(cx + 102, cellTopY + 52, 18, 22);
+          ctx.strokeStyle = '#34d399';
+          ctx.beginPath();
+          ctx.moveTo(cx + 75, cellTopY + 86);
+          ctx.lineTo(cx + 95, cellTopY + 86);
+          ctx.stroke();
+        }
+
+        // Tahap 4 Litik: Perakitan Virion Lengkap di Dalam Sel
+        if (s.cycle === 'lytic' && stageIdx === 3) {
+          ctx.fillStyle = '#34d399';
+          ctx.font = 'bold 10px Segoe UI';
+          ctx.textAlign = 'center';
+          ctx.fillText('Perakitan DNA + Kapsid → Virion Matang', cx + 55, cellTopY + 26);
+          drawFag(cx + 35, cellTopY + 66, 0.56, 0, 1, 0);
+          drawFag(cx + 88, cellTopY + 62, 0.56, 0, 1, 0);
+          drawFag(cx + 62, cellTopY + 95, 0.56, 0, 1, 0);
+        }
+
+        // Garis sekat pembelahan biner pada siklus lisogenik tahap 4-5
+        if (s.cycle === 'lysogenic' && stageIdx >= 3) {
+          ctx.strokeStyle = '#10b981';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(cx, cellTopY + 4);
+          ctx.lineTo(cx, cellTopY + cellH - 4);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
       } else {
-        for (let i = 0; i < 6; i++) {
-          const ang = (i / 6) * Math.PI * 2 + 0.3, dist = 35 + subP * 85;
-          drawFag(cx + Math.cos(ang) * dist, (cellTopY + 65) + Math.sin(ang) * dist * 0.75, 0.62);
+        // Tahap 5 Litik: Sel Lisis & Ratusan Virion Baru Berhamburan Keluar
+        ctx.fillStyle = '#fb7185';
+        ctx.font = 'bold 12px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText('💥 Enzim Lisozim Merobek Dinding Sel — Virion Baru Keluar!', cx, cellTopY + 68);
+        for (let i = 0; i < 7; i++) {
+          const ang = (i / 7) * Math.PI * 2 + 0.25;
+          const dist = 42 + subP * 88;
+          drawFag(cx + Math.cos(ang) * dist, (cellTopY + 68) + Math.sin(ang) * dist * 0.75, 0.62, 0, 1, 0);
         }
       }
     }

@@ -101,5 +101,5 @@ Virtual-BioLab-SMA/
 ## 👨‍💻 Biodata Pengembang
 
 * **Nama:** Hiranya Jasmine Ramadhani
-* **Instansi:** SMAN 1 BLITAr
+* **Instansi:** SMAN 1 BLITAR
 * **Instagram:** [@hinyaanya](https://instagram.com/hinyaanya)

@@ -121,3 +121,179 @@ window.BIO_DATA = {
     }
   ]
 };
+// ================= TAMBAHAN KOLEKSI SPECIMEN LIBRARY =================
+const EXTRA_SPECIMENS = [
+  {
+    name: "Bakteriofag T4",
+    latin: "Escherichia virus T4",
+    category: "Virus & Fungi",
+    size: "90 nm × 200 nm",
+    desc: "Virus kompleks pemakan bakteri E. coli yang memiliki kapsid ikosahedral berisi DNA untai ganda, selubung kontraktil, dan serabut ekor untuk injeksi materi genetik.",
+    actionType: "viewer3d",
+    actionTarget: "virus_t4"
+  },
+  {
+    name: "Kapang Tempe (Rhizopus)",
+    latin: "Rhizopus oryzae",
+    category: "Virus & Fungi",
+    size: "Hifa Ø 6–15 µm",
+    desc: "Jamur Zygomycota tidak bersekat (senositik) dengan stolon, rizoid penembus substrat kedelai, dan sporangiofor tegak penghasil sporangiospora.",
+    actionType: "viewer3d",
+    actionTarget: "fungi_rhizopus"
+  },
+  {
+    name: "Ragi Roti & Fermentasi",
+    latin: "Saccharomyces cerevisiae",
+    category: "Virus & Fungi",
+    size: "5–10 µm",
+    desc: "Jamur uniseluler divisi Ascomycota yang bereproduksi secara aseksual dengan membentuk tunas (budding) dan mengubah glukosa menjadi etanol serta CO2.",
+    actionType: "growth",
+    actionTarget: "fungi"
+  },
+  {
+    name: "Jamur Penicillium",
+    latin: "Penicillium chrysogenum",
+    category: "Virus & Fungi",
+    size: "Konidia Ø 3–5 µm",
+    desc: "Jamur Ascomycota berhifa sekat dengan konidiofor bercabang menyerupai kuas; penghasil antibiotik penisilin pertama yang ditemukan Alexander Fleming.",
+    actionType: "viewer3d",
+    actionTarget: "fungi_ascomycota"
+  },
+  {
+    name: "Parasit Malaria",
+    latin: "Plasmodium falciparum",
+    category: "Mikroorganisme",
+    size: "1.5–4 µm (dalam eritrosit)",
+    desc: "Protozoa Sporozoa parasit intraseluler yang menginfeksi sel hati dan eritrosit manusia melalui vektor nyamuk Anopheles betina.",
+    actionType: "microscope",
+    actionTarget: "paramecium"
+  },
+  {
+    name: "Berkas Pengangkut (Xilem & Floem)",
+    latin: "Zea mays (Batang Monokotil)",
+    category: "Jaringan & Organ",
+    size: "Pembuluh Ø 40–120 µm",
+    desc: "Jaringan vaskuler tumbuhan: xilem berdinding lignin tebal pengangkut air/mineral dari akar, serta floem dengan sel pengiring pengangkut hasil fotosintesis.",
+    actionType: "microscope",
+    actionTarget: "rhoeo"
+  }
+];
+
+if (typeof SPECIMEN_DATA !== 'undefined') {
+  SPECIMEN_DATA.push(...EXTRA_SPECIMENS);
+}
+
+// ================= TAMBAHAN KASUS & SOAL INVESTIGASI BERTINGKAT =================
+const EXTRA_BIO_CASES = [
+  {
+    title: "Kasus 4: Keracunan Makanan Kaleng (Clostridium botulinum)",
+    scenario: "Tiga warga mengalami penglihatan ganda, kelumpuhan otot wajah, dan sesak napas setelah menyantap makanan kaleng rumahan yang kalengnya tampak menggembung.",
+    data: "Isolasi laboratorium menemukan bakteri batang Gram-positif anaerob obligat pembentuk endospora yang menghasilkan toksin botulinum penghambat asetilkolin di sinapsis saraf-otot.",
+    questions: [
+      {
+        q: "1. Mengapa kaleng makanan tersebut dapat menggembung sebelum dibuka?",
+        opts: [
+          "Respirasi anaerob bakteri menghasilkan akumulasi gas CO2 dan H2",
+          "Reaksi oksidasi lapisan timah kaleng dengan oksigen",
+          "Pemuaian cairan kaldu akibat penyimpanan di suhu ruang"
+        ],
+        ans: 0,
+        exp: "Metabolisme anaerob Clostridium menghasilkan gas yang menaikkan tekanan internal kaleng."
+      },
+      {
+        q: "2. Mengapa perebusan biasa pada suhu 100°C selama 10 menit sering gagal mematikan bakteri ini?",
+        opts: [
+          "Memiliki dinding sel kitin yang tebal",
+          "Membentuk struktur dorman endospora yang tahan suhu tinggi",
+          "Memiliki kapsul lendir tahan asam lambung"
+        ],
+        ans: 1,
+        exp: "Endospora bakteri tahan terhadap air mendidih biasa sehingga memerlukan sterilisasi autoklaf (121°C bertekanan)."
+      },
+      {
+        q: "3. Bagaimana mekanisme toksin botulinum menyebabkan kelumpuhan otot?",
+        opts: [
+          "Menghancurkan selubung mielin akson motorik secara permanen",
+          "Menghambat pelepasan neurotransmiter asetilkolin di celah sinapsis",
+          "Menurunkan kadar kalsium darah secara drastis"
+        ],
+        ans: 1,
+        exp: "Tanpa pelepasan asetilkolin ke reseptor sarkolema, impuls saraf gagal memicu kontraksi otot."
+      }
+    ]
+  },
+  {
+    title: "Kasus 5: Analisis Pewarisan Sifat Thalassemia pada Keluarga",
+    scenario: "Sepasang suami istri tampak sehat tanpa gejala anemia berat, namun anak pertama mereka didiagnosis menderita Thalassemia mayor dan memerlukan transfusi darah berkala.",
+    data: "Pemeriksaan genetika menunjukkan mutasi gen resesif autosomal (th) yang mengganggu sintesis rantai polipeptida beta-globin pada hemoglobin.",
+    questions: [
+      {
+        q: "1. Berdasarkan silsilah tersebut, apa genotipe kedua orang tua?",
+        opts: [
+          "Keduanya homozigot dominan (ThTh)",
+          "Keduanya heterozigot pembawa sifat / carrier (Thth)",
+          "Salah satu homozigot resesif (thth) dan lainnya normal (ThTh)"
+        ],
+        ans: 1,
+        exp: "Orang tua fenotipe normal yang menurunkan alel resesif (thth) pada anaknya pasti bergenotipe heterozigot carrier (Thth)."
+      },
+      {
+        q: "2. Berapa peluang anak berikutnya lahir normal dan tidak membawa sifat (ThTh)?",
+        opts: ["25%", "50%", "75%"],
+        ans: 0,
+        exp: "Persilangan Thth × Thth menghasilkan rasio genotipe 1 ThTh (25%) : 2 Thth (50%) : 1 thth (25%)."
+      },
+      {
+        q: "3. Mengapa penderita Thalassemia mayor mengalami anemia kronis?",
+        opts: [
+          "Sumsum tulang gagal memproduksi sel darah putih",
+          "Eritrosit rapuh dan cepat lisis akibat struktur hemoglobin tidak normal",
+          "Pembuluh darah arteri mengalami penyempitan"
+        ],
+        ans: 1,
+        exp: "Kekurangan rantai globin menyebabkan eritrosit mudah pecah (hemolisis) sehingga kadar Hb turun."
+      }
+    ]
+  },
+  {
+    title: "Kasus 6: Pemutihan Terumbu Karang (Coral Bleaching)",
+    scenario: "Suhu permukaan laut meningkat sekitar 2,5°C selama musim kemarau panjang. Ekosistem terumbu karang dangkal berubah menjadi putih pucat dan rapuh.",
+    data: "Pengamatan jaringan polip karang memperlihatkan keluarnya mikroalga fotosintetik (Zooxanthellae) dari lapisan endodermis polip karang.",
+    questions: [
+      {
+        q: "1. Bentuk interaksi simbiosis apa yang terputus akibat kenaikan suhu laut tersebut?",
+        opts: [
+          "Parasitisme antara karang dan ikan",
+          "Mutualisme antara polip karang dan alga Zooxanthellae",
+          "Komensalisme antara terumbu karang dan plankton"
+        ],
+        ans: 1,
+        exp: "Zooxanthellae memasok glukosa dan O2 hasil fotosintesis, sementara karang memberi tempat berlindung serta CO2."
+      },
+      {
+        q: "2. Mengapa terumbu karang terlihat berwarna putih setelah alga keluar?",
+        opts: [
+          "Rangka kapur (CaCO3) polip yang transparan terlihat langsung",
+          "Polip karang memproduksi pigmen putih pelindung UV",
+          "Terjadi pengendapan garam natrium klorida di permukaan karang"
+        ],
+        ans: 0,
+        exp: "Warna cerah karang berasal dari pigmen fotosintetik Zooxanthellae; saat alga pergi, rangka kapur putih tampak jelas."
+      },
+      {
+        q: "3. Apa dampak jangka panjang jika suhu perairan tidak segera turun?",
+        opts: [
+          "Polip karang mengalami kelaparan energi dan kematian massal",
+          "Karang berubah menjadi tumbuhan laut berakar",
+          "Kadar oksigen terlarut meningkat pesat di malam hari"
+        ],
+        ans: 0,
+        exp: "Sekitar 90% kebutuhan energi polip karang berasal dari fotosintesis Zooxanthellae."
+      }
+    ]
+  }
+];
+
+if (typeof BIO_CASES !== 'undefined') {
+  BIO_CASES.push(...EXTRA_BIO_CASES);
+}

@@ -1089,3 +1089,433 @@ function loop(now) {
 onSimCategoryFilter(true);
 updateStatsBadge();
 requestAnimationFrame(loop);
+
+// ================= 1. PENINGKATAN VIRTUAL MICROSCOPE (STAINING & X-Y STAGE) =================
+let microStageX = 0;
+let microStageY = 0;
+
+function panMicroStage(dx, dy, reset = false) {
+  if (reset) {
+    microStageX = 0;
+    microStageY = 0;
+  } else {
+    microStageX = Math.max(-120, Math.min(120, microStageX + dx));
+    microStageY = Math.max(-120, Math.min(120, microStageY + dy));
+  }
+  if (typeof updateMicroscope === 'function') updateMicroscope();
+}
+
+// Bungkus fungsi updateMicroscope lama agar mendukung efek pewarnaan, geser X-Y, & skala mikrometer
+if (typeof updateMicroscope === 'function') {
+  const _origUpdateMicroscope = updateMicroscope;
+  updateMicroscope = function() {
+    _origUpdateMicroscope();
+    const canvas = document.getElementById('microCanvas');
+    const stainEl = document.getElementById('micro-stain');
+    const magEl = document.getElementById('micro-mag');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const stain = stainEl ? stainEl.value : 'none';
+    const mag = magEl ? +magEl.value : 400;
+
+    // Lapisan filter pewarnaan preparat di dalam lingkaran lensa
+    const tintMap = {
+      none: null,
+      iodine: 'rgba(180, 83, 9, 0.24)',
+      methylene: 'rgba(37, 99, 235, 0.26)',
+      safranin: 'rgba(225, 29, 72, 0.24)'
+    };
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(canvas.width / 2, canvas.height / 2, 185, 0, Math.PI * 2);
+    ctx.clip();
+
+    if (tintMap[stain]) {
+      ctx.fillStyle = tintMap[stain];
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    // Skala Mikrometer Okuler & Koordinat Stage
+    const umScale = Math.round(10000 / mag);
+    ctx.strokeStyle = 'rgba(248, 250, 252, 0.75)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(canvas.width / 2 - 40, canvas.height / 2 + 145);
+    ctx.lineTo(canvas.width / 2 + 40, canvas.height / 2 + 145);
+    ctx.stroke();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 10px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`Skala: ${umScale} µm • Stage (${microStageX}, ${microStageY})`, canvas.width / 2, canvas.height / 2 + 138);
+    ctx.restore();
+  };
+}
+
+// ================= 2. PENINGKATAN CELL & DNA EXPLORER =================
+let cellPathwayActive = false;
+let cellPathwayTimer = null;
+
+function toggleCellPathwayAnim() {
+  cellPathwayActive = !cellPathwayActive;
+  const infoBox = document.getElementById('cell-exp-info');
+  if (cellPathwayActive) {
+    let step = 0;
+    const steps = [
+      "1️⃣ <b>Nukleus (Transkripsi):</b> DNA menyalin kode genetik menjadi mRNA lalu keluar melalui pori nukleus.",
+      "2️⃣ <b>Ribosom & RE Kasar (Translasi):</b> mRNA diterjemahkan menjadi rantai polipeptida di dalam lumen Retikulum Endoplasma Kasar.",
+      "3️⃣ <b>Vesikel Transpor → Badan Golgi:</b> Protein dikemas dalam vesikel menuju Badan Golgi untuk dimodifikasi dan disortir.",
+      "4️⃣ <b>Vesikel Sekretori → Membran Plasma:</b> Protein matang dilepaskan keluar sel melalui proses eksositosis."
+    ];
+    if (infoBox) infoBox.innerHTML = steps[0];
+    cellPathwayTimer = setInterval(() => {
+      step = (step + 1) % steps.length;
+      if (infoBox) infoBox.innerHTML = steps[step];
+    }, 2800);
+  } else {
+    clearInterval(cellPathwayTimer);
+    if (infoBox) infoBox.innerHTML = "Simulasi jalur sintesis protein dihentikan. Klik organel mana pun untuk eksplorasi struktur.";
+  }
+}
+
+function applyCustomDna() {
+  const input = document.getElementById('custom-dna-input');
+  if (!input) return;
+  const clean = input.value.toUpperCase().replace(/[^ATGC]/g, '');
+  if (clean.length < 9) {
+    alert("Masukkan minimal 9 huruf basa nitrogen valid (hanya huruf A, T, G, atau C).");
+    return;
+  }
+  const trimmed = clean.slice(0, Math.floor(clean.length / 3) * 3);
+  const triplets = trimmed.match(/.{1,3}/g).join('-');
+  const gcCount = (trimmed.match(/[GC]/g) || []).length;
+  const gcPercent = Math.round((gcCount / trimmed.length) * 100);
+
+  if (typeof setDnaSeq === 'function') setDnaSeq(triplets);
+  const dnaInfo = document.getElementById('dna-info');
+  if (dnaInfo) {
+    dnaInfo.innerHTML += `<br><span style="color:#38bdf8;"><b>Analisis Urutan Kustom:</b> Panjang ${trimmed.length} bp (${trimmed.length / 3} kodon) • Kadar GC: <b>${gcPercent}%</b> (Semakin tinggi GC%, semakin kuat ikatan hidrogen heliks ganda).</span>`;
+  }
+}
+
+// ================= 3. PENINGKATAN BIO CASE INVESTIGATION (SOAL BERTINGKAT & SKOR) =================
+let caseAnswersState = {};
+
+if (typeof loadBioCase === 'function') {
+  loadBioCase = function(idx) {
+    const c = BIO_CASES[+idx];
+    const container = document.getElementById('case-container');
+    if (!c || !container) return;
+    caseAnswersState = {};
+
+    const questionsList = c.questions || [
+      {
+        q: "1. Berdasarkan data investigasi di atas, apa analisis penyebab utama kasus ini?",
+        opts: [
+          c.solution || "Perubahan faktor lingkungan memicu gangguan keseimbangan biologis",
+          "Mutasi spontan pada seluruh populasi dalam waktu 1 jam",
+          "Kekurangan cahaya matahari total selama proses pengamatan"
+        ],
+        ans: 0,
+        exp: c.solution || "Analisis berdasarkan bukti pengamatan laboratorium."
+      }
+    ];
+
+    let qHtml = questionsList.map((item, qIdx) => `
+      <div class="guide-block" style="margin-top:8px;">
+        <h4>${item.q}</h4>
+        <div style="display:flex; flex-direction:column; gap:5px; margin-top:6px;">
+          ${item.opts.map((opt, oIdx) => `
+            <button class="ui-btn" style="text-align:left;" id="case-q-${qIdx}-o-${oIdx}" onclick="answerBioCaseQuestion(${idx}, ${qIdx}, ${oIdx})">
+              ${String.fromCharCode(65 + oIdx)}. ${opt}
+            </button>
+          `).join('')}
+        </div>
+        <div id="case-exp-${qIdx}" style="font-size:11px; margin-top:5px; display:none;"></div>
+      </div>
+    `).join('');
+
+    container.innerHTML = `
+      <div class="pillar-card" style="width:100%;">
+        <div class="pillar-badge">STUDI KASUS ILMIAH #${+idx + 1}</div>
+        <h3>${c.title}</h3>
+        <p style="margin-top:6px;"><b>Skenario Lapangan:</b> ${c.scenario}</p>
+        <div class="info-card" style="margin-top:8px; border-left-color:#fbbf24;">
+          <b>🔬 Temuan Data Laboratorium:</b><br>${c.data}
+        </div>
+        <div style="margin-top:10px;">
+          <b style="color:#38bdf8; font-size:12px;">🧪 Pertanyaan Investigasi Bertingkat:</b>
+          ${qHtml}
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; flex-wrap:wrap; gap:8px;">
+          <span id="case-score-label" style="font-size:12px; font-weight:700; color:#34d399;">Skor Investigasi: 0 / ${questionsList.length}</span>
+          <button class="ui-btn green-active" onclick="saveBioCaseToNotebook(${idx})">📌 Simpan Hasil Investigasi ke Lab Notebook</button>
+        </div>
+      </div>
+    `;
+  };
+}
+
+function answerBioCaseQuestion(caseIdx, qIdx, optIdx) {
+  const c = BIO_CASES[caseIdx];
+  const questionsList = c.questions || [];
+  const qObj = questionsList[qIdx];
+  if (!qObj || caseAnswersState[qIdx] !== undefined) return;
+
+  caseAnswersState[qIdx] = optIdx;
+  const isCorrect = optIdx === qObj.ans;
+
+  qObj.opts.forEach((_, i) => {
+    const btn = document.getElementById(`case-q-${qIdx}-o-${i}`);
+    if (!btn) return;
+    if (i === qObj.ans) btn.classList.add('green-active');
+    else if (i === optIdx && !isCorrect) btn.classList.add('danger-active');
+  });
+
+  const expBox = document.getElementById(`case-exp-${qIdx}`);
+  if (expBox) {
+    expBox.style.display = 'block';
+    expBox.style.color = isCorrect ? '#34d399' : '#fda4af';
+    expBox.innerHTML = `${isCorrect ? '✅ <b>Tepat!</b>' : '❌ <b>Kurang tepat.</b>'} ${qObj.exp}`;
+  }
+
+  let correctCount = 0;
+  Object.keys(caseAnswersState).forEach(k => {
+    if (caseAnswersState[k] === questionsList[k].ans) correctCount++;
+  });
+  const scoreLbl = document.getElementById('case-score-label');
+  if (scoreLbl) scoreLbl.textContent = `Skor Investigasi: ${correctCount} / ${questionsList.length}`;
+}
+
+function saveBioCaseToNotebook(caseIdx) {
+  const c = BIO_CASES[caseIdx];
+  if (!c || typeof labNotes === 'undefined') return;
+  labNotes.unshift({
+    id: Date.now(),
+    title: `Investigasi Kasus: ${c.title}`,
+    problem: c.scenario,
+    hypothesis: "Analisis keterkaitan data laboratorium dengan mekanisme biologis.",
+    tools: "Data Observasi Lapangan & Uji Laboratorium",
+    steps: "1. Telaah skenario kasus; 2. Analisis data uji lab; 3. Uji hipotesis melalui pertanyaan bertingkat.",
+    result: `Temuan: ${c.data} | Skor Investigasi: ${document.getElementById('case-score-label')?.textContent || 'Selesai'}`,
+    date: new Date().toLocaleDateString('id-ID')
+  });
+  localStorage.setItem('biolab_notes', JSON.stringify(labNotes));
+  if (typeof renderNotebook === 'function') renderNotebook();
+  alert("Hasil investigasi kasus berhasil disimpan ke Digital Lab Notebook!");
+}
+
+// ================= 4. MICROBIAL GROWTH LAB (PERTUMBUHAN VIRUS, BAKTERI & FUNGI) =================
+let growthRunning = false;
+let growthTime = 0; // jam
+let growthHistory = [];
+let growthAnimId = null;
+
+function updateGrowthLabels() {
+  const t = document.getElementById('growth-temp')?.value || 37;
+  const n = document.getElementById('growth-nutr')?.value || 80;
+  const d = document.getElementById('growth-drug')?.value || 0;
+  if (document.getElementById('growth-temp-val')) document.getElementById('growth-temp-val').textContent = `${t} °C`;
+  if (document.getElementById('growth-nutr-val')) document.getElementById('growth-nutr-val').textContent = `${n} %`;
+  if (document.getElementById('growth-drug-val')) document.getElementById('growth-drug-val').textContent = `${d} %`;
+  drawGrowthSimulation();
+}
+
+function resetGrowthSim() {
+  growthRunning = false;
+  growthTime = 0;
+  growthHistory = [0.12];
+  const btn = document.getElementById('btn-growth-play');
+  if (btn) btn.textContent = '▶️ Jalankan Kultur';
+  if (growthAnimId) cancelAnimationFrame(growthAnimId);
+  updateGrowthLabels();
+}
+
+function toggleGrowthSim() {
+  growthRunning = !growthRunning;
+  const btn = document.getElementById('btn-growth-play');
+  if (btn) btn.textContent = growthRunning ? '⏸️ Jeda Kultur' : '▶️ Lanjutkan Kultur';
+  if (growthRunning) loopGrowthSim();
+}
+
+function loopGrowthSim() {
+  if (!growthRunning) return;
+  growthTime += 0.08;
+  if (growthTime > 24) growthTime = 24;
+
+  const type = document.getElementById('growth-type')?.value || 'bacteria';
+  const temp = +(document.getElementById('growth-temp')?.value || 37);
+  const nutr = +(document.getElementById('growth-nutr')?.value || 80) / 100;
+  const drug = +(document.getElementById('growth-drug')?.value || 0) / 100;
+
+  const optTemp = type === 'fungi' ? 28 : 37;
+  const tempFactor = Math.max(0.1, 1 - Math.abs(temp - optTemp) / 32);
+  const maxCap = Math.max(0.15, nutr * tempFactor * (1 - drug * 0.85));
+
+  let pop = 0.12;
+  let phase = 'Fase Lag';
+  let rateText = 'Adaptasi Enzim';
+
+  if (growthTime < 3) {
+    pop = 0.12 + (growthTime / 3) * 0.06 * tempFactor;
+    phase = 'Fase Lag';
+    rateText = type === 'virus' ? 'Adsorpsi & Penetrasi' : 'Adaptasi Sel';
+  } else if (growthTime < 12) {
+    const progress = (growthTime - 3) / 9;
+    pop = 0.18 + (maxCap - 0.18) * Math.pow(progress, 1.35);
+    phase = 'Fase Log (Eksponensial)';
+    rateText = drug > 0.5 ? 'Terhambat Obat' : 'Pembelahan Maksimum';
+  } else if (growthTime < 18) {
+    pop = maxCap * (1 - drug * 0.15);
+    phase = 'Fase Stasioner';
+    rateText = 'Tumbuh = Mati';
+  } else {
+    const decay = (growthTime - 18) / 6;
+    pop = Math.max(0.08, maxCap * (1 - decay * (0.45 + drug * 0.45)));
+    phase = 'Fase Kematian';
+    rateText = 'Nutrisi Habis / Lisis';
+  }
+
+  growthHistory.push(pop);
+  if (growthHistory.length > 260) growthHistory.shift();
+
+  const expPow = (2 + pop * 6).toFixed(1);
+  if (document.getElementById('gr-time')) document.getElementById('gr-time').textContent = `${growthTime.toFixed(1)} Jam`;
+  if (document.getElementById('gr-pop')) document.getElementById('gr-pop').textContent = `10^${expPow}`;
+  if (document.getElementById('gr-phase')) document.getElementById('gr-phase').textContent = phase;
+  if (document.getElementById('gr-rate')) document.getElementById('gr-rate').textContent = rateText;
+
+  drawGrowthSimulation();
+
+  if (growthTime < 24 && growthRunning) {
+    growthAnimId = requestAnimationFrame(loopGrowthSim);
+  } else {
+    growthRunning = false;
+    if (btn) btn.textContent = '▶️ Jalankan Kultur';
+  }
+}
+
+function drawGrowthSimulation() {
+  const canvas = document.getElementById('growthCanvas');
+  const curveCanvas = document.getElementById('growthCurveCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const type = document.getElementById('growth-type')?.value || 'bacteria';
+  const pop = growthHistory[growthHistory.length - 1] || 0.12;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Gambar Cawan Petri / Wadah Kultur
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2;
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 132, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  const count = Math.floor(8 + pop * 95);
+  for (let i = 0; i < count; i++) {
+    const angle = i * 2.39996; // Golden angle distribusi koloni
+    const radius = Math.sqrt(i / count) * 112;
+    const x = cx + Math.cos(angle) * radius;
+    const y = cy + Math.sin(angle) * radius;
+
+    if (type === 'bacteria') {
+      ctx.fillStyle = '#34d399';
+      ctx.beginPath();
+      ctx.ellipse(x, y, 5, 2.5, angle, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (type === 'virus') {
+      // Sel inang & partikel virion
+      ctx.strokeStyle = i % 3 === 0 ? '#f43f5e' : '#38bdf8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(x, y, 6, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+    } else {
+      // Miselium / hifa fungi bercabang
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(x - 6, y);
+      ctx.lineTo(x + 6, y + 3);
+      ctx.moveTo(x, y - 5);
+      ctx.lineTo(x + 2, y + 5);
+      ctx.stroke();
+      ctx.fillStyle = '#c084fc';
+      ctx.beginPath();
+      ctx.arc(x + 6, y + 3, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  const infoMap = {
+    bacteria: "<b>Bakteri (Escherichia coli):</b> Bereproduksi melalui pembelahan biner setiap ±20 menit pada suhu optimum 37°C.",
+    virus: "<b>Virus (Bakteriofag T4):</b> Hanya bertambah banyak di dalam sel inang hidup melalui tahapan adsorpsi, injeksi, sintesis, perakitan, dan lisis.",
+    fungi: "<b>Fungi (Rhizopus / Khamir):</b> Tumbuh optimum pada suhu lembap ±28°C dengan memanjangkan benang hifa membentuk miselium serta spora."
+  };
+  const infoEl = document.getElementById('growth-info');
+  if (infoEl) infoEl.innerHTML = infoMap[type];
+
+  // Gambar Grafik Kurva 4 Fase
+  if (curveCanvas) {
+    const cctx = curveCanvas.getContext('2d');
+    cctx.clearRect(0, 0, curveCanvas.width, curveCanvas.height);
+    cctx.strokeStyle = '#1e293b';
+    cctx.lineWidth = 1;
+    for (let gx = 0; gx < curveCanvas.width; gx += 85) {
+      cctx.beginPath();
+      cctx.moveTo(gx, 0);
+      cctx.lineTo(gx, curveCanvas.height);
+      cctx.stroke();
+    }
+
+    if (growthHistory.length > 1) {
+      cctx.strokeStyle = '#34d399';
+      cctx.lineWidth = 2.5;
+      cctx.beginPath();
+      growthHistory.forEach((val, idx) => {
+        const px = (idx / 260) * curveCanvas.width;
+        const py = curveCanvas.height - 10 - val * (curveCanvas.height - 22);
+        if (idx === 0) cctx.moveTo(px, py);
+        else cctx.lineTo(px, py);
+      });
+      cctx.stroke();
+    }
+  }
+}
+
+function saveGrowthToNotebook() {
+  if (typeof labNotes === 'undefined') return;
+  const typeText = document.getElementById('growth-type')?.selectedOptions[0]?.text || 'Kultur Mikroba';
+  const temp = document.getElementById('growth-temp')?.value || 37;
+  const nutr = document.getElementById('growth-nutr')?.value || 80;
+  const drug = document.getElementById('growth-drug')?.value || 0;
+  const phase = document.getElementById('gr-phase')?.textContent || 'Fase Lag';
+  const pop = document.getElementById('gr-pop')?.textContent || '10^2';
+
+  labNotes.unshift({
+    id: Date.now(),
+    title: `Pengamatan Pertumbuhan: ${typeText}`,
+    problem: `Bagaimana pengaruh suhu (${temp}°C), nutrisi (${nutr}%), dan antimikroba (${drug}%) terhadap kurva pertumbuhan mikroorganisme?`,
+    hypothesis: "Pertumbuhan mencapai fase log maksimum pada suhu dan nutrisi optimum tanpa hambatan antimikroba.",
+    tools: "Cawan Petri Kultur, Inkubator Digital, Spektrofotometer / Penghitung Koloni",
+    steps: "1. Menyiapkan kultur pada medium; 2. Mengatur suhu, nutrisi, dan dosis antimikroba; 3. Mengamati fase Lag, Log, Stasioner, dan Kematian.",
+    result: `Waktu: ${growthTime.toFixed(1)} jam | Populasi: ${pop} | Fase Terakhir: ${phase}`,
+    date: new Date().toLocaleDateString('id-ID')
+  });
+  localStorage.setItem('biolab_notes', JSON.stringify(labNotes));
+  if (typeof renderNotebook === 'function') renderNotebook();
+  alert("Data kurva pertumbuhan berhasil disimpan ke Digital Lab Notebook!");
+}
+
+// Inisialisasi awal kanvas Growth Lab saat aplikasi dibuka
+setTimeout(() => {
+  if (document.getElementById('growthCanvas')) resetGrowthSim();
+}, 300);

@@ -109,8 +109,8 @@
     <!-- ================= VIEW 0: HOMESCREEN ================= -->
     <section id="view-home" class="view-section active">
       <div class="home-hero">
-        <div> 
-          <h2>Virtual BioLab</h2>
+        <div>
+          <h2>Virtual BioLab SMA — Platform Praktikum & Riset Terpadu</h2>
           <p>Seluruh 14 simulasi praktikum Bab 1–5 SMA, mikroskop digital, pengamatan pertumbuhan mikroba, penjelajah 3D, catatan riset, dan generator laporan PDF dalam satu ruang kerja ringkas.</p>
         </div>
         <div class="hero-actions">
@@ -193,10 +193,10 @@
         </div>
       </div>
 
-      <!-- Biodata Pengembang (Tata Letak Aman di Kiri agar Tidak Tertutup Webcam) -->
-      <footer class="dev-footer" style="margin-top: 12px; padding: 9px 14px; border-top: 1px solid rgba(148,163,184,0.2); display: flex; justify-content: flex-start; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 11.5px; color: #94a3b8;">
-        <span>Dikembangkan oleh <b style="color: #f8fafc;">Hiranya Jasmine</b>SMAN 1vBLITAR</span>
-        <a href="https://instagram.com/hinyaanya" target="_blank" rel="noopener" style="color: #38bdf8; text-decoration: none; font-weight: 600;">📸 @hinyaanya</a>
+      <!-- Biodata Pengembang -->
+      <footer class="dev-footer">
+        <span>Dikembangkan oleh <b>[Nama Kamu]</b> • [Kelas / Sekolah]</span>
+        <a href="https://instagram.com/username_kamu" target="_blank" rel="noopener">📸 @username_kamu</a>
       </footer>
     </section>
 
@@ -316,7 +316,6 @@
 
     <!-- ================= VIEW 4: EXPERIMENT SIMULATOR ================= -->
     <section id="view-simulator" class="view-section">
-      <!-- Bar Kontrol Waktu, Kategori Bab & Tantangan Praktikum -->
       <div class="sim-top-strip">
         <div class="btn-row" style="flex:2;">
           <select id="sim-cat-filter" class="ui-select" style="max-width:215px;" onchange="onSimCategoryFilter()">
@@ -339,7 +338,6 @@
       </div>
 
       <div class="workspace-grid" style="height: calc(100vh - 122px);">
-        <!-- Kolom Kiri: Kanvas Praktikum + Penjelasan Detail -->
         <div class="canvas-panel" style="justify-content:space-between;">
           <canvas id="labCanvas" width="720" height="340"></canvas>
           <div class="sim-feedback-box">
@@ -348,9 +346,7 @@
           </div>
         </div>
 
-        <!-- Kolom Kanan: Kontrol Variabel, Tantangan, Sensor Digital & Grafik -->
         <div class="control-panel">
-          <!-- Tantangan Praktikum Mandiri -->
           <div class="challenge-mini">
             <div style="display:flex; justify-content:space-between; font-size:10.5px; font-weight:700; color:#fbbf24;">
               <span>🎯 TANTANGAN PRAKTIKUM</span>
@@ -363,10 +359,8 @@
             </div>
           </div>
 
-          <!-- Kontrol Variabel Dinamis dari Modul Aktif -->
           <div id="dynamic-controls"></div>
 
-          <!-- 4 Instrumen Pengukur Digital Real-Time -->
           <div class="meter-grid">
             <div class="digital-meter"><div class="meter-label" id="m1-label">Param 1</div><div class="meter-val" id="m1-val">--</div></div>
             <div class="digital-meter"><div class="meter-label" id="m2-label">Param 2</div><div class="meter-val" id="m2-val">--</div></div>
@@ -374,10 +368,8 @@
             <div class="digital-meter"><div class="meter-label" id="m4-label">Status</div><div class="meter-val" id="m4-val" style="color:#38bdf8;">Siap</div></div>
           </div>
 
-          <!-- Grafik Kurva Real-Time -->
           <canvas id="chartCanvas" width="320" height="72" style="background:#020617; border:1px solid #334155; border-radius:6px;"></canvas>
 
-          <!-- Tombol Integrasi ke Digital Lab Notebook & Perbandingan -->
           <div class="btn-row" style="margin-top:4px;">
             <button class="ui-btn green-active" onclick="saveCurrentSimToNotebook()">📌 Simpan ke Lab Notebook</button>
             <button class="ui-btn active" onclick="pushCurrentSimToComparison()">📊 Bandingkan</button>
@@ -496,7 +488,7 @@
     <section id="view-biocase" class="view-section">
       <div class="panel-header-bar">
         <h3>🕵️ Bio Case Investigation (Investigasi Kasus Ilmiah)</h3>
-        <select id="case-select" class="ui-select" style="max-width:380px;" onchange="loadBioCase(this.value)">
+        <select id="case-select" class="ui-select" style="max-width:400px;" onchange="loadBioCase(this.value)">
           <option value="0">Kasus 1: Ledakan Alga (Eutrofikasi) di Danau Pertanian</option>
           <option value="1">Kasus 2: Infeksi Bakteri Resisten Antibiotik di Klinik</option>
           <option value="2">Kasus 3: Kegagalan Fermentasi Tapai Singkong</option>
@@ -638,7 +630,7 @@
     </section>
   </main>
 
-  <!-- Preview Webcam Melayang Ringkas (Terhubung ke Fermentasi, 3D Viewer, & Kanvas Praktikum) -->
+  <!-- Preview Webcam Melayang Ringkas -->
   <div id="cam-widget" class="no-print">
     <div id="cam-status">Kamera Gestur<br>(Arahkan Tangan)</div>
     <video id="webcam" autoplay playsinline></video>
@@ -673,7 +665,7 @@
     </div>
   </div>
 
-  <!-- Memuat seluruh 14 modul praktikum lama + data eksplorasi baru + aplikasi terpadu -->
+  <!-- Memuat seluruh 14 modul praktikum + data eksplorasi + aplikasi terpadu -->
   <script src="modules_biotech_micro.js"></script>
   <script src="modules_cell_physio_gen.js"></script>
   <script src="data_modules.js"></script>

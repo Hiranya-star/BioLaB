@@ -41,6 +41,7 @@
           <button class="nav-item" data-view="library" onclick="navigateTo('library')">2. Specimen Library</button>
           <button class="nav-item" data-view="viewer3d" onclick="navigateTo('viewer3d')">3. 3D Biology Viewer</button>
           <button class="nav-item" data-view="simulator" onclick="navigateTo('simulator')">4. Experiment Simulator (14 Lab)</button>
+          <button class="nav-item" data-view="growth" onclick="navigateTo('growth')">4b. Microbial Growth Lab</button>
         </div>
       </div>
 
@@ -108,17 +109,17 @@
     <!-- ================= VIEW 0: HOMESCREEN ================= -->
     <section id="view-home" class="view-section active">
       <div class="home-hero">
-        <div>
-          <h2>Virtual BioLab SMA — Platform Praktikum & Riset Terpadu</h2>
-          <p>Seluruh 14 simulasi praktikum Bab 1–5 SMA, mikroskop digital, penjelajah 3D, catatan riset, dan generator laporan PDF dalam satu ruang kerja ringkas.</p>
+        <div> 
+          <h2>Virtual BioLab</h2>
+          <p>Seluruh 14 simulasi praktikum Bab 1–5 SMA, mikroskop digital, pengamatan pertumbuhan mikroba, penjelajah 3D, catatan riset, dan generator laporan PDF dalam satu ruang kerja ringkas.</p>
         </div>
         <div class="hero-actions">
           <button class="ui-btn green-active" onclick="navigateTo('simulator')">⚗️ Buka 14 Simulasi Praktikum</button>
           <button class="ui-btn amber-active" onclick="navigateTo('microscope')">🔬 Mikroskop Virtual</button>
         </div>
       </div>
-      
-      <!-- Alur Penggunaan Singkat untuk Pengguna Baru -->
+
+      <!-- Alur Penggunaan Singkat untuk Pemula -->
       <div class="guide-steps-bar">
         <div class="step-pill"><b>1. Pilih Modul</b> • Buka Beranda atau Sidebar</div>
         <div class="step-pill"><b>2. Praktikum / Eksplorasi</b> • Atur variabel & amati</div>
@@ -132,19 +133,20 @@
         <div class="pillar-card">
           <div class="pillar-badge">A • VIRTUAL LABORATORY</div>
           <h3>🔬 Laboratorium Digital & 14 Simulasi</h3>
-          <p>Amati preparat mikroskop, jelajahi pustaka spesimen, putar model 3D gestur tangan, dan jalankan 14 simulasi eksperimen Biologi SMA lengkap.</p>
+          <p>Amati preparat mikroskop dengan pewarnaan, pantau pertumbuhan virus/bakteri/fungi, putar model 3D gestur tangan, dan jalankan 14 simulasi eksperimen Biologi SMA.</p>
           <div class="pillar-links">
             <button class="chip-btn" onclick="navigateTo('microscope')">1. Virtual Microscope</button>
             <button class="chip-btn" onclick="navigateTo('library')">2. Specimen Library</button>
             <button class="chip-btn" onclick="navigateTo('viewer3d')">3. 3D Biology Viewer</button>
             <button class="chip-btn" onclick="navigateTo('simulator')">4. Experiment Simulator</button>
+            <button class="chip-btn" onclick="navigateTo('growth')">4b. Growth Lab</button>
           </div>
         </div>
 
         <div class="pillar-card">
           <div class="pillar-badge" style="color:#38bdf8; border-color:rgba(56,189,248,0.4);">B • INTERACTIVE EXPLORER</div>
           <h3>🧬 Eksplorasi Konsep & Investigasi Kasus</h3>
-          <p>Bedah struktur organel sel hewan & tumbuhan, simulasi heliks ganda DNA & transkripsi-translasi, serta pemecahan studi kasus ilmiah.</p>
+          <p>Simulasi jalur transpor organel sel hewan & tumbuhan, editor urutan basa DNA & transkripsi-translasi, serta kuis investigasi studi kasus ilmiah.</p>
           <div class="pillar-links">
             <button class="chip-btn" onclick="navigateTo('cellexplorer')">5. Cell Explorer</button>
             <button class="chip-btn" onclick="navigateTo('dnaexplorer')">6. DNA Explorer</button>
@@ -191,11 +193,11 @@
         </div>
       </div>
 
-     <footer class="dev-footer" style="margin-top: 14px; padding: 10px 14px; border-top: 1px solid rgba(148,163,184,0.2); display: flex; justify-content: flex-start; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 11.5px; color: #94a3b8;">
-        <span>Dikembangkan oleh <b style="color: #f8fafc;">Hiranya Jasmine</b> SMAN 1 BLITAR </span>
+      <!-- Biodata Pengembang (Tata Letak Aman di Kiri agar Tidak Tertutup Webcam) -->
+      <footer class="dev-footer" style="margin-top: 12px; padding: 9px 14px; border-top: 1px solid rgba(148,163,184,0.2); display: flex; justify-content: flex-start; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 11.5px; color: #94a3b8;">
+        <span>Dikembangkan oleh <b style="color: #f8fafc;">Hiranya Jasmine</b>SMAN 1vBLITAR</span>
         <a href="https://instagram.com/hinyaanya" target="_blank" rel="noopener" style="color: #38bdf8; text-decoration: none; font-weight: 600;">📸 @hinyaanya</a>
       </footer>
-      
     </section>
 
     <!-- ================= VIEW 1: VIRTUAL MICROSCOPE ================= -->
@@ -225,13 +227,29 @@
           <div class="ctrl-row"><span>Intensitas Pencahayaan Diafragma</span><b id="micro-light-val">80%</b></div>
           <input type="range" id="micro-light" min="20" max="100" value="80" oninput="updateMicroscope()">
 
-          <div class="btn-row" style="margin-top:6px;">
-            <button class="ui-btn" id="btn-micro-labels" onclick="toggleMicroLabels()">🏷️ Identifikasi Bagian: ON</button>
+          <label class="ctrl-lbl" style="margin-top:4px;">Pewarnaan Preparat (Staining)</label>
+          <select id="micro-stain" class="ui-select" onchange="updateMicroscope()">
+            <option value="none">Alami (Tanpa Pewarna)</option>
+            <option value="iodine">Lugol / Iodin (Inti & Amilum)</option>
+            <option value="methylene">Metilen Biru (Membran & Nukleus)</option>
+            <option value="safranin">Safranin (Dinding Sel & Gram Negatif)</option>
+          </select>
+
+          <div class="btn-row" style="margin-top:4px;">
+            <button class="ui-btn" onclick="panMicroStage(0, -25)">⬆️ Atas</button>
+            <button class="ui-btn" onclick="panMicroStage(0, 25)">⬇️ Bawah</button>
+            <button class="ui-btn" onclick="panMicroStage(-25, 0)">⬅️ Kiri</button>
+            <button class="ui-btn" onclick="panMicroStage(25, 0)">➡️ Kanan</button>
+            <button class="ui-btn" onclick="panMicroStage(0, 0, true)">🎯 Tengah</button>
+          </div>
+
+          <div class="btn-row" style="margin-top:4px;">
+            <button class="ui-btn" id="btn-micro-labels" onclick="toggleMicroLabels()">🏷️ Identifikasi: ON</button>
             <button class="ui-btn amber-active" onclick="captureToAnnotation()">📸 Kirim ke Anotasi</button>
           </div>
 
           <div class="info-card" id="micro-obs-note"></div>
-          <button class="ui-btn green-active full-btn" style="margin-top:6px;" onclick="saveMicroToNotebook()">📌 Simpan Hasil ke Lab Notebook</button>
+          <button class="ui-btn green-active full-btn" style="margin-top:4px;" onclick="saveMicroToNotebook()">📌 Simpan Hasil ke Lab Notebook</button>
         </div>
       </div>
     </section>
@@ -240,11 +258,12 @@
     <section id="view-library" class="view-section">
       <div class="panel-header-bar">
         <h3>📚 Specimen Library (Pustaka Objek Biologi)</h3>
-        <div class="btn-row" style="max-width:460px;">
+        <div class="btn-row" style="max-width:560px;">
           <button class="ui-btn active" onclick="filterLibrary('all', this)">Semua</button>
           <button class="ui-btn" onclick="filterLibrary('Sel & Organel', this)">Sel</button>
           <button class="ui-btn" onclick="filterLibrary('Jaringan & Organ', this)">Jaringan/Organ</button>
           <button class="ui-btn" onclick="filterLibrary('Mikroorganisme', this)">Mikroba</button>
+          <button class="ui-btn" onclick="filterLibrary('Virus & Fungi', this)">Virus & Fungi</button>
           <button class="ui-btn" onclick="filterLibrary('Organisme', this)">Organisme</button>
         </div>
       </div>
@@ -367,12 +386,62 @@
       </div>
     </section>
 
+    <!-- ================= VIEW 4B: MICROBIAL GROWTH LAB ================= -->
+    <section id="view-growth" class="view-section">
+      <div class="panel-header-bar">
+        <h3>📈 Microbial Growth Lab (Pengamatan Pertumbuhan Virus, Bakteri & Fungi)</h3>
+        <div class="btn-row" style="max-width:340px;">
+          <button class="ui-btn green-active" id="btn-growth-play" onclick="toggleGrowthSim()">▶️ Jalankan Kultur</button>
+          <button class="ui-btn" onclick="resetGrowthSim()">🔄 Reset Kultur</button>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <div class="canvas-panel" style="justify-content:space-between;">
+          <canvas id="growthCanvas" width="700" height="310"></canvas>
+          <div style="width:100%; padding:6px 10px 0;">
+            <div style="font-size:11px; color:#38bdf8; font-weight:700; margin-bottom:3px;">Kurva Pertumbuhan Populasi (Fase Lag → Log → Stasioner → Kematian)</div>
+            <canvas id="growthCurveCanvas" width="680" height="105" style="background:#020617; border:1px solid #334155; border-radius:6px; width:100%;"></canvas>
+          </div>
+        </div>
+
+        <div class="control-panel">
+          <h3>🧫 Parameter Inkubasi & Kultur</h3>
+          <label class="ctrl-lbl">Jenis Mikroorganisme yang Diamati</label>
+          <select id="growth-type" class="ui-select" onchange="resetGrowthSim()">
+            <option value="bacteria">🦠 Bakteri (Escherichia coli - Pembelahan Biner)</option>
+            <option value="virus">🧬 Virus (Bakteriofag T4 - Siklus Litik di Sel Inang)</option>
+            <option value="fungi">🍄 Fungi (Rhizopus / Khamir - Hifa & Tunas)</option>
+          </select>
+
+          <div class="ctrl-row"><span>Suhu Inkubator</span><b id="growth-temp-val">37 °C</b></div>
+          <input type="range" id="growth-temp" min="5" max="65" value="37" oninput="updateGrowthLabels()">
+
+          <div class="ctrl-row"><span>Kadar Nutrisi / Sel Inang</span><b id="growth-nutr-val">80 %</b></div>
+          <input type="range" id="growth-nutr" min="10" max="100" value="80" oninput="updateGrowthLabels()">
+
+          <div class="ctrl-row"><span>Dosis Antimikroba / Antivirus</span><b id="growth-drug-val">0 %</b></div>
+          <input type="range" id="growth-drug" min="0" max="100" value="0" oninput="updateGrowthLabels()">
+
+          <div class="meter-grid" style="margin-top:6px;">
+            <div class="digital-meter"><div class="meter-label">Waktu Inkubasi</div><div class="meter-val" id="gr-time">0.0 Jam</div></div>
+            <div class="digital-meter"><div class="meter-label">Populasi / PFU</div><div class="meter-val" id="gr-pop">10²</div></div>
+            <div class="digital-meter"><div class="meter-label">Fase Pertumbuhan</div><div class="meter-val" id="gr-phase" style="color:#fbbf24;">Fase Lag</div></div>
+            <div class="digital-meter"><div class="meter-label">Laju Tumbuh</div><div class="meter-val" id="gr-rate" style="color:#34d399;">Adaptasi</div></div>
+          </div>
+
+          <div class="info-card" id="growth-info" style="margin-top:6px;"></div>
+          <button class="ui-btn green-active full-btn" style="margin-top:6px;" onclick="saveGrowthToNotebook()">📌 Simpan Kurva ke Lab Notebook</button>
+        </div>
+      </div>
+    </section>
+
     <!-- ================= VIEW 5: CELL EXPLORER ================= -->
     <section id="view-cellexplorer" class="view-section">
       <div class="workspace-grid">
         <div class="canvas-panel">
           <canvas id="cellExpCanvas" width="680" height="440"></canvas>
-          <div class="canvas-caption">Klik organel pada ilustrasi sel atau pilih dari daftar untuk melihat fungsi & hubungan antarorganel</div>
+          <div class="canvas-caption">Klik organel pada ilustrasi sel atau pilih dari daftar untuk melihat fungsi & jalur transpor antarorganel</div>
         </div>
         <div class="control-panel">
           <h3>🦠 Cell Explorer</h3>
@@ -381,6 +450,7 @@
             <button class="ui-btn" id="btn-cell-animal" onclick="setCellExplorerType('animal')">🐾 Sel Hewan</button>
             <button class="ui-btn amber-active" onclick="startCellQuiz()">🎯 Kuis Organel</button>
           </div>
+          <button class="ui-btn active full-btn" style="margin-bottom:6px;" onclick="toggleCellPathwayAnim()">🔄 Simulasi Jalur Sintesis & Sekresi Protein</button>
           <div id="cell-organelle-buttons" class="btn-row" style="margin-bottom:6px;"></div>
           <div class="info-card" id="cell-exp-info"></div>
           <div class="info-card" style="border-left-color:#38bdf8; margin-top:6px;">
@@ -411,6 +481,10 @@
             <button class="ui-btn" onclick="setDnaSeq('TAC-GGA-CTT-ATT')">Normal (TAC-GGA-CTT-ATT)</button>
             <button class="ui-btn amber-active" onclick="setDnaSeq('TAC-GGA-CAT-ATT')">Mutasi Sabit (CAT)</button>
           </div>
+          <div class="btn-row" style="margin-bottom:6px;">
+            <input type="text" id="custom-dna-input" class="form-input" style="margin:0;" placeholder="Ketik basa DNA (A,T,G,C) min. 9 huruf..." maxlength="18">
+            <button class="ui-btn green-active" style="max-width:110px;" onclick="applyCustomDna()">🧬 Proses DNA</button>
+          </div>
           <div class="info-card" id="dna-info"></div>
           <button class="ui-btn green-active full-btn" style="margin-top:6px;" onclick="askDnaQuiz()">🎯 Kuis Pasangan Basa & Kodon</button>
           <div class="info-card" id="dna-quiz-box" style="display:none; border-left-color:#fbbf24; margin-top:6px;"></div>
@@ -422,10 +496,13 @@
     <section id="view-biocase" class="view-section">
       <div class="panel-header-bar">
         <h3>🕵️ Bio Case Investigation (Investigasi Kasus Ilmiah)</h3>
-        <select id="case-select" class="ui-select" style="max-width:360px;" onchange="loadBioCase(this.value)">
+        <select id="case-select" class="ui-select" style="max-width:380px;" onchange="loadBioCase(this.value)">
           <option value="0">Kasus 1: Ledakan Alga (Eutrofikasi) di Danau Pertanian</option>
           <option value="1">Kasus 2: Infeksi Bakteri Resisten Antibiotik di Klinik</option>
           <option value="2">Kasus 3: Kegagalan Fermentasi Tapai Singkong</option>
+          <option value="3">Kasus 4: Keracunan Makanan Kaleng (Clostridium botulinum)</option>
+          <option value="4">Kasus 5: Analisis Pewarisan Sifat Thalassemia pada Keluarga</option>
+          <option value="5">Kasus 6: Pemutihan Terumbu Karang (Coral Bleaching) & Simbiosis Alga</option>
         </select>
       </div>
       <div class="case-layout" id="case-container"></div>
@@ -567,8 +644,8 @@
     <video id="webcam" autoplay playsinline></video>
     <canvas id="cam_overlay" width="150" height="115"></canvas>
   </div>
-  
-<!-- ================= POP-UP MODAL PANDUAN PENGGUNAAN ================= -->
+
+  <!-- ================= POP-UP MODAL PANDUAN PENGGUNAAN ================= -->
   <div id="guide-modal" class="modal-backdrop" onclick="if(event.target===this) toggleGuideModal(false)">
     <div class="modal-box">
       <div class="modal-header">
@@ -577,13 +654,13 @@
       </div>
       <div class="modal-body">
         <div class="guide-block">
-          <h4>1. Navigasi Dasar</h4>
+          <h4>1. Navigasi Dasar & Tema</h4>
           <p>• Gunakan <b>Sidebar Kiri</b> atau <b>4 Kartu di Beranda</b> untuk berpindah antarfitur.<br>
-             • Klik tombol <b>☰</b> di pojok kiri atas untuk menyembunyikan sidebar agar layar praktikum lebih luas.</p>
+             • Klik tombol <b>☰</b> untuk menyembunyikan sidebar agar layar praktikum lebih luas, dan ikon <b>☀️ / 🌙</b> untuk berganti mode terang/gelap.</p>
         </div>
         <div class="guide-block">
           <h4>2. Alur Praktikum & Pembuatan Laporan Otomatis</h4>
-          <p>• <b>Langkah 1 (Amati & Uji):</b> Buka <i>Virtual Microscope</i> atau <i>Experiment Simulator</i> (14 modul praktikum SMA), lalu ubah variabel suhu, pH, perbesaran, atau perlakuan.<br>
+          <p>• <b>Langkah 1 (Amati & Uji):</b> Buka <i>Virtual Microscope</i>, <i>Growth Lab</i>, atau <i>Experiment Simulator</i> (14 modul praktikum SMA), lalu ubah variabel suhu, pH, perbesaran, atau pewarnaan.<br>
              • <b>Langkah 2 (Simpan Data):</b> Klik tombol <b>📌 Simpan ke Lab Notebook</b> agar hasil otomatis tercatat.<br>
              • <b>Langkah 3 (Susun PDF):</b> Buka menu <i>Scientific Report Builder</i>, klik <b>🔄 Tarik Data dari Lab Notebook</b>, lengkapi identitas, lalu klik <b>🖨️ Cetak / Simpan PDF</b>.</p>
         </div>
@@ -595,7 +672,7 @@
       </div>
     </div>
   </div>
-  
+
   <!-- Memuat seluruh 14 modul praktikum lama + data eksplorasi baru + aplikasi terpadu -->
   <script src="modules_biotech_micro.js"></script>
   <script src="modules_cell_physio_gen.js"></script>

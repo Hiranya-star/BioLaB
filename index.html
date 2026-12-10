@@ -42,6 +42,9 @@
           <button class="nav-item" data-view="viewer3d" onclick="navigateTo('viewer3d')">3. 3D Biology Viewer</button>
           <button class="nav-item" data-view="simulator" onclick="navigateTo('simulator')">4. Experiment Simulator (14 Lab)</button>
           <button class="nav-item" data-view="growth" onclick="navigateTo('growth')">4b. Microbial Growth Lab</button>
+          <button class="nav-item" data-view="histology" onclick="navigateTo('histology'); initHistologyV5();">4c. Histology Explorer</button>
+          <button class="nav-item" data-view="taxonomy" onclick="navigateTo('taxonomy'); initTaxonomyV5();">4d. Taxonomy Explorer</button>
+          <button class="nav-item" data-view="ecosystem" onclick="navigateTo('ecosystem'); initEcosystemV5();">4e. Ecosystem Simulator</button>
         </div>
       </div>
 
@@ -54,7 +57,11 @@
         <div class="nav-group-items" id="grp-b">
           <button class="nav-item" data-view="cellexplorer" onclick="navigateTo('cellexplorer')">5. Cell Explorer</button>
           <button class="nav-item" data-view="dnaexplorer" onclick="navigateTo('dnaexplorer')">6. DNA Explorer</button>
+          <button class="nav-item" data-view="biolearn" onclick="navigateTo('biolearn'); initBioLearnV5();">4f. BioLearn Hub (6 Materi)</button>
+          <button class="nav-item" data-view="anatomy3d" onclick="navigateTo('anatomy3d'); initAnatomy3DV5();">5b. Human Anatomy Explorer</button>
+          <button class="nav-item" data-view="bioprocess" onclick="navigateTo('bioprocess'); initBioProcessV5();">6b. BioProcess Animation</button>
           <button class="nav-item" data-view="biocase" onclick="navigateTo('biocase')">7. Bio Case Investigation</button>
+          <button class="nav-item" data-view="biochallenge" onclick="navigateTo('biochallenge'); initBioChallengeV5();">7b. BioChallenge (Quiz Mode)</button>
         </div>
       </div>
 
@@ -68,6 +75,7 @@
           <button class="nav-item" data-view="notebook" onclick="navigateTo('notebook')">8. Digital Lab Notebook</button>
           <button class="nav-item" data-view="comparison" onclick="navigateTo('comparison')">9. Experiment Comparison</button>
           <button class="nav-item" data-view="annotation" onclick="navigateTo('annotation')">10. Microscope Annotation</button>
+          <button class="nav-item" data-view="bioinfo" onclick="navigateTo('bioinfo'); initBioinfoV5();">7c. Bioinformatics & Phylogenetic Lab</button>
           <button class="nav-item" data-view="livemonitor" onclick="navigateTo('livemonitor')">11. Live Sensor Monitor</button>
         </div>
       </div>
@@ -549,6 +557,7 @@
           </table>
         </div>
       </div>
+    <div class="panel-card" style="margin-top:14px;"><div style="display:flex;justify-content:space-between;align-items:center;"><h4>🟥 BioData Visualizer — Heatmap Intensitas Data Biologis</h4><button class="ui-btn active" onclick="renderHeatmapV5()">🔄 Perbarui Heatmap</button></div><div id="heatmap-v5-host"></div></div>
     </section>
 
     <!-- ================= VIEW 10: MICROSCOPE IMAGE ANNOTATION ================= -->
@@ -628,7 +637,163 @@
         <div class="report-paper" id="report-preview"></div>
       </div>
     </section>
+
+    <!-- ================= VIEW V5-1: BIOLEARN HUB (6 MATERI UTAMA) ================= -->
+    <section id="view-biolearn" class="view-section">
+      <div class="section-header">
+        <h2>📚 BioLearn Hub — Koleksi Materi Pembelajaran Biologi SMA (6 Modul Utama)</h2>
+        <p>Pelajari konsep kurikulum biologi SMA lalu klik tombol simulasi interaktif pada masing-masing topik.</p>
+      </div>
+      <div id="biolearn-v5-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;"></div>
+    </section>
+
+    <!-- ================= VIEW V5-2: BIOPROCESS ANIMATION ================= -->
+    <section id="view-bioprocess" class="view-section">
+      <div class="section-header">
+        <h2>🎬 BioProcess Animation — Animasi Proses Biologis Bertahap</h2>
+        <p>Amati tahapan pembelahan sel, fotosintesis, sintesis protein, dan sirkulasi darah dengan kontrol kecepatan.</p>
+      </div>
+      <div class="panel-card">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+          <select id="bp-v5-select" class="ui-select" style="max-width:300px;">
+            <option value="mitosis">1. Pembelahan Sel Mitosis (PMAT)</option>
+            <option value="meiosis">2. Pembelahan Sel Meiosis I & II</option>
+            <option value="photosynthesis">3. Fotosintesis (Reaksi Terang & Calvin)</option>
+            <option value="protein">4. Sintesis Protein (Transkripsi & Translasi)</option>
+            <option value="circulation">5. Peredaran Darah Ganda Manusia</option>
+          </select>
+          <label style="font-size:0.82rem;">Kecepatan: <strong id="bp-v5-spd-lbl">1.0x</strong></label>
+          <input type="range" id="bp-v5-speed" min="0.5" max="2.5" step="0.5" value="1" style="width:120px;">
+          <button class="ui-btn green-active" id="bp-v5-toggle">▶️ Play / Pause</button>
+          <button class="ui-btn" id="bp-v5-step">⏭️ Lompat Tahap</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center;">
+          <canvas id="bp-v5-canvas" width="420" height="240" style="width:100%;background:#090d16;border-radius:10px;"></canvas>
+          <div id="bp-v5-info" style="padding:12px;background:rgba(15,23,42,0.7);border-radius:10px;border-left:4px solid var(--accent);"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW V5-3: BIOCHALLENGE ================= -->
+    <section id="view-biochallenge" class="view-section">
+      <div class="section-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+        <div>
+          <h2>🏆 BioChallenge — Mode Tantangan & Evaluasi Interaktif</h2>
+          <p>Uji pemahaman biologi berdasarkan tingkat kesulitan Easy, Medium, hingga Hard.</p>
+        </div>
+        <div class="panel-card" style="padding:8px 14px;margin:0;">Skor BioChallenge: <strong id="ch-v5-score" style="color:#10b981;">0</strong></div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <select id="ch-v5-diff" class="ui-select" style="max-width:280px;">
+          <option value="ALL">Semua Tingkat Kesulitan</option>
+          <option value="Easy">Easy (Identifikasi Dasar)</option>
+          <option value="Medium">Medium (Urutan Proses & Histologi)</option>
+          <option value="Hard">Hard (Bioinformatika & Ekologi)</option>
+        </select>
+      </div>
+      <div id="ch-v5-list"></div>
+    </section>
+
+    <!-- ================= VIEW V5-4: TAXONOMY EXPLORER ================= -->
+    <section id="view-taxonomy" class="view-section">
+      <div class="section-header">
+        <h2>🌳 Taxonomy Explorer — Klasifikasi & Perbandingan Antarspesies</h2>
+        <p>Bandingkan hierarki taksonomi dari Domain hingga Spesies secara berdampingan.</p>
+      </div>
+      <div class="panel-card">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+          <div><label>Spesies 1:</label><select id="tax-v5-s1" class="ui-select"></select></div>
+          <div><label>Spesies 2:</label><select id="tax-v5-s2" class="ui-select"></select></div>
+        </div>
+        <div id="tax-v5-out"></div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW V5-5: BIOINFORMATICS & PHYLOGENETIC LAB ================= -->
+    <section id="view-bioinfo" class="view-section">
+      <div class="section-header">
+        <h2>🧬 Bioinformatics & Phylogenetic Explorer Lab</h2>
+        <p>Analisis sekuens DNA (%GC, komplemen, mRNA, asam amino) serta kekerabatan evolusioner antarspesies.</p>
+      </div>
+      <div class="panel-card" style="margin-bottom:14px;">
+        <h3>1. DNA Sequence Analyzer</h3>
+        <label style="font-size:0.82rem;">Masukkan Sekuens DNA Template (3'→5'):</label>
+        <input type="text" id="dna-v5-input" class="search-input" style="width:100%;margin:6px 0 10px;" value="TACGGCATGTTCGCCATT">
+        <div id="dna-v5-result" style="font-size:0.86rem;line-height:1.6;"></div>
+      </div>
+      <div class="panel-card">
+        <h3>2. Phylogenetic Explorer (Homologi Gen Sitokrom-c)</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px;">
+          <table style="width:100%;border-collapse:collapse;font-size:0.83rem;">
+            <thead><tr style="background:rgba(56,189,248,0.15);"><th style="padding:7px;text-align:left;">Spesies</th><th style="padding:7px;text-align:left;">Sekuens</th><th style="padding:7px;text-align:left;">Homologi</th></tr></thead>
+            <tbody>
+              <tr><td style="padding:6px;"><em>Homo sapiens</em></td><td><code>ATGGGCGACGTTGAG</code></td><td>100%</td></tr>
+              <tr><td style="padding:6px;"><em>Pan troglodytes</em></td><td><code>ATGGGCGACGTTGAG</code></td><td>100%</td></tr>
+              <tr><td style="padding:6px;"><em>Mus musculus</em></td><td><code>ATGGGTGACGTCGAG</code></td><td>86,7%</td></tr>
+              <tr><td style="padding:6px;"><em>Gallus gallus</em></td><td><code>ATGGGTGATGTCGAA</code></td><td>73,3%</td></tr>
+            </tbody>
+          </table>
+          <pre style="background:#090d16;padding:12px;border-radius:8px;color:#38bdf8;font-size:0.82rem;">
+    ┌── Homo sapiens
+ ┌──┤ (100% identik)
+ │  └── Pan troglodytes
+─┤
+ │  ┌── Mus musculus (86,7%)
+ └──┤
+    └── Gallus gallus (73,3%)</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW V5-6: HUMAN ANATOMY EXPLORER ================= -->
+    <section id="view-anatomy3d" class="view-section">
+      <div class="section-header">
+        <h2>🫀 Human Anatomy Explorer — Sistem Organ & Hubungan Fungsi</h2>
+        <p>Eksplorasi anatomi organ tubuh manusia beserta hubungan antarorgan dan tautan ke tampilan 3D.</p>
+      </div>
+      <div class="panel-card">
+        <select id="anat-v5-sel" class="ui-select" style="max-width:320px;margin-bottom:12px;">
+          <option value="jantung">Sistem Peredaran Darah (Jantung)</option>
+          <option value="ginjal">Sistem Ekskresi (Nefron Ginjal)</option>
+          <option value="saraf">Sistem Saraf (Otak & Neuron)</option>
+        </select>
+        <div id="anat-v5-out" style="font-size:0.86rem;line-height:1.6;"></div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW V5-7: ECOSYSTEM SIMULATOR ================= -->
+    <section id="view-ecosystem" class="view-section">
+      <div class="section-header">
+        <h2>🌿 Ecosystem Simulator — Dinamika Populasi Predator-Mangsa</h2>
+        <p>Ubah populasi awal mangsa dan predator untuk melihat grafik osilasi keseimbangan ekosistem.</p>
+      </div>
+      <div class="panel-card">
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+          <label>Mangsa Awal: <input type="number" id="eco-v5-prey" value="80" style="width:70px;"></label>
+          <label>Predator Awal: <input type="number" id="eco-v5-pred" value="25" style="width:70px;"></label>
+          <button class="ui-btn green-active" id="eco-v5-btn">▶️ Jalankan / Reset Simulasi</button>
+          <span id="eco-v5-stat" style="font-weight:700;color:var(--accent);font-size:0.85rem;"></span>
+        </div>
+        <canvas id="eco-v5-canvas" width="720" height="200" style="width:100%;background:#090d16;border-radius:10px;"></canvas>
+      </div>
+    </section>
+
+    <!-- ================= VIEW V5-8: HISTOLOGY EXPLORER ================= -->
+    <section id="view-histology" class="view-section">
+      <div class="section-header">
+        <h2>🔬 Histology Explorer — Jaringan Hewan & Tumbuhan</h2>
+        <p>Amati jaringan epitel, ikat, otot, saraf, dan tumbuhan beserta ciri khas identifikasinya.</p>
+      </div>
+      <div class="panel-card">
+        <select id="histo-v5-sel" class="ui-select" style="max-width:380px;margin-bottom:12px;"></select>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center;">
+          <div id="histo-v5-info"></div>
+          <canvas id="histo-v5-canvas" width="320" height="210" style="width:100%;border-radius:10px;border:2px solid var(--accent);"></canvas>
+        </div>
+      </div>
+    </section>
   </main>
+
 
   <!-- Preview Webcam Melayang Ringkas -->
   <div id="cam-widget" class="no-print">
@@ -670,5 +835,6 @@
   <script src="modules_cell_physio_gen.js"></script>
   <script src="data_modules.js"></script>
   <script src="app.js"></script>
+  <script src="biolearn_and_bioinfo.js"></script>
 </body>
 </html>

@@ -1446,3 +1446,73 @@ saveNotesStorage();
 resetGrowthSim();
 loadBioCase(0);
 requestAnimationFrame(mainLoop);
+
+
+/* ================= BIOCASE INVESTIGATION (2 KOLOM, 10 KASUS) ================= */
+let caseProgress = { answered: 0, correct: 0 };
+
+function loadBioCase(index) {
+  const idx = parseInt(index) || 0;
+  const c = (typeof BIO_CASES !== 'undefined' && BIO_CASES[idx]) ? BIO_CASES[idx] : null;
+  const host = document.getElementById('case-container');
+  if (!c || !host) return;
+
+  caseProgress = { answered: 0, correct: 0 };
+  const totalQ = (c.questions || []).length;
+
+  const dataHtml = (c.data || []).map(d => `<li style="margin-bottom:5px;font-size:0.84rem;color:#cbd5e1;">${d}</li>`).join('');
+  const qHtml = (c.questions || []).map((q, qi) => `
+    <div style="margin-bottom:14px;">
+      <div style="font-weight:700;font-size:0.88rem;margin-bottom:7px;color:#f8fafc;">${qi + 1}. ${q.q}</div>
+      ${q.opts.map((opt, oi) => `
+        <button class="case-opt-btn" onclick="answerBioCase(${idx}, ${qi}, ${oi}, this)">${opt}</button>
+      `).join('')}
+      <div id="case-exp-${qi}" style="display:none;margin-top:6px;padding:8px 10px;border-radius:8px;background:rgba(16,185,129,0.12);border-left:3px solid #10b981;font-size:0.81rem;color:#d1fae5;"></div>
+    </div>
+  `).join('');
+
+  host.innerHTML = `
+    <div class="case-card">
+      <div style="font-size:0.74rem;font-weight:700;color:#38bdf8;margin-bottom:4px;">${c.chapter || 'Studi Kasus Ilmiah'}</div>
+      <h3 style="margin:0 0 8px;color:#34d399;">${c.title}</h3>
+      <p style="font-size:0.87rem;line-height:1.55;margin-bottom:12px;color:#e2e8f0;">${c.scenario}</p>
+      <div style="background:rgba(2,6,23,0.55);border:1px solid rgba(56,189,248,0.25);border-radius:8px;padding:10px;">
+        <div style="font-size:0.78rem;font-weight:700;color:#fbbf24;margin-bottom:6px;">📊 Data Hasil Pengamatan / Lab:</div>
+        <ul style="padding-left:18px;margin:0;">${dataHtml}</ul>
+      </div>
+    </div>
+    <div class="case-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h4 style="margin:0;color:#38bdf8;">❓ Analisis & Pertanyaan</h4>
+        <span id="case-score-badge" style="font-size:0.8rem;font-weight:700;color:#fbbf24;">Skor: 0 / ${totalQ}</span>
+      </div>
+      ${qHtml}
+    </div>
+  `;
+}
+
+function answerBioCase(caseIdx, qIdx, optIdx, btn) {
+  const c = BIO_CASES[caseIdx];
+  const q = c.questions[qIdx];
+  const parent = btn.parentElement;
+  if (parent.dataset.done) return;
+  parent.dataset.done = '1';
+
+  caseProgress.answered++;
+  const buttons = parent.querySelectorAll('.case-opt-btn');
+  if (optIdx === q.ans) {
+    btn.classList.add('correct');
+    caseProgress.correct++;
+  } else {
+    btn.classList.add('wrong');
+    if (buttons[q.ans]) buttons[q.ans].classList.add('correct');
+  }
+
+  const exp = document.getElementById(`case-exp-${qIdx}`);
+  if (exp) {
+    exp.style.display = 'block';
+    exp.innerHTML = `<b>Pembahasan:</b> ${q.exp}`;
+  }
+  const badge = document.getElementById('case-score-badge');
+  if (badge) badge.textContent = `Skor: ${caseProgress.correct} / ${c.questions.length}`;
+}

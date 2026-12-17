@@ -388,55 +388,417 @@ function draw3DViewer(dt) {
 
   const cx = w / 2, cy = h / 2;
   const exp = v3dState.explode * 45;
+  const ry = v3dState.rotY;
+  const rx = v3dState.rotX;
+  const tilt = Math.sin(rx) * 16;
   const info = MODELS_3D_INFO[v3dState.model];
+  const m = (v3dState.model || '').toLowerCase();
+
+  const drawLabel = (idx, x, y) => {
+    if (!v3dState.showLabels || !info || !info.parts[idx]) return;
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`• ${info.parts[idx]}`, x, y);
+  };
 
   ctx.save();
   ctx.translate(cx, cy);
   ctx.scale(v3dState.zoom, v3dState.zoom);
 
-  // Grid koordinat 3D
-  ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+  // Grid alas 3D
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.15)';
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.ellipse(0, 95, 165, 38, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 118, 175, 36, 0, 0, Math.PI * 2);
   ctx.stroke();
 
-  const colors = ['#38bdf8', '#34d399', '#fbbf24'];
-  for (let i = 0; i < 3; i++) {
-    const angle = v3dState.rotY + (i * Math.PI * 2) / 3;
-    const ox = Math.cos(angle) * (25 + exp);
-    const oy = (i - 1) * (42 + exp * 0.6) + Math.sin(v3dState.rotX) * 18;
-    const isSel = v3dState.selectedPart === i;
-
-    ctx.fillStyle = isSel ? '#f43f5e' : colors[i];
-    ctx.beginPath();
-    if (v3dState.model.includes('virus') && i === 0) {
-      // Kapsid ikosahedral
-      for (let k = 0; k < 6; k++) {
-        const a = (k * Math.PI) / 3 + v3dState.rotY * 0.5;
-        const px = ox + Math.cos(a) * 44;
-        const py = oy - 25 + Math.sin(a) * 44;
-        if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-    } else if (v3dState.model === 'plant_cell' && i === 0) {
-      ctx.roundRect(ox - 95, oy - 65, 190, 130, 14);
-    } else {
-      ctx.ellipse(ox, oy, 58 - i * 8, 36 - i * 4, Math.sin(v3dState.rotY) * 0.3, 0, Math.PI * 2);
+  // ================= 1. BAKTERIOFAG T4 =================
+  if (m.includes('t4') || m === 'virus_t4') {
+    const headY = -75 - exp * 0.8 + tilt * 0.3;
+    const selHead = v3dState.selectedPart === 0;
+    ctx.save();
+    ctx.translate(0, headY);
+    const pts = [];
+    for (let k = 0; k < 6; k++) {
+      const a = (k * Math.PI) / 3 - Math.PI / 6;
+      pts.push({ x: Math.cos(a) * 40, y: Math.sin(a) * 46 });
     }
-    ctx.globalAlpha = 0.72;
+    const lightShift = Math.sin(ry) * 14;
+    ctx.fillStyle = selHead ? 'rgba(244,63,94,0.85)' : 'rgba(14,165,233,0.78)';
+    ctx.beginPath();
+    pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+    ctx.closePath();
     ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = isSel ? 3 : 1.2;
+    ctx.strokeStyle = '#e0f2fe';
+    ctx.lineWidth = selHead ? 2.5 : 1.5;
     ctx.stroke();
 
-    if (v3dState.showLabels && info) {
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = 'bold 11px sans-serif';
-      ctx.fillText(`• ${info.parts[i]}`, ox + 65, oy);
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(0, -46); ctx.lineTo(lightShift, 0); ctx.lineTo(0, 46);
+    pts.forEach(p => { ctx.moveTo(p.x, p.y); ctx.lineTo(lightShift, 0); });
+    ctx.stroke();
+
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    for (let d = -22; d <= 22; d += 4) {
+      const dx = Math.sin(d * 0.25 + ry * 2) * 14;
+      if (d === -22) ctx.moveTo(dx, d); else ctx.lineTo(dx, d);
+    }
+    ctx.stroke();
+    ctx.restore();
+    drawLabel(0, 58, headY);
+
+    const sheathY = 10 + tilt * 0.1;
+    const selSheath = v3dState.selectedPart === 1;
+    ctx.save();
+    ctx.translate(0, sheathY);
+    ctx.fillStyle = selSheath ? '#f43f5e' : '#0ea5e9';
+    ctx.fillRect(-18, -36, 36, 8);
+    ctx.strokeStyle = '#ffffff';
+    ctx.strokeRect(-18, -36, 36, 8);
+    for (let r = 0; r < 9; r++) {
+      ctx.fillStyle = selSheath ? '#f43f5e' : (r % 2 === 0 ? '#10b981' : '#34d399');
+      ctx.beginPath();
+      ctx.roundRect(-14, -26 + r * 9, 28, 7, 3);
+      ctx.fill();
+      ctx.strokeStyle = '#064e3b';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    }
+    ctx.restore();
+    drawLabel(1, 58, sheathY + 12);
+
+    const baseY = 70 + exp * 0.9;
+    const selTail = v3dState.selectedPart === 2;
+    ctx.save();
+    ctx.translate(0, baseY);
+    ctx.fillStyle = selTail ? '#f43f5e' : '#fbbf24';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 26, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.strokeStyle = selTail ? '#f43f5e' : '#fde047';
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    for (let f = 0; f < 6; f++) {
+      const ang = ry + (f * Math.PI) / 3;
+      const cosA = Math.cos(ang), sinA = Math.sin(ang);
+      ctx.beginPath();
+      ctx.moveTo(cosA * 22, sinA * 5);
+      ctx.lineTo(cosA * 58, -28 + sinA * 10);
+      ctx.lineTo(cosA * 92, 44 + sinA * 14);
+      ctx.stroke();
+    }
+    ctx.restore();
+    drawLabel(2, 58, baseY + 14);
+  }
+
+  // ================= 2. VIRUS BERSELUBUNG (HIV / CORONA / DLL) =================
+  else if (m.includes('virus') || m.includes('corona') || m.includes('hiv')) {
+    const rMain = 58 + exp * 0.3;
+    const sel0 = v3dState.selectedPart === 0;
+    const sel1 = v3dState.selectedPart === 1;
+    const sel2 = v3dState.selectedPart === 2;
+
+    // Paku glikoprotein (spike) di sekeliling
+    const spikes = 14;
+    for (let i = 0; i < spikes; i++) {
+      const theta = (i * Math.PI * 2) / spikes + ry * 0.8;
+      const phi = Math.sin(i * 1.9 + ry) * 0.65;
+      const sx = Math.cos(theta) * Math.cos(phi) * (rMain + 20 + exp * 0.4);
+      const sy = Math.sin(theta) * (rMain + 20 + exp * 0.4) * 0.85 + tilt * 0.2;
+      const bx = Math.cos(theta) * Math.cos(phi) * rMain;
+      const by = Math.sin(theta) * rMain * 0.85 + tilt * 0.2;
+
+      ctx.strokeStyle = sel2 ? '#f43f5e' : '#fbbf24';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(sx, sy);
+      ctx.stroke();
+
+      ctx.fillStyle = sel2 ? '#fb7185' : '#fde047';
+      ctx.beginPath();
+      ctx.arc(sx, sy, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Kapsid bola 3D
+    const grad = ctx.createRadialGradient(-18, -18, 10, 0, 0, rMain);
+    grad.addColorStop(0, sel0 ? '#fda4af' : '#7dd3fc');
+    grad.addColorStop(1, sel0 ? '#be123c' : '#0369a1');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, rMain, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#e0f2fe';
+    ctx.lineWidth = sel0 ? 3 : 1.5;
+    ctx.stroke();
+
+    // RNA spiral di dalam
+    ctx.strokeStyle = sel1 ? '#f43f5e' : '#34d399';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let a = -Math.PI * 2; a <= Math.PI * 2; a += 0.25) {
+      const rr = (Math.abs(a) / (Math.PI * 2)) * 32;
+      const px = Math.cos(a + ry) * rr;
+      const py = Math.sin(a + ry) * rr;
+      if (a === -Math.PI * 2) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    drawLabel(0, 78, -32);
+    drawLabel(1, 78, 8);
+    drawLabel(2, 78, 48);
+  }
+
+  // ================= 3. SEL TUMBUHAN =================
+  else if (m.includes('plant')) {
+    const sel0 = v3dState.selectedPart === 0;
+    const sel1 = v3dState.selectedPart === 1;
+    const sel2 = v3dState.selectedPart === 2;
+
+    // Dinding sel kaku
+    ctx.fillStyle = sel0 ? 'rgba(244,63,94,0.22)' : 'rgba(34,197,94,0.18)';
+    ctx.strokeStyle = sel0 ? '#f43f5e' : '#22c55e';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.roundRect(-125 - exp * 0.3, -88 - exp * 0.2, 250 + exp * 0.6, 176 + exp * 0.4, 20);
+    ctx.fill();
+    ctx.stroke();
+
+    // Vakuola tengah besar
+    ctx.fillStyle = 'rgba(56,189,248,0.32)';
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-95, -56, 118, 112, 24);
+    ctx.fill();
+    ctx.stroke();
+
+    // Nukleus + nukleolus
+    const nx = 68 + exp * 0.25, ny = -25 + Math.sin(ry) * 4;
+    ctx.fillStyle = sel1 ? '#f43f5e' : '#a855f7';
+    ctx.beginPath();
+    ctx.arc(nx, ny, 28, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#581c87';
+    ctx.beginPath();
+    ctx.arc(nx + 4, ny - 3, 10, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Kloroplas hijau
+    const chPos = [[-65, -72], [25, 58], [72, 42], [-20, 68]];
+    chPos.forEach(([px, py]) => {
+      ctx.fillStyle = sel2 ? '#f43f5e' : '#16a34a';
+      ctx.strokeStyle = '#bbf7d0';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(px, py, 20, 10, 0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    drawLabel(0, 138, -50);
+    drawLabel(1, 138, 0);
+    drawLabel(2, 138, 50);
+  }
+
+  // ================= 4. SEL HEWAN =================
+  else if (m.includes('animal')) {
+    const sel0 = v3dState.selectedPart === 0;
+    const sel1 = v3dState.selectedPart === 1;
+    const sel2 = v3dState.selectedPart === 2;
+
+    // Membran plasma oval lentur
+    ctx.fillStyle = sel0 ? 'rgba(244,63,94,0.22)' : 'rgba(56,189,248,0.18)';
+    ctx.strokeStyle = sel0 ? '#f43f5e' : '#38bdf8';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 128 + exp * 0.3, 94 + exp * 0.2, Math.sin(ry * 0.5) * 0.08, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Nukleus di tengah
+    ctx.fillStyle = sel1 ? '#f43f5e' : '#9333ea';
+    ctx.beginPath();
+    ctx.arc(0, 0, 34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#3b0764';
+    ctx.beginPath();
+    ctx.arc(6, -5, 11, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Mitokondria
+    const mPos = [[-68, -28, -0.5], [68, 30, 0.4], [-48, 52, 0.2]];
+    mPos.forEach(([px, py, ang]) => {
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(ang);
+      ctx.fillStyle = sel2 ? '#f43f5e' : '#f97316';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 24, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffedd5';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(-14, 0); ctx.lineTo(-8, -5); ctx.lineTo(-2, 5); ctx.lineTo(6, -5); ctx.lineTo(14, 0);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    drawLabel(0, 138, -40);
+    drawLabel(1, 138, 0);
+    drawLabel(2, 138, 40);
+  }
+
+  // ================= 5. BAKTERI =================
+  else if (m.includes('bacter')) {
+    const sel0 = v3dState.selectedPart === 0;
+    const sel1 = v3dState.selectedPart === 1;
+    const sel2 = v3dState.selectedPart === 2;
+
+    // Flagela bergelombang
+    ctx.strokeStyle = sel2 ? '#f43f5e' : '#fde047';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let x = 0; x <= 95; x += 4) {
+      const fy = Math.sin(x * 0.14 - ry * 5) * 14;
+      if (x === 0) ctx.moveTo(85, 0); else ctx.lineTo(85 + x, fy);
+    }
+    ctx.stroke();
+
+    // Pili di sekeliling
+    ctx.strokeStyle = 'rgba(167,243,208,0.65)';
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI * 2) / 12;
+      const px = Math.cos(a) * 84;
+      const py = Math.sin(a) * 42;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(px * 1.18, py * 1.28);
+      ctx.stroke();
+    }
+
+    // Kapsul batang (basil)
+    ctx.fillStyle = sel0 ? '#f43f5e' : '#10b981';
+    ctx.strokeStyle = '#d1fae5';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(-88, -42, 176, 84, 42);
+    ctx.fill();
+    ctx.stroke();
+
+    // DNA nukleoid
+    ctx.strokeStyle = sel1 ? '#f43f5e' : '#38bdf8';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    for (let x = -48; x <= 48; x += 5) {
+      const dy = Math.sin(x * 0.2 + ry * 2) * 15;
+      if (x === -48) ctx.moveTo(x, dy); else ctx.lineTo(x, dy);
+    }
+    ctx.stroke();
+
+    drawLabel(0, -130, -56);
+    drawLabel(1, -130, 58);
+    drawLabel(2, 100, 32);
+  }
+
+  // ================= 6. DOUBLE HELIX DNA =================
+  else if (m.includes('dna')) {
+    const sel0 = v3dState.selectedPart === 0;
+    const sel1 = v3dState.selectedPart === 1;
+    const pairs = 12;
+    const pairColors = ['#38bdf8', '#34d399', '#fbbf24', '#f43f5e'];
+
+    for (let i = 0; i < pairs; i++) {
+      const yy = -100 + i * 18;
+      const phase = i * 0.55 + ry * 1.4;
+      const x1 = Math.sin(phase) * (54 + exp * 0.35);
+      const x2 = -x1;
+
+      // Basa nitrogen penghubung
+      ctx.strokeStyle = sel1 ? '#f43f5e' : pairColors[i % 4];
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(x1, yy);
+      ctx.lineTo(x2, yy);
+      ctx.stroke();
+
+      // Tulang punggung gula-fosfat
+      ctx.fillStyle = sel0 ? '#f43f5e' : '#e2e8f0';
+      ctx.beginPath();
+      ctx.arc(x1, yy, 6, 0, Math.PI * 2);
+      ctx.arc(x2, yy, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    drawLabel(0, 82, -40);
+    drawLabel(1, 82, 0);
+    drawLabel(2, 82, 40);
+  }
+
+  // ================= 7. MITOKONDRIA =================
+  else if (m.includes('mito')) {
+    const sel0 = v3dState.selectedPart === 0;
+    const sel1 = v3dState.selectedPart === 1;
+
+    ctx.rotate(Math.sin(ry * 0.5) * 0.15);
+    ctx.fillStyle = sel0 ? 'rgba(244,63,94,0.65)' : '#ea580c';
+    ctx.strokeStyle = '#ffedd5';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 125 + exp * 0.2, 62 + exp * 0.15, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Lipatan krista di dalam
+    ctx.strokeStyle = sel1 ? '#f43f5e' : '#fde047';
+    ctx.lineWidth = 5;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-90, 0);
+    ctx.lineTo(-65, -34); ctx.lineTo(-40, 34);
+    ctx.lineTo(-15, -36); ctx.lineTo(10, 36);
+    ctx.lineTo(35, -34); ctx.lineTo(60, 32);
+    ctx.lineTo(88, 0);
+    ctx.stroke();
+
+    drawLabel(0, 95, -52);
+    drawLabel(1, 95, 10);
+    drawLabel(2, 95, 58);
+  }
+
+  // ================= FALLBACK MODEL LAINNYA =================
+  else {
+    const colors = ['#38bdf8', '#34d399', '#fbbf24'];
+    for (let i = 0; i < 3; i++) {
+      const angle = ry + (i * Math.PI * 2) / 3;
+      const ox = Math.cos(angle) * (25 + exp);
+      const oy = (i - 1) * (42 + exp * 0.6) + tilt;
+      const isSel = v3dState.selectedPart === i;
+
+      ctx.fillStyle = isSel ? '#f43f5e' : colors[i];
+      ctx.beginPath();
+      ctx.ellipse(ox, oy, 58 - i * 8, 36 - i * 4, Math.sin(ry) * 0.3, 0, Math.PI * 2);
+      ctx.globalAlpha = 0.78;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = isSel ? 3 : 1.2;
+      ctx.stroke();
+      drawLabel(i, ox + 65, oy);
     }
   }
+
   ctx.restore();
 }
 

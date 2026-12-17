@@ -1,363 +1,573 @@
-// ================= BIOLEARN (6 TOPIK) & 9 FITUR EKSPLORASI BARU (v5.0) =================
+/* ================= BIOLEARN, BIOINFO, HISTOLOGI, TAKSONOMI, EKOSISTEM & ANATOMI ================= */
 
-const BIOLEARN_TOPICS_V5 = [
-  {
-    id: "cell_division",
-    title: "1. Cell Division & Genetics",
-    subtopics: ["Mitosis dan Meiosis", "Siklus Sel (Interfase & Fase M)", "Hukum Mendel I & II", "Persilangan Monohibrid & Dihibrid", "Mutasi Genetik"],
-    summary: "Mitosis menghasilkan 2 sel anakan diploid (2n) identik melalui tahap Profase, Metafase, Anafase, dan Telofase (PMAT). Meiosis menghasilkan 4 gamet haploid (n) dengan rekombinasi pindah silang (crossing over) pada Profase I. Hukum Mendel I & II mengatur segregasi alel dan pengelompokan bebas gen.",
-    simLink: "bioprocess",
-    simLabel: "🎬 Buka BioProcess Animation (Mitosis & Meiosis)"
-  },
-  {
-    id: "human_physiology",
-    title: "2. Human Physiology",
-    subtopics: ["Sistem Saraf & Sinapsis", "Sistem Peredaran Darah", "Sistem Pencernaan & Enzim", "Sistem Pernapasan", "Sistem Ekskresi (Nefron Ginjal)", "Sistem Hormon"],
-    summary: "Homeostasis tubuh manusia dikendalikan oleh sistem saraf (impuls potensial aksi) dan sistem endokrin. Jantung memompa darah ganda (sistemik & pulmonal), sedangkan nefron ginjal menyaring darah melalui filtrasi glomerulus, reabsorpsi tubulus proksimal, dan augmentasi tubulus distal.",
-    simLink: "anatomy3d",
-    simLabel: "🫀 Buka Human Anatomy Explorer"
-  },
-  {
-    id: "plant_biology",
-    title: "3. Plant Biology",
-    subtopics: ["Jaringan Tumbuhan", "Fotosintesis (Reaksi Terang & Siklus Calvin)", "Respirasi Tumbuhan", "Transpirasi", "Hormon Pertumbuhan (Auksin, Giberelin, Sitokinin, Etilen, ABA)", "Respons Tumbuhan (Tropisme & Nasti)"],
-    summary: "Tumbuhan mengubah cahaya menjadi glukosa melalui reaksi terang di tilakoid (menghasilkan O₂, ATP, NADPH) dan siklus Calvin di stroma (fiksasi CO₂ oleh RuBisCO). Pertumbuhan dan perkembangan tumbuhan diatur oleh keseimbangan fitohormon serta gerak tropisme/nasti.",
-    simLink: "histology",
-    simLabel: "🔬 Buka Histology Explorer (Jaringan Tumbuhan)"
-  },
-  {
-    id: "microbiology",
-    title: "4. Microbiology",
-    subtopics: ["Bakteri (Gram Positif & Negatif)", "Virus (Siklus Litik & Lisogenik)", "Fungi Mikroskopis", "Protista", "Struktur Mikroorganisme", "Peran Mikroorganisme dalam Bioteknologi & Kesehatan"],
-    summary: "Mikroorganisme mencakup entitas aseluler (Virus) hingga prokariotik (Bakteri) dan eukariotik (Protista & Fungi). Pewarnaan Gram membedakan ketebalan lapisan peptidoglikan bakteri, sedangkan Saccharomyces cerevisiae berperan penting dalam fermentasi anaerob.",
-    simLink: "growth",
-    simLabel: "🧫 Buka Microbial Growth Lab"
-  },
-  {
-    id: "ecology",
-    title: "5. Ecology & Biodiversity",
-    subtopics: ["Ekosistem & Komponen Biotik/Abiotik", "Rantai & Jaring-Jaring Makanan", "Dinamika Populasi (Predator-Mangsa)", "Keanekaragaman Hayati", "Suksesi Ekologi", "Konservasi Lingkungan"],
-    summary: "Aliran energi berlangsung searah dengan efisiensi 10% pada tiap tingkat trofik, sedangkan daur biogeokimia bersifat siklik. Interaksi predator dan mangsa membentuk kurva osilasi populasi dinamis.",
-    simLink: "ecosystem",
-    simLabel: "🌿 Buka Ecosystem Simulator"
-  },
-  {
-    id: "molecular_biology",
-    title: "6. Molecular Biology",
-    subtopics: ["Struktur DNA & RNA", "Replikasi DNA Semikonservatif", "Sintesis Protein (Transkripsi & Translasi)", "Kode Genetik & Kodon", "Regulasi Ekspresi Gen", "Mutasi Molekuler"],
-    summary: "Dogma sentral biologi molekuler mengalirkan informasi genetik dari DNA → mRNA (transkripsi) → Polipeptida/Protein (translasi di ribosom menggunakan kodon triplet mRNA dan antikodon tRNA).",
-    simLink: "bioinfo",
-    simLabel: "🧬 Buka DNA Sequence Analyzer"
+const BIOLEARN_MODULES = [
+  { ch: 'Bab 1', title: 'Metabolisme & Bioteknologi', desc: 'Fermentasi alkohol, asam laktat, dan peran enzim katalase.', target: 'simulator', topic: 'fermentation' },
+  { ch: 'Bab 2', title: 'Virus & Replikasi Litik/Lisogenik', desc: 'Struktur bakteriofag T4, Coronavirus, dan siklus infeksi inang.', target: 'viewer3d', model: 'virus_t4' },
+  { ch: 'Bab 2', title: 'Bakteri, Gram & Fungi', desc: 'Perbedaan dinding peptidoglikan Gram +/- serta reproduksi hifa jamur.', target: 'growth' },
+  { ch: 'Bab 3', title: 'Struktur Sel & Transpor Membran', desc: 'Organel sel hewan-tumbuhan, osmosis, difusi, dan plasmolisis.', target: 'cellexplorer' },
+  { ch: 'Bab 4', title: 'Sistem Organ & Fisiologi Manusia', desc: 'Jantung 4 ruang, nefron ginjal, alveolus, saraf, dan pencernaan.', target: 'anatomy3d' },
+  { ch: 'Bab 5', title: 'Genetika, DNA & Ekosistem', desc: 'Heliks ganda, transkripsi-translasi, dinamika populasi & suksesi.', target: 'dnaexplorer' }
+];
+
+function initBioLearn(filterCh = 'Semua') {
+  const filtersHost = document.getElementById('biolearn-filters');
+  const grid = document.getElementById('biolearn-grid');
+  if (!grid) return;
+
+  const chapters = ['Semua', 'Bab 1', 'Bab 2', 'Bab 3', 'Bab 4', 'Bab 5'];
+  if (filtersHost) {
+    filtersHost.innerHTML = chapters.map(ch =>
+      `<button class="filter-chip ${ch === filterCh ? 'active' : ''}" onclick="initBioLearn('${ch}')">${ch}</button>`
+    ).join('');
   }
-];
 
-const HISTOLOGY_DB_V5 = [
-  { id: "epitel", name: "Jaringan Epitel Pipih Selapis", group: "Jaringan Epitel", ciri: "Sel pipih tipis selapis dengan inti di tengah; berfungsi dalam difusi & filtrasi (alveolus paru & kapsula Bowman).", color: "#38bdf8" },
-  { id: "ikat", name: "Jaringan Ikat Tulang Rawan Hialin", group: "Jaringan Ikat", ciri: "Matriks kondrin homogen dengan sel kondrosit di dalam lakuna serta serat kolagen halus.", color: "#a855f7" },
-  { id: "otot_jantung", name: "Jaringan Otot Jantung (Miokardium)", group: "Jaringan Otot", ciri: "Serabut lurik bercabang, inti 1–2 di tengah, memiliki diskus interkalaris untuk kontraksi ritmis involunter.", color: "#f43f5e" },
-  { id: "saraf", name: "Jaringan Saraf (Neuron Multipolar)", group: "Jaringan Saraf", ciri: "Memiliki badan sel (soma), dendrit penerima impuls, akson panjang bermielin, dan sel neuroglia.", color: "#f59e0b" },
-  { id: "tumbuhan", name: "Jaringan Epidermis & Berkas Pembuluh (Zea mays)", group: "Jaringan Tumbuhan", ciri: "Epidermis rapat berkutikula dengan stomata serta berkas pengangkut xilem-floem kolateral tertutup.", color: "#10b981" }
-];
-
-const TAXONOMY_SPECIES_V5 = [
-  { name: "Manusia", domain: "Eukarya", kingdom: "Animalia", filum: "Chordata", kelas: "Mammalia", ordo: "Primates", famili: "Hominidae", genus: "Homo", spesies: "Homo sapiens", ciri: "Vertebrata berambut, kelenjar susu, bipedal, otak berkembang pesat." },
-  { name: "Harimau Sumatera", domain: "Eukarya", kingdom: "Animalia", filum: "Chordata", kelas: "Mammalia", ordo: "Carnivora", famili: "Felidae", genus: "Panthera", spesies: "Panthera tigris", ciri: "Mamalia karnivora dengan gigi taring tajam dan cakar retraktil." },
-  { name: "Jagung", domain: "Eukarya", kingdom: "Plantae", filum: "Tracheophyta", kelas: "Liliopsida", ordo: "Poales", famili: "Poaceae", genus: "Zea", spesies: "Zea mays", ciri: "Tumbuhan monokotil berakar serabut, tulang daun sejajar, fotosintesis C4." },
-  { name: "Padi", domain: "Eukarya", kingdom: "Plantae", filum: "Tracheophyta", kelas: "Liliopsida", ordo: "Poales", famili: "Poaceae", genus: "Oryza", spesies: "Oryza sativa", ciri: "Tumbuhan monokotil berbiji tunggal (kariopsis), fotosintesis C3." },
-  { name: "Bakteri Batang", domain: "Bacteria", kingdom: "Bacteria", filum: "Firmicutes", kelas: "Bacilli", ordo: "Bacillales", famili: "Bacillaceae", genus: "Bacillus", spesies: "Bacillus subtilis", ciri: "Prokariotik tanpa membran inti, dinding sel peptidoglikan tebal (Gram positif)." }
-];
-
-const BIOCHALLENGE_DB_V5 = [
-  { diff: "Easy", cat: "Identifikasi Sel", q: "Organel sel tumbuhan yang berfungsi sebagai tempat berlangsungnya fotosintesis adalah...", opts: ["Mitokondria", "Kloroplas", "Sentriol", "Lisosom"], ans: 1 },
-  { diff: "Easy", cat: "Tebak Organisme", q: "Protista mirip hewan yang bergerak menggunakan rambut getar (silia) adalah...", opts: ["Amoeba proteus", "Paramecium caudatum", "Euglena viridis", "Bacillus subtilis"], ans: 1 },
-  { diff: "Medium", cat: "Urutan Proses", q: "Urutan fase pembelahan mitosis yang tepat setelah Interfase adalah...", opts: ["Profase → Metafase → Anafase → Telofase", "Metafase → Profase → Anafase → Telofase", "Profase → Anafase → Metafase → Telofase", "Anafase → Telofase → Profase → Metafase"], ans: 0 },
-  { diff: "Medium", cat: "Histologi", q: "Jaringan otot yang serabutnya bercabang, berinti di tengah, dan memiliki diskus interkalaris adalah...", opts: ["Otot Polos", "Otot Lurik", "Otot Jantung", "Jaringan Ikat"], ans: 2 },
-  { diff: "Hard", cat: "Bioinformatika", q: "Transkripsi mRNA (5'→3') dari untai DNA template 3'-TAC-GCA-ATT-5' adalah...", opts: ["5'-AUG-CGU-UAA-3'", "5'-ATG-CGT-TAA-3'", "5'-UAC-GCA-AUU-3'", "5'-AUG-CGA-UAG-3'"], ans: 0 },
-  { diff: "Hard", cat: "Ekologi Kuantitatif", q: "Jika energi produsen 20.000 kkal, energi pada konsumen tingkat III (efisiensi 10%) adalah...", opts: ["2.000 kkal", "200 kkal", "20 kkal", "2 kkal"], ans: 2 }
-];
-
-// Render functions for new v5 modules inside v2 shell
-function initBioLearnV5() {
-  const el = document.getElementById('biolearn-v5-grid');
-  if (!el) return;
-  el.innerHTML = BIOLEARN_TOPICS_V5.map(t => `
-    <div class="panel-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+  const items = filterCh === 'Semua' ? BIOLEARN_MODULES : BIOLEARN_MODULES.filter(m => m.ch === filterCh);
+  grid.innerHTML = items.map(m => `
+    <div class="panel-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
       <div>
-        <h3 style="color:var(--accent);margin-bottom:6px;">${t.title}</h3>
-        <ul style="padding-left:18px;font-size:0.82rem;color:var(--text-muted);margin-bottom:8px;">
-          ${t.subtopics.map(s => `<li>${s}</li>`).join('')}
-        </ul>
-        <p style="font-size:0.84rem;line-height:1.5;margin-bottom:10px;">${t.summary}</p>
+        <span style="font-size:0.72rem;font-weight:700;color:#38bdf8;letter-spacing:0.5px;">${m.ch.toUpperCase()}</span>
+        <h3 style="margin:4px 0 6px;font-size:1.02rem;">${m.title}</h3>
+        <p style="font-size:0.84rem;color:#cbd5e1;line-height:1.5;">${m.desc}</p>
       </div>
-      <button class="ui-btn active" onclick="navigateTo('${t.simLink}')">${t.simLabel}</button>
+      <button class="ui-btn green-active" onclick="navigateTo('${m.target}')">🚀 Buka Simulasi</button>
     </div>
   `).join('');
 }
 
-let bpAnimTimerV5 = null;
-function initBioProcessV5() {
-  const sel = document.getElementById('bp-v5-select');
-  const spd = document.getElementById('bp-v5-speed');
-  const info = document.getElementById('bp-v5-info');
-  const canvas = document.getElementById('bp-v5-canvas');
-  if (!sel || !canvas) return;
-  const ctx = canvas.getContext('2d');
+/* ---------- BIOPROCESS ANIMATION (5 ILUSTRASI KANVAS BERBEDA) ---------- */
+let bpTimer = null, bpPlaying = true, bpStage = 0, bpSpeed = 1, bpTick = 0;
+const BP_STAGES = {
+  mitosis: [
+    ['Profase', 'Kromatin memadat menjadi kromosom, membran inti mulai menghilang.'],
+    ['Metafase', 'Kromosom berjajar rapi di bidang ekuator sel.'],
+    ['Anafase', 'Kromatid saudara ditarik ke kutub berlawanan oleh benang spindel.'],
+    ['Telofase', 'Dua nukleus baru terbentuk dan terjadi sitokinesis.']
+  ],
+  meiosis: [
+    ['Profase I (Pindah Silang)', 'Kromosom homolog berpasangan membentuk tetrad & terjadi crossing over.'],
+    ['Anafase I', 'Kromosom homolog terpisah menuju kutub berbeda (reduksi kromosom).'],
+    ['Metafase II', 'Kromosom haploid berjajar di bidang ekuator kedua sel anak.'],
+    ['Telofase II', 'Terbentuk 4 sel gamet haploid (n) yang unik secara genetik.']
+  ],
+  photosynthesis: [
+    ['Penangkapan Cahaya', 'Klorofil di tilakoid menyerap foton cahaya matahari.'],
+    ['Fotolisis Air', 'H₂O dipecah menjadi H⁺, elektron, dan gas O₂.'],
+    ['Pembentukan ATP & NADPH', 'Aliran elektron menghasilkan energi kimia di membran tilakoid.'],
+    ['Siklus Calvin (Stroma)', 'CO₂ difiksasi menjadi glukosa (C₆H₁₂O₆) memakai ATP & NADPH.']
+  ],
+  protein: [
+    ['Inisiasi Transkripsi', 'RNA polimerase membuka DNA di dalam nukleus.'],
+    ['Pemanjangan mRNA', 'Kodon mRNA terbentuk komplementer terhadap DNA template.'],
+    ['Translasi Ribosom', 'tRNA membawa asam amino sesuai antikodon ke ribosom.'],
+    ['Rantai Polipeptida', 'Asam amino dirangkai ikatan peptida membentuk protein fungsional.']
+  ],
+  circulation: [
+    ['Vena Kava → Serambi Kanan', 'Darah miskin O₂ masuk ke jantung bagian kanan.'],
+    ['Bilik Kanan → Paru-paru', 'Darah dipompa melalui arteri pulmonalis untuk mengikat O₂.'],
+    ['Paru-paru → Serambi Kiri', 'Darah kaya O₂ kembali melalui vena pulmonalis.'],
+    ['Bilik Kiri → Aorta', 'Darah kaya O₂ dipompa ke seluruh tubuh.']
+  ]
+};
 
-  const STEPS = {
-    mitosis: [
-      { t: "1. Profase", d: "Kromatin memadat menjadi kromosom ganda, membran inti menghilang, benang spindel terbentuk dari sentriol." },
-      { t: "2. Metafase", d: "Kromosom berjajar di bidang ekuator (pelat metafase) terikat pada benang spindel." },
-      { t: "3. Anafase", d: "Sentromer membelah dan kromatid saudara ditarik ke kutub berlawanan." },
-      { t: "4. Telofase & Sitokinesis", d: "Membran inti terbentuk kembali di kedua kutub dan sitoplasma membelah menjadi 2 sel diploid (2n) identik." }
-    ],
-    meiosis: [
-      { t: "1. Profase I (Crossing Over)", d: "Kromosom homolog berpasangan membentuk tetrad dan terjadi pindah silang pada kiasma." },
-      { t: "2. Metafase I & Anafase I", d: "Kromosom homolog berjajar di ekuator lalu dipisahkan ke kutub berlawanan (reduksi 2n → n)." },
-      { t: "3. Metafase II & Anafase II", d: "Kromatid saudara berjajar di ekuator dan ditarik ke kutub berlawanan." },
-      { t: "4. Telofase II", d: "Menghasilkan 4 sel gamet haploid (n) dengan variasi genetik." }
-    ],
-    photosynthesis: [
-      { t: "1. Eksitasi Elektron (Fotosistem II & I)", d: "Klorofil tilakoid menyerap foton cahaya matahari." },
-      { t: "2. Fotolisis Air (H₂O)", d: "Air dipecah menghasilkan ion H⁺, elektron, dan gas O₂." },
-      { t: "3. Pembentukan ATP & NADPH", d: "Transpor elektron menghasilkan ATP dan NADPH menuju stroma." },
-      { t: "4. Siklus Calvin (Fiksasi CO₂)", d: "Enzim RuBisCO mengikat CO₂ menjadi glukosa (C₆H₁₂O₆)." }
-    ],
-    protein: [
-      { t: "1. Transkripsi di Nukleus", d: "RNA Polimerase menyintesis mRNA dari cetakan DNA template." },
-      { t: "2. Keluarnya mRNA ke Ribosom", d: "mRNA melewati pori nukleus menuju ribosom di sitoplasma." },
-      { t: "3. Translasi Kodon (tRNA)", d: "Ribosom membaca kodon mulai AUG dan merangkai asam amino." },
-      { t: "4. Terminasi Polipeptida", d: "Kodon stop (UAA/UAG/UGA) mengakhiri sintesis rantai protein." }
-    ],
-    circulation: [
-      { t: "1. Atrium Kanan → Ventrikel Kanan", d: "Darah kaya CO₂ dari tubuh masuk ke atrium kanan dan turun ke ventrikel kanan." },
-      { t: "2. Peredaran Pulmonal (Paru-paru)", d: "Ventrikel kanan memompa darah ke paru-paru untuk pertukaran CO₂ dan O₂." },
-      { t: "3. Vena Pulmonalis → Ventrikel Kiri", d: "Darah kaya O₂ kembali ke atrium kiri dan turun ke ventrikel kiri." },
-      { t: "4. Peredaran Sistemik (Aorta)", d: "Ventrikel kiri memompa darah beroksigen ke seluruh tubuh." }
-    ]
+function initBioProcess() {
+  const sel = document.getElementById('bp-select');
+  const spd = document.getElementById('bp-speed');
+  const spdLbl = document.getElementById('bp-spd-lbl');
+  const toggleBtn = document.getElementById('bp-toggle');
+  const stepBtn = document.getElementById('bp-step');
+  if (!sel) return;
+
+  sel.onchange = () => { bpStage = 0; drawBioProcess(); };
+  if (spd) spd.oninput = () => {
+    bpSpeed = parseFloat(spd.value);
+    if (spdLbl) spdLbl.textContent = bpSpeed.toFixed(1) + 'x';
   };
+  if (toggleBtn) toggleBtn.onclick = () => { bpPlaying = !bpPlaying; };
+  if (stepBtn) stepBtn.onclick = () => { bpStage = (bpStage + 1) % 4; drawBioProcess(); };
 
-  let idx = 0;
-  let running = true;
-
-  const draw = () => {
-    const arr = STEPS[sel.value];
-    const cur = arr[idx % arr.length];
-    info.innerHTML = `<h4 style="color:var(--accent);margin-bottom:6px;">${cur.t}</h4><p style="font-size:0.86rem;line-height:1.5;">${cur.d}</p>`;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3;
-    const s = idx % 4;
-    if (s < 3) {
-      ctx.beginPath(); ctx.ellipse(210, 120, 120 + s * 10, 75, 0, 0, Math.PI * 2); ctx.stroke();
-    } else {
-      ctx.beginPath(); ctx.arc(145, 120, 65, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(275, 120, 65, 0, Math.PI * 2); ctx.stroke();
+  if (bpTimer) clearInterval(bpTimer);
+  bpTimer = setInterval(() => {
+    if (!document.getElementById('view-bioprocess')?.classList.contains('active')) return;
+    if (bpPlaying) {
+      bpTick += bpSpeed;
+      if (bpTick >= 28) { bpTick = 0; bpStage = (bpStage + 1) % 4; }
     }
-    for (let k = 0; k < 4; k++) {
-      const y = 80 + k * 26;
-      ctx.fillStyle = k % 2 === 0 ? "#f43f5e" : "#10b981";
-      if (s === 0) ctx.fillRect(190 + (k % 2) * 18, y, 14, 6);
-      else if (s === 1) ctx.fillRect(203, y, 16, 6);
-      else if (s === 2) { ctx.fillRect(145, y, 12, 6); ctx.fillRect(263, y, 12, 6); }
-      else { ctx.fillRect(138, y, 11, 6); ctx.fillRect(270, y, 11, 6); }
-    }
-  };
-
-  const restart = () => {
-    if (bpAnimTimerV5) clearInterval(bpAnimTimerV5);
-    if (!running) return;
-    bpAnimTimerV5 = setInterval(() => {
-      if (currentView !== 'bioprocess') { clearInterval(bpAnimTimerV5); return; }
-      idx = (idx + 1) % 4;
-      draw();
-    }, 2200 / parseFloat(spd.value));
-  };
-
-  sel.onchange = () => { idx = 0; draw(); };
-  spd.oninput = () => { document.getElementById('bp-v5-spd-lbl').textContent = parseFloat(spd.value).toFixed(1) + 'x'; restart(); };
-  document.getElementById('bp-v5-toggle').onclick = () => { running = !running; restart(); };
-  document.getElementById('bp-v5-step').onclick = () => { idx = (idx + 1) % 4; draw(); };
-
-  draw();
-  restart();
+    drawBioProcess();
+  }, 90);
+  drawBioProcess();
 }
 
-function initBioChallengeV5() {
-  const diffSel = document.getElementById('ch-v5-diff');
-  const host = document.getElementById('ch-v5-list');
-  if (!diffSel || !host) return;
-  let score = 0;
+function drawBioProcess() {
+  const cv = document.getElementById('bp-canvas');
+  const sel = document.getElementById('bp-select');
+  const info = document.getElementById('bp-info');
+  if (!cv || !sel) return;
+  const ctx = cv.getContext('2d');
+  const w = cv.width, h = cv.height, key = sel.value;
+  ctx.clearRect(0, 0, w, h);
 
-  const render = () => {
-    const items = BIOCHALLENGE_DB_V5.filter(x => diffSel.value === 'ALL' || x.diff === diffSel.value);
-    host.innerHTML = '';
-    items.forEach(item => {
-      const box = document.createElement('div');
-      box.className = 'panel-card';
-      box.style.marginBottom = '10px';
-      box.innerHTML = `<small style="color:var(--accent);font-weight:700;">[${item.diff}] ${item.cat}</small><p style="margin:6px 0 8px;font-weight:600;">${item.q}</p>`;
-      let done = false;
-      item.opts.forEach((o, i) => {
-        const b = document.createElement('button');
-        b.className = 'ui-btn';
-        b.style.cssText = 'display:block;width:100%;text-align:left;margin-bottom:5px;';
-        b.textContent = `${String.fromCharCode(65+i)}. ${o}`;
-        b.onclick = () => {
-          if (done) return; done = true;
-          if (i === item.ans) {
-            b.classList.add('green-active');
-            score += item.diff === 'Hard' ? 30 : item.diff === 'Medium' ? 20 : 10;
-            document.getElementById('ch-v5-score').textContent = score;
-          } else {
-            b.classList.add('danger-active');
-          }
-        };
-        box.appendChild(b);
+  ctx.fillStyle = '#090d16';
+  ctx.fillRect(0, 0, w, h);
+
+  if (key === 'mitosis' || key === 'meiosis') {
+    const split = bpStage === 3 ? 58 : 0;
+    const count = key === 'meiosis' && bpStage === 3 ? 4 : (bpStage === 3 ? 2 : 1);
+    for (let i = 0; i < count; i++) {
+      const cx = count === 1 ? w / 2 : (w / (count + 1)) * (i + 1);
+      ctx.beginPath();
+      ctx.arc(cx, h / 2, count === 4 ? 38 : (split ? 54 : 78), 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(16,185,129,0.16)';
+      ctx.fill();
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Kromosom
+      const colors = ['#f43f5e', '#38bdf8', '#fbbf24'];
+      colors.forEach((col, j) => {
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 4;
+        const dx = bpStage === 2 ? (j % 2 === 0 ? -36 : 36) : (bpStage === 1 ? 0 : (j - 1) * 14);
+        const dy = bpStage === 1 ? (j - 1) * 24 : (j - 1) * 12;
+        ctx.beginPath();
+        ctx.moveTo(cx + dx - 8, h / 2 + dy - 8);
+        ctx.lineTo(cx + dx + 8, h / 2 + dy + 8);
+        ctx.stroke();
       });
-      host.appendChild(box);
-    });
+    }
+  } else if (key === 'photosynthesis') {
+    // Kloroplas + tilakoid + sinar matahari
+    ctx.beginPath(); ctx.ellipse(w / 2, h / 2 + 12, 135, 72, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(16,185,129,0.25)'; ctx.fill();
+    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3; ctx.stroke();
+    for (let g = 0; g < 3; g++) {
+      for (let s = 0; s < 4; s++) {
+        ctx.fillStyle = '#059669';
+        ctx.fillRect(120 + g * 65, 118 + s * 10, 40, 7);
+      }
+    }
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.arc(65, 50, 22, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(251,191,36,0.7)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(85, 68); ctx.lineTo(140, 118); ctx.stroke();
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px sans-serif';
+    ctx.fillText(bpStage === 3 ? 'CO₂ → Glukosa (C₆H₁₂O₆)' : 'H₂O + Cahaya → O₂ + ATP', 115, 220);
+  } else if (key === 'protein') {
+    // Untai mRNA + ribosom bergerak
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(30, 125); ctx.lineTo(390, 125); ctx.stroke();
+    const rx = 80 + bpStage * 78;
+    ctx.fillStyle = 'rgba(168,85,247,0.75)';
+    ctx.beginPath(); ctx.ellipse(rx, 125, 42, 28, 0, 0, Math.PI * 2); ctx.fill();
+    for (let a = 0; a <= bpStage; a++) {
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath(); ctx.arc(rx - a * 18, 86, 8, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '12px sans-serif';
+    ctx.fillText('Ribosom membaca kodon mRNA → polipeptida', 80, 200);
+  } else {
+    // Peredaran darah ganda
+    ctx.fillStyle = 'rgba(239,68,68,0.22)'; ctx.strokeStyle = '#f87171'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(w / 2, h / 2, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#bae6fd'; ctx.beginPath(); ctx.arc(w / 2, 42, 24, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(w / 2, h - 42, 24, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 11px sans-serif';
+    ctx.fillText('Paru', w / 2 - 13, 46);
+    ctx.fillText('Jantung', w / 2 - 22, h / 2 + 4);
+    ctx.fillText('Tubuh', w / 2 - 17, h - 38);
+    // Partikel darah bergerak
+    const angle = (bpTick / 28) * Math.PI * 2 + bpStage;
+    ctx.fillStyle = bpStage >= 2 ? '#ef4444' : '#3b82f6';
+    ctx.beginPath(); ctx.arc(w / 2 + Math.cos(angle) * 68, h / 2 + Math.sin(angle) * 68, 7, 0, Math.PI * 2); ctx.fill();
+  }
+
+  const st = (BP_STAGES[key] || BP_STAGES.mitosis)[bpStage];
+  if (info) info.innerHTML = `<h4 style="color:#34d399;margin-bottom:6px;">Tahap ${bpStage + 1}/4: ${st[0]}</h4><p style="font-size:0.86rem;line-height:1.5;">${st[1]}</p>`;
+}
+
+/* ---------- BIOCHALLENGE ---------- */
+const CHALLENGES = [
+  { diff: 'Easy', q: 'Organel tempat berlangsungnya respirasi seluler penghasil ATP adalah...', opts: ['Mitokondria', 'Ribosom', 'Lisosom'], ans: 0 },
+  { diff: 'Easy', q: 'Basa nitrogen yang berpasangan dengan Adenin (A) pada DNA adalah...', opts: ['Sitosin', 'Timin', 'Guanin'], ans: 1 },
+  { diff: 'Medium', q: 'Pada mitosis, kromosom berjajar di bidang ekuator terjadi pada fase...', opts: ['Profase', 'Metafase', 'Anafase'], ans: 1 },
+  { diff: 'Medium', q: 'Jaringan otot jantung memiliki ciri khas berupa...', opts: ['Inti di tepi & lurik', 'Bercabang & diskus interkalaris', 'Polos & involunter'], ans: 1 },
+  { diff: 'Hard', q: 'Pada grafik Lotka-Volterra, puncak populasi predator selalu...', opts: ['Mendahului puncak mangsa', 'Mengikuti puncak mangsa dengan jeda waktu', 'Selalu konstan'], ans: 1 },
+  { diff: 'Hard', q: 'Jika %GC sebuah sekuens DNA adalah 60%, maka persentase basa Adenin (A) adalah...', opts: ['20%', '30%', '40%'], ans: 0 }
+];
+let chScore = 0;
+
+function initBioChallenge() {
+  const diffSel = document.getElementById('ch-diff');
+  if (diffSel) diffSel.onchange = renderBioChallenge;
+  renderBioChallenge();
+}
+
+function renderBioChallenge() {
+  const list = document.getElementById('ch-list');
+  const diff = document.getElementById('ch-diff')?.value || 'ALL';
+  if (!list) return;
+  const filtered = diff === 'ALL' ? CHALLENGES : CHALLENGES.filter(c => c.diff === diff);
+  list.innerHTML = filtered.map((c, idx) => `
+    <div class="panel-card" style="margin-bottom:10px;">
+      <div style="font-size:0.75rem;color:#fbbf24;font-weight:700;">${c.diff}</div>
+      <div style="margin:5px 0 8px;font-weight:600;">${idx + 1}. ${c.q}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        ${c.opts.map((o, oi) => `<button class="ui-btn" onclick="checkBioChallenge(this, ${oi === c.ans})">${o}</button>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function checkBioChallenge(btn, isRight) {
+  if (btn.parentElement.dataset.answered) return;
+  btn.parentElement.dataset.answered = '1';
+  if (isRight) {
+    btn.classList.add('green-active');
+    chScore += 10;
+  } else {
+    btn.style.background = '#e11d48';
+    btn.style.color = '#fff';
+  }
+  const sc = document.getElementById('ch-score');
+  if (sc) sc.textContent = chScore;
+}
+
+/* ---------- TAXONOMY EXPLORER (10 SPESIES + SEARCH + KLADOGRAM) ---------- */
+const TAX_SPECIES = [
+  { name: 'Homo sapiens (Manusia)', domain: 'Eukarya', kingdom: 'Animalia', phylum: 'Chordata', class: 'Mammalia', order: 'Primates', family: 'Hominidae', genus: 'Homo' },
+  { name: 'Pan troglodytes (Simpanse)', domain: 'Eukarya', kingdom: 'Animalia', phylum: 'Chordata', class: 'Mammalia', order: 'Primates', family: 'Hominidae', genus: 'Pan' },
+  { name: 'Panthera leo (Singa)', domain: 'Eukarya', kingdom: 'Animalia', phylum: 'Chordata', class: 'Mammalia', order: 'Carnivora', family: 'Felidae', genus: 'Panthera' },
+  { name: 'Panthera tigris (Harimau)', domain: 'Eukarya', kingdom: 'Animalia', phylum: 'Chordata', class: 'Mammalia', order: 'Carnivora', family: 'Felidae', genus: 'Panthera' },
+  { name: 'Felis catus (Kucing)', domain: 'Eukarya', kingdom: 'Animalia', phylum: 'Chordata', class: 'Mammalia', order: 'Carnivora', family: 'Felidae', genus: 'Felis' },
+  { name: 'Gallus gallus (Ayam)', domain: 'Eukarya', kingdom: 'Animalia', phylum: 'Chordata', class: 'Aves', order: 'Galliformes', family: 'Phasianidae', genus: 'Gallus' },
+  { name: 'Zea mays (Jagung)', domain: 'Eukarya', kingdom: 'Plantae', phylum: 'Tracheophyta', class: 'Liliopsida', order: 'Poales', family: 'Poaceae', genus: 'Zea' },
+  { name: 'Oryza sativa (Padi)', domain: 'Eukarya', kingdom: 'Plantae', phylum: 'Tracheophyta', class: 'Liliopsida', order: 'Poales', family: 'Poaceae', genus: 'Oryza' },
+  { name: 'Rhizopus oryzae (Jamur Tempe)', domain: 'Eukarya', kingdom: 'Fungi', phylum: 'Zygomycota', class: 'Zygomycetes', order: 'Mucorales', family: 'Mucoraceae', genus: 'Rhizopus' },
+  { name: 'Escherichia coli', domain: 'Bacteria', kingdom: 'Monera', phylum: 'Proteobacteria', class: 'Gammaproteobacteria', order: 'Enterobacterales', family: 'Enterobacteriaceae', genus: 'Escherichia' }
+];
+
+function initTaxonomy() {
+  filterTaxonomyList('');
+}
+
+function filterTaxonomyList(q = '') {
+  const s1 = document.getElementById('tax-s1');
+  const s2 = document.getElementById('tax-s2');
+  if (!s1 || !s2) return;
+  const term = q.trim().toLowerCase();
+  const list = TAX_SPECIES.filter(s => !term || JSON.stringify(s).toLowerCase().includes(term));
+  const useList = list.length ? list : TAX_SPECIES;
+  s1.innerHTML = useList.map((s, i) => `<option value="${s.name}">${s.name}</option>`).join('');
+  s2.innerHTML = useList.map((s, i) => `<option value="${s.name}" ${i === (useList.length > 1 ? 1 : 0) ? 'selected' : ''}>${s.name}</option>`).join('');
+  s1.onchange = renderTaxonomyCompare;
+  s2.onchange = renderTaxonomyCompare;
+  renderTaxonomyCompare();
+}
+
+function renderTaxonomyCompare() {
+  const out = document.getElementById('tax-out');
+  const aName = document.getElementById('tax-s1')?.value;
+  const bName = document.getElementById('tax-s2')?.value;
+  const a = TAX_SPECIES.find(x => x.name === aName) || TAX_SPECIES[0];
+  const b = TAX_SPECIES.find(x => x.name === bName) || TAX_SPECIES[1];
+  if (!out) return;
+
+  const ranks = ['domain', 'kingdom', 'phylum', 'class', 'order', 'family', 'genus'];
+  let same = 0;
+  const rows = ranks.map(r => {
+    const match = a[r] === b[r];
+    if (match) same++;
+    return `<tr style="${match ? 'background:rgba(16,185,129,0.14);' : ''}"><td style="padding:6px;text-transform:capitalize;font-weight:700;">${r}</td><td style="padding:6px;">${a[r]}</td><td style="padding:6px;">${b[r]}</td><td style="padding:6px;">${match ? '✅ Sama' : '❌ Berbeda'}</td></tr>`;
+  }).join('');
+  const pct = Math.round((same / ranks.length) * 100);
+
+  out.innerHTML = `
+    <div style="margin-bottom:8px;font-size:0.9rem;">Tingkat Kemiripan Taksonomi: <strong style="color:#34d399;">${pct}% (${same}/7 tingkat sama)</strong></div>
+    <table class="data-table" style="width:100%;margin-bottom:10px;">
+      <thead><tr><th>Tingkat Takson</th><th>${a.name}</th><th>${b.name}</th><th>Status</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <pre style="background:#090d16;padding:10px;border-radius:8px;color:#38bdf8;font-size:0.8rem;">Kladogram Kesamaan (${pct}%):
+   ┌── ${a.name}
+───┤ (${same} takson identik)
+   └── ${b.name}</pre>
+  `;
+}
+
+/* ---------- BIOINFO ---------- */
+function initBioinfo() {
+  const inp = document.getElementById('dna-input');
+  if (!inp) return;
+  const run = () => {
+    const seq = (inp.value || '').toUpperCase().replace(/[^ATGC]/g, '');
+    const comp = { A: 'T', T: 'A', G: 'C', C: 'G' };
+    const rna = { A: 'U', T: 'A', G: 'C', C: 'G' };
+    const gc = seq.length ? Math.round(((seq.match(/[GC]/g) || []).length / seq.length) * 100) : 0;
+    const mrna = seq.split('').map(b => rna[b]).join('');
+    const out = document.getElementById('dna-result');
+    if (out) {
+      out.innerHTML = `
+        <div><b>Panjang:</b> ${seq.length} bp | <b>Kadar GC:</b> <span style="color:#34d399;">${gc}%</span></div>
+        <div><b>Komplemen DNA (5'→3'):</b> <code>${seq.split('').map(b => comp[b]).join('')}</code></div>
+        <div><b>mRNA:</b> <code style="color:#38bdf8;">${mrna}</code></div>
+      `;
+    }
   };
-  diffSel.onchange = render;
+  inp.oninput = run;
+  run();
+}
+
+/* ---------- HUMAN ANATOMY EXPLORER (5 ORGAN INTERAKTIF) ---------- */
+const ANAT_DATA = {
+  jantung: {
+    title: 'Jantung & Sistem Peredaran Darah',
+    parts: [
+      ['Serambi Kanan', 'Menerima darah miskin O₂ dari seluruh tubuh melalui vena kava.'],
+      ['Bilik Kiri', 'Memiliki dinding otot miokardium paling tebal untuk memompa darah ke aorta.'],
+      ['Katup Trikuspid & Bikuspid', 'Mencegah aliran balik darah dari bilik kembali ke serambi.']
+    ]
+  },
+  ginjal: {
+    title: 'Ginjal & Nefron (Sistem Ekskresi)',
+    parts: [
+      ['Glomerulus', 'Tempat filtrasi darah menghasilkan urine primer.'],
+      ['Tubulus Proksimal', 'Tempat reabsorpsi zat berguna seperti glukosa dan asam amino.'],
+      ['Tubulus Distal & Kolektivus', 'Tempat augmentasi zat sisa membentuk urine sesungguhnya.']
+    ]
+  },
+  paru: {
+    title: 'Paru-paru & Alveolus (Sistem Pernapasan)',
+    parts: [
+      ['Trakea & Bronkus', 'Saluran udara berlapis silia dan tulang rawan cincin.'],
+      ['Alveolus', 'Kantung udara tipis tempat difusi O₂ ke kapiler darah dan CO₂ keluar.'],
+      ['Diafragma', 'Otot utama yang mengatur perubahan tekanan rongga dada saat bernapas.']
+    ]
+  },
+  saraf: {
+    title: 'Otak & Neuron (Sistem Saraf)',
+    parts: [
+      ['Otak Besar (Serebrum)', 'Pusat kesadaran, memori, bahasa, dan gerakan sadar.'],
+      ['Otak Kecil (Serebelum)', 'Mengatur keseimbangan tubuh dan koordinasi gerak otot.'],
+      ['Akson & Mielin', 'Menghantarkan impuls listrik secara cepat (konduksi saltatori).']
+    ]
+  },
+  pencernaan: {
+    title: 'Lambung, Hati & Usus (Sistem Pencernaan)',
+    parts: [
+      ['Lambung', 'Menghasilkan HCl dan enzim pepsin untuk mencerna protein.'],
+      ['Hati', 'Menghasilkan cairan empedu untuk mengemulsikan lemak.'],
+      ['Usus Halus (Vili)', 'Memperluas bidang penyerapan sari makanan ke pembuluh darah.']
+    ]
+  }
+};
+
+function initAnatomy3D() {
+  const sel = document.getElementById('anat-sel');
+  if (!sel) return;
+  const render = () => {
+    const d = ANAT_DATA[sel.value] || ANAT_DATA.jantung;
+    const out = document.getElementById('anat-out');
+    if (!out) return;
+    out.innerHTML = `
+      <h4 style="color:#38bdf8;margin-bottom:8px;">${d.title}</h4>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        ${d.parts.map((p, i) => `<button class="ui-btn ${i===0?'active':''}" onclick="showAnatPart('${sel.value}', ${i}, this)">📍 ${p[0]}</button>`).join('')}
+      </div>
+      <div id="anat-part-desc" class="info-card" style="border-left:4px solid #34d399;"><b>${d.parts[0][0]}:</b> ${d.parts[0][1]}</div>
+    `;
+  };
+  sel.onchange = render;
   render();
 }
 
-function initTaxonomyV5() {
-  const s1 = document.getElementById('tax-v5-s1');
-  const s2 = document.getElementById('tax-v5-s2');
-  const out = document.getElementById('tax-v5-out');
-  if (!s1 || !s2 || !out) return;
-  s1.innerHTML = TAXONOMY_SPECIES_V5.map((s,i) => `<option value="${i}">${s.spesies} (${s.name})</option>`).join('');
-  s2.innerHTML = TAXONOMY_SPECIES_V5.map((s,i) => `<option value="${i}" ${i===2?'selected':''}>${s.spesies} (${s.name})</option>`).join('');
-
-  const update = () => {
-    const a = TAXONOMY_SPECIES_V5[+s1.value], b = TAXONOMY_SPECIES_V5[+s2.value];
-    const ranks = ['domain', 'kingdom', 'filum', 'kelas', 'ordo', 'famili', 'genus', 'spesies'];
-    out.innerHTML = `
-      <table style="width:100%;border-collapse:collapse;font-size:0.84rem;">
-        <thead><tr style="background:rgba(56,189,248,0.15);"><th style="padding:8px;text-align:left;">Takson</th><th style="padding:8px;text-align:left;">${a.name}</th><th style="padding:8px;text-align:left;">${b.name}</th><th style="padding:8px;text-align:left;">Persamaan</th></tr></thead>
-        <tbody>
-          ${ranks.map(r => `<tr style="border-bottom:1px solid rgba(148,163,184,0.15);"><td style="padding:7px;text-transform:capitalize;font-weight:700;">${r}</td><td style="padding:7px;">${a[r]}</td><td style="padding:7px;">${b[r]}</td><td style="padding:7px;">${a[r]===b[r]?'✅ Sama':'❌ Berbeda'}</td></tr>`).join('')}
-          <tr><td style="padding:7px;font-weight:700;">Ciri Khas</td><td style="padding:7px;">${a.ciri}</td><td style="padding:7px;">${b.ciri}</td><td style="padding:7px;">-</td></tr>
-        </tbody>
-      </table>`;
-  };
-  s1.onchange = update; s2.onchange = update; update();
+function showAnatPart(key, idx, btn) {
+  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const p = ANAT_DATA[key].parts[idx];
+  const box = document.getElementById('anat-part-desc');
+  if (box) box.innerHTML = `<b>${p[0]}:</b> ${p[1]}`;
 }
 
-function initBioinfoV5() {
-  const inp = document.getElementById('dna-v5-input');
-  const out = document.getElementById('dna-v5-result');
-  if (!inp || !out) return;
-  const CODONS = { AUG:"Met (Start)", GGC:"Gly", GGU:"Gly", GGA:"Gly", GGG:"Gly", UUC:"Phe", UUU:"Phe", GCC:"Ala", GCU:"Ala", GCA:"Ala", GCG:"Ala", UAA:"STOP", UAG:"STOP", UGA:"STOP" };
-  const run = () => {
-    const seq = inp.value.toUpperCase().replace(/[^ATGC]/g, '');
-    inp.value = seq;
-    const c = { A:0, T:0, G:0, C:0 };
-    seq.split('').forEach(x => c[x]++);
-    const gc = seq.length ? (((c.G + c.C) / seq.length) * 100).toFixed(1) : "0.0";
-    const comp = seq.split('').map(b => ({A:'T',T:'A',G:'C',C:'G'}[b])).join('');
-    const mrna = seq.split('').map(b => ({A:'U',T:'A',G:'C',C:'G'}[b])).join('');
-    const triplets = mrna.match(/.{1,3}/g) || [];
-    const aa = triplets.map(t => t.length===3 ? `${t} (${CODONS[t] || 'AA'})` : t).join(' → ');
-    out.innerHTML = `
-      <p><strong>Komposisi Basa (${seq.length} bp):</strong> A=${c.A}, T=${c.T}, G=${c.G}, C=${c.C} | <strong>Persentase GC (%GC):</strong> <span style="color:#10b981;font-weight:700;">${gc}%</span></p>
-      <p><strong>DNA Komplemen (5'→3'):</strong> <code>${comp}</code></p>
-      <p><strong>Transkrip mRNA (5'→3'):</strong> <code>${mrna}</code></p>
-      <p><strong>Translasi Kodon & Asam Amino:</strong> <span style="color:#f59e0b;font-weight:600;">${aa}</span></p>
-    `;
-  };
-  inp.oninput = run; run();
+/* ---------- ECOSYSTEM SIMULATOR (LOTKA-VOLTERRA + VISUALISASI HIDUP) ---------- */
+let ecoTimer = null;
+function initEcosystem() {
+  const btn = document.getElementById('eco-btn');
+  ['eco-birth', 'eco-predrate', 'eco-plant'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.oninput = () => {
+      document.getElementById('eco-birth-lbl').textContent = document.getElementById('eco-birth').value;
+      document.getElementById('eco-predrate-lbl').textContent = document.getElementById('eco-predrate').value;
+      document.getElementById('eco-plant-lbl').textContent = document.getElementById('eco-plant').value + '%';
+    };
+  });
+  if (btn) btn.onclick = runEcosystemSim;
+  runEcosystemSim();
 }
 
-let ecoTimerV5 = null;
-function initEcosystemV5() {
-  const canvas = document.getElementById('eco-v5-canvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const start = () => {
-    if (ecoTimerV5) clearInterval(ecoTimerV5);
-    let prey = parseFloat(document.getElementById('eco-v5-prey').value);
-    let pred = parseFloat(document.getElementById('eco-v5-pred').value);
-    const hPrey = [prey], hPred = [pred];
-    ecoTimerV5 = setInterval(() => {
-      if (currentView !== 'ecosystem') { clearInterval(ecoTimerV5); return; }
-      const dPrey = 0.08 * prey - 0.0022 * prey * pred;
-      const dPred = 0.0009 * prey * pred - 0.06 * pred;
-      prey = Math.max(2, Math.min(260, prey + dPrey));
-      pred = Math.max(1, Math.min(140, pred + dPred));
-      hPrey.push(prey); hPred.push(pred);
-      if (hPrey.length > 50) { hPrey.shift(); hPred.shift(); }
-      document.getElementById('eco-v5-stat').textContent = `Mangsa (Kelinci): ${Math.round(prey)} ekor | Predator (Serigala): ${Math.round(pred)} ekor`;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const plot = (arr, col, maxV) => {
-        ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath();
-        arr.forEach((v, i) => {
-          const x = (i / 49) * (canvas.width - 30) + 15;
-          const y = canvas.height - (v / maxV) * (canvas.height - 25) - 12;
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-      };
-      plot(hPrey, '#10b981', 260);
-      plot(hPred, '#f43f5e', 140);
-    }, 250);
+function runEcosystemSim() {
+  const cv = document.getElementById('eco-canvas');
+  const wcv = document.getElementById('eco-world-canvas');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  let prey = parseFloat(document.getElementById('eco-prey')?.value) || 80;
+  let pred = parseFloat(document.getElementById('eco-pred')?.value) || 25;
+  const birth = parseFloat(document.getElementById('eco-birth')?.value) || 1.0;
+  const predRate = parseFloat(document.getElementById('eco-predrate')?.value) || 0.02;
+  const plantCap = (parseFloat(document.getElementById('eco-plant')?.value) || 100) / 100;
+
+  const preyHist = [], predHist = [];
+  const dt = 0.08;
+  for (let i = 0; i < 180; i++) {
+    const dp = (birth * plantCap * prey - predRate * prey * pred) * dt;
+    const dq = (0.01 * prey * pred - 0.6 * pred) * dt;
+    prey = Math.max(2, Math.min(260, prey + dp));
+    pred = Math.max(1, Math.min(180, pred + dq));
+    preyHist.push(prey);
+    predHist.push(pred);
+  }
+
+  ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, cv.width, cv.height);
+  const plot = (arr, col, maxVal) => {
+    ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath();
+    arr.forEach((v, i) => {
+      const x = (i / (arr.length - 1)) * cv.width;
+      const y = cv.height - (v / maxVal) * (cv.height - 20) - 10;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
   };
-  document.getElementById('eco-v5-btn').onclick = start;
-  start();
+  plot(preyHist, '#34d399', 260);
+  plot(predHist, '#f43f5e', 260);
+  ctx.fillStyle = '#34d399'; ctx.font = '11px sans-serif'; ctx.fillText('● Mangsa (Kelinci)', 10, 16);
+  ctx.fillStyle = '#f43f5e'; ctx.fillText('● Predator (Serigala)', 130, 16);
+
+  const stat = document.getElementById('eco-stat');
+  if (stat) stat.textContent = `Akhir: ${Math.round(prey)} Kelinci | ${Math.round(pred)} Serigala`;
+
+  if (wcv) {
+    const wctx = wcv.getContext('2d');
+    let frame = 0;
+    if (ecoTimer) clearInterval(ecoTimer);
+    const drawWorld = () => {
+      frame++;
+      wctx.fillStyle = '#06231a'; wctx.fillRect(0, 0, wcv.width, wcv.height);
+      const plants = Math.round(12 * plantCap);
+      wctx.font = '15px sans-serif';
+      for (let i = 0; i < plants; i++) {
+        wctx.fillText('🌿', (i * 53) % (wcv.width - 20), 30 + ((i * 37) % (wcv.height - 45)));
+      }
+      const rabbits = Math.min(18, Math.max(2, Math.round(preyHist[frame % preyHist.length] / 12)));
+      const wolves = Math.min(10, Math.max(1, Math.round(predHist[frame % predHist.length] / 14)));
+      for (let i = 0; i < rabbits; i++) {
+        const x = (i * 41 + frame * 2) % (wcv.width - 20);
+        const y = 25 + ((i * 29 + Math.sin(frame / 5 + i) * 6) % (wcv.height - 35));
+        wctx.fillText('🐇', x, y);
+      }
+      for (let i = 0; i < wolves; i++) {
+        const x = (wcv.width - ((i * 63 + frame * 3) % (wcv.width - 20)));
+        const y = 30 + ((i * 47 + Math.cos(frame / 4 + i) * 8) % (wcv.height - 40));
+        wctx.fillText('🐺', x, y);
+      }
+    };
+    drawWorld();
+    ecoTimer = setInterval(drawWorld, 220);
+  }
 }
 
-function initHistologyV5() {
-  const sel = document.getElementById('histo-v5-sel');
-  const info = document.getElementById('histo-v5-info');
-  const canvas = document.getElementById('histo-v5-canvas');
-  if (!sel || !canvas) return;
-  const ctx = canvas.getContext('2d');
-  sel.innerHTML = HISTOLOGY_DB_V5.map((h, i) => `<option value="${i}">[${h.group}] ${h.name}</option>`).join('');
-  const render = () => {
-    const h = HISTOLOGY_DB_V5[+sel.value];
-    info.innerHTML = `<strong style="color:var(--accent);">${h.name} (${h.group})</strong><p style="margin-top:6px;font-size:0.85rem;">${h.ciri}</p>`;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    for (let i = 0; i < 12; i++) {
-      const x = 55 + (i % 4) * 75, y = 55 + Math.floor(i / 4) * 65;
-      ctx.fillStyle = h.color + "55";
-      ctx.beginPath(); ctx.ellipse(x, y, 28, 18, i * 0.3, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = h.color; ctx.stroke();
-      ctx.fillStyle = "#0f172a"; ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+/* ---------- HISTOLOGY EXPLORER (GAMBAR MIKROSKOPIS REALISTIS + PIN KLIK) ---------- */
+const HISTO_DATA = [
+  { key: 'epitel', name: 'Epitel Pipih Berlapis (Mukosa/Kulit)', desc: 'Lapisan sel pipih rapat berinti lonjong untuk proteksi mekanis.', pins: [[90, 90, 'Inti Sel'], [180, 140, 'Membran Basal']] },
+  { key: 'kartilago', name: 'Tulang Rawan Hialin (Lakuna & Kondrosit)', desc: 'Matriks bening dengan rongga lakuna berisi sel kondrosit.', pins: [[110, 95, 'Kondrosit'], [210, 130, 'Matriks Hialin']] },
+  { key: 'otot_jantung', name: 'Otot Jantung Bercabang (Diskus Interkalaris)', desc: 'Sel otot bercabang, inti di tengah, dengan sambungan diskus interkalaris.', pins: [[120, 80, 'Diskus Interkalaris'], [200, 125, 'Inti Tengah']] },
+  { key: 'neuron', name: 'Neuron Multipolar (Mielin & Nodus Ranvier)', desc: 'Sel saraf dengan badan sel, dendrit, akson bermielin, dan nodus Ranvier.', pins: [[85, 105, 'Badan Sel'], [210, 105, 'Nodus Ranvier']] },
+  { key: 'daun', name: 'Penampang Daun (Xilem-Floem & Stomata)', desc: 'Terdiri dari epidermis, palisade, berkas pengangkut xilem-floem, dan stomata.', pins: [[160, 95, 'Xilem & Floem'], [160, 185, 'Stomata']] }
+];
+
+function initHistology() {
+  const sel = document.getElementById('histo-sel');
+  if (!sel) return;
+  sel.innerHTML = HISTO_DATA.map((h, i) => `<option value="${i}">${h.name}</option>`).join('');
+  sel.onchange = () => drawHistology(parseInt(sel.value));
+  drawHistology(0);
+}
+
+function drawHistology(idx) {
+  const h = HISTO_DATA[idx] || HISTO_DATA[0];
+  const info = document.getElementById('histo-info');
+  const cv = document.getElementById('histo-canvas');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#fdf2f8'; ctx.fillRect(0, 0, cv.width, cv.height);
+
+  if (h.key === 'epitel') {
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 6; c++) {
+        ctx.fillStyle = r === 4 ? '#f9a8d4' : '#fbcfe8';
+        ctx.strokeStyle = '#9d174d';
+        ctx.fillRect(c * 52 + 6, r * 36 + 14, 48, 30);
+        ctx.strokeRect(c * 52 + 6, r * 36 + 14, 48, 30);
+        ctx.fillStyle = '#581c87';
+        ctx.beginPath(); ctx.ellipse(c * 52 + 30, r * 36 + 29, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+      }
     }
-  };
-  sel.onchange = render; render();
+  } else if (h.key === 'kartilago') {
+    ctx.fillStyle = '#e0e7ff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    for (let i = 0; i < 8; i++) {
+      const x = 45 + (i % 4) * 75, y = 60 + Math.floor(i / 4) * 90;
+      ctx.fillStyle = '#c7d2fe'; ctx.strokeStyle = '#4338ca';
+      ctx.beginPath(); ctx.ellipse(x, y, 22, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#312e81'; ctx.beginPath(); ctx.arc(x - 4, y, 6, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (h.key === 'otot_jantung') {
+    ctx.strokeStyle = '#be123c'; ctx.lineWidth = 18;
+    ctx.beginPath(); ctx.moveTo(0, 60); ctx.lineTo(320, 60); ctx.moveTo(0, 140); ctx.lineTo(320, 140); ctx.moveTo(110, 60); ctx.lineTo(180, 140); ctx.stroke();
+    ctx.strokeStyle = '#4c0519'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(120, 48); ctx.lineTo(120, 72); ctx.moveTo(220, 128); ctx.lineTo(220, 152); ctx.stroke();
+  } else if (h.key === 'neuron') {
+    ctx.fillStyle = '#fef3c7'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = '#7c3aed'; ctx.beginPath(); ctx.arc(85, 105, 24, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#4c1d95'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(109, 105); ctx.lineTo(290, 105); ctx.stroke();
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(128 + i * 52, 95, 38, 20);
+    }
+  } else {
+    ctx.fillStyle = '#dcfce7'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = '#16a34a'; for (let i = 0; i < 10; i++) ctx.fillRect(10 + i * 30, 35, 24, 55);
+    ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.arc(160, 100, 26, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.ellipse(160, 185, 18, 8, 0, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Gambar pin interaktif
+  h.pins.forEach((p, i) => {
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath(); ctx.arc(p[0], p[1], 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px sans-serif';
+    ctx.fillText(String(i + 1), p[0] - 3, p[1] + 3);
+  });
+
+  if (info) {
+    info.innerHTML = `<h4 style="color:#38bdf8;margin-bottom:6px;">${h.name}</h4><p style="font-size:0.86rem;line-height:1.5;margin-bottom:8px;">${h.desc}</p>` +
+      h.pins.map((p, i) => `<button class="chip-btn" style="margin-right:6px;">Pin ${i + 1}: ${p[2]}</button>`).join('');
+  }
 }
 
-function initAnatomy3DV5() {
-  const sel = document.getElementById('anat-v5-sel');
-  const out = document.getElementById('anat-v5-out');
-  if (!sel || !out) return;
-  const ORGANS = {
-    jantung: { name: "Sistem Peredaran Darah — Jantung", parts: "Atrium Kanan & Kiri, Ventrikel Kanan & Kiri, Aorta, Arteri Pulmonalis", rel: "Bekerja sama dengan Sistem Pernapasan (paru-paru) untuk pertukaran O₂/CO₂ dan mengedarkan nutrisi dari Sistem Pencernaan ke seluruh sel tubuh." },
-    ginjal: { name: "Sistem Ekskresi — Nefron Ginjal", parts: "Glomerulus, Kapsula Bowman, Tubulus Kontortus Proksimal, Lengkung Henle, Tubulus Distal", rel: "Menyaring zat sisa metabolisme nitrogen (urea) dari aliran darah Sistem Sirkulasi serta menjaga keseimbangan cairan dan tekanan darah." },
-    saraf: { name: "Sistem Saraf — Otak & Neuron", parts: "Serebrum, Serebelum, Medula Oblongata, Badan Sel Neuron, Dendrit, Akson Bermielin", rel: "Mengkoordinasikan seluruh sistem organ tubuh melalui hantaran impuls listrik cepat dan sinapsis neurotransmiter." }
-  };
-  const render = () => {
-    const o = ORGANS[sel.value];
-    out.innerHTML = `<h3 style="color:var(--accent);">${o.name}</h3><p style="margin:6px 0;"><strong>Struktur Anatomi Utama:</strong> ${o.parts}</p><p><strong>Hubungan Antarorgan:</strong> ${o.rel}</p><button class="ui-btn active" style="margin-top:8px;" onclick="navigateTo('viewer3d')">🧊 Buka Model 3D Interaktif</button>`;
-  };
-  sel.onchange = render; render();
-}
-
-function renderHeatmapV5() {
-  const host = document.getElementById('heatmap-v5-host');
+/* ---------- HEATMAP ---------- */
+function renderHeatmap() {
+  const host = document.getElementById('heatmap-host');
   if (!host) return;
-  const rows = (typeof compRows !== 'undefined' && compRows.length) ? compRows : [
-    { name: "Kontrol (0%)", val: 10, unit: "%" },
-    { name: "Perlakuan A (5%)", val: 35, unit: "%" },
-    { name: "Perlakuan B (10%)", val: 68, unit: "%" },
-    { name: "Perlakuan C (15%)", val: 94, unit: "%" }
-  ];
-  const maxV = Math.max(1, ...rows.map(r => parseFloat(r.val) || 1));
-  host.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px;">` + rows.map(r => {
-    const v = parseFloat(r.val) || 0;
-    const ratio = v / maxV;
-    const bg = ratio > 0.7 ? "rgba(244,63,94,0.75)" : ratio > 0.35 ? "rgba(245,158,11,0.75)" : "rgba(16,185,129,0.65)";
-    return `<div style="background:${bg};padding:10px;border-radius:8px;text-align:center;color:#fff;font-weight:700;">${r.name}<br><span style="font-size:1.1rem;">${v}</span> ${r.unit || ''}</div>`;
-  }).join('') + `</div>`;
+  const rows = ['Suhu 15°C', 'Suhu 25°C', 'Suhu 37°C', 'Suhu 55°C'];
+  const cols = ['pH 4', 'pH 6', 'pH 7', 'pH 9'];
+  let html = '<table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:0.8rem;"><thead><tr><th></th>' +
+    cols.map(c => `<th style="padding:6px;">${c}</th>`).join('') + '</tr></thead><tbody>';
+  rows.forEach((r, ri) => {
+    html += `<tr><td style="padding:6px;font-weight:700;">${r}</td>`;
+    cols.forEach((c, ci) => {
+      const val = Math.round(100 - Math.abs(ri - 2) * 28 - Math.abs(ci - 2) * 22);
+      const alpha = Math.max(0.15, val / 100);
+      html += `<td style="padding:8px;text-align:center;background:rgba(16,185,129,${alpha});color:#fff;border:1px solid #0f172a;">${val}%</td>`;
+    });
+    html += '</tr>';
+  });
+  host.innerHTML = html + '</tbody></table>';
 }

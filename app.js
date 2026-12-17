@@ -1439,15 +1439,6 @@ function mainLoop(now) {
   requestAnimationFrame(mainLoop);
 }
 
-// ================= BOOTSTRAP =================
-populateSimDropdown('all');
-switchSimModule('fermentation');
-saveNotesStorage();
-resetGrowthSim();
-loadBioCase(0);
-requestAnimationFrame(mainLoop);
-
-
 /* ================= BIOCASE INVESTIGATION (2 KOLOM, 10 KASUS) ================= */
 let caseProgress = { answered: 0, correct: 0 };
 
@@ -1516,3 +1507,13 @@ function answerBioCase(caseIdx, qIdx, optIdx, btn) {
   const badge = document.getElementById('case-score-badge');
   if (badge) badge.textContent = `Skor: ${caseProgress.correct} / ${c.questions.length}`;
 }
+
+
+// ================= BOOTSTRAP =================
+populateSimDropdown('all');
+switchSimModule('fermentation');
+saveNotesStorage();
+resetGrowthSim();
+loadBioCase(0);
+requestAnimationFrame(mainLoop);
+

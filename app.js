@@ -390,7 +390,7 @@ function draw3DViewer(dt) {
   const exp = v3dState.explode * 45;
   const ry = v3dState.rotY;
   const rx = v3dState.rotX;
-  const tilt = Math.sin(rx) * 16;
+  const tilt = Math.sin(rx) * 14;
   const info = MODELS_3D_INFO[v3dState.model];
   const m = (v3dState.model || '').toLowerCase();
 
@@ -407,14 +407,14 @@ function draw3DViewer(dt) {
   ctx.scale(v3dState.zoom, v3dState.zoom);
 
   // Grid alas 3D
-  ctx.strokeStyle = 'rgba(56, 189, 248, 0.15)';
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.ellipse(0, 118, 175, 36, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 120, 175, 36, 0, 0, Math.PI * 2);
   ctx.stroke();
 
   // ================= 1. BAKTERIOFAG T4 =================
-  if (m.includes('t4') || m === 'virus_t4') {
+  if (m.includes('t4')) {
     const headY = -75 - exp * 0.8 + tilt * 0.3;
     const selHead = v3dState.selectedPart === 0;
     ctx.save();
@@ -483,7 +483,6 @@ function draw3DViewer(dt) {
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 1.2;
     ctx.stroke();
-
     ctx.strokeStyle = selTail ? '#f43f5e' : '#fde047';
     ctx.lineWidth = 2.6;
     ctx.lineCap = 'round';
@@ -502,170 +501,392 @@ function draw3DViewer(dt) {
 
   // ================= 2. VIRUS BERSELUBUNG (HIV / CORONA / DLL) =================
   else if (m.includes('virus') || m.includes('corona') || m.includes('hiv')) {
-    const rMain = 58 + exp * 0.3;
+    const rMain = 58 + exp * 0.25;
     const sel0 = v3dState.selectedPart === 0;
     const sel1 = v3dState.selectedPart === 1;
     const sel2 = v3dState.selectedPart === 2;
-
-    // Paku glikoprotein (spike) di sekeliling
-    const spikes = 14;
-    for (let i = 0; i < spikes; i++) {
-      const theta = (i * Math.PI * 2) / spikes + ry * 0.8;
-      const phi = Math.sin(i * 1.9 + ry) * 0.65;
-      const sx = Math.cos(theta) * Math.cos(phi) * (rMain + 20 + exp * 0.4);
+    for (let i = 0; i < 14; i++) {
+      const theta = (i * Math.PI * 2) / 14 + ry * 0.8;
+      const sx = Math.cos(theta) * (rMain + 20 + exp * 0.4);
       const sy = Math.sin(theta) * (rMain + 20 + exp * 0.4) * 0.85 + tilt * 0.2;
-      const bx = Math.cos(theta) * Math.cos(phi) * rMain;
+      const bx = Math.cos(theta) * rMain;
       const by = Math.sin(theta) * rMain * 0.85 + tilt * 0.2;
-
       ctx.strokeStyle = sel2 ? '#f43f5e' : '#fbbf24';
       ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(bx, by);
-      ctx.lineTo(sx, sy);
-      ctx.stroke();
-
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(sx, sy); ctx.stroke();
       ctx.fillStyle = sel2 ? '#fb7185' : '#fde047';
-      ctx.beginPath();
-      ctx.arc(sx, sy, 5.5, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(sx, sy, 5.5, 0, Math.PI * 2); ctx.fill();
     }
-
-    // Kapsid bola 3D
     const grad = ctx.createRadialGradient(-18, -18, 10, 0, 0, rMain);
     grad.addColorStop(0, sel0 ? '#fda4af' : '#7dd3fc');
     grad.addColorStop(1, sel0 ? '#be123c' : '#0369a1');
     ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(0, 0, rMain, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#e0f2fe';
-    ctx.lineWidth = sel0 ? 3 : 1.5;
-    ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, rMain, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = sel0 ? 3 : 1.5; ctx.stroke();
 
-    // RNA spiral di dalam
     ctx.strokeStyle = sel1 ? '#f43f5e' : '#34d399';
     ctx.lineWidth = 3;
     ctx.beginPath();
     for (let a = -Math.PI * 2; a <= Math.PI * 2; a += 0.25) {
       const rr = (Math.abs(a) / (Math.PI * 2)) * 32;
-      const px = Math.cos(a + ry) * rr;
-      const py = Math.sin(a + ry) * rr;
+      const px = Math.cos(a + ry) * rr, py = Math.sin(a + ry) * rr;
       if (a === -Math.PI * 2) ctx.moveTo(px, py); else ctx.lineTo(px, py);
     }
     ctx.stroke();
-
-    drawLabel(0, 78, -32);
-    drawLabel(1, 78, 8);
-    drawLabel(2, 78, 48);
+    drawLabel(0, 82, -32); drawLabel(1, 82, 8); drawLabel(2, 82, 48);
   }
 
-  // ================= 3. SEL TUMBUHAN =================
-  else if (m.includes('plant')) {
+  // ================= 3. JAMUR / FUNGI =================
+  else if (m.includes('fungi') || m.includes('jamur') || m.includes('mushroom') || m.includes('rhizopus')) {
+    const selCap = v3dState.selectedPart === 0;
+    const selStem = v3dState.selectedPart === 1;
+    const selHypha = v3dState.selectedPart === 2;
+
+    // 3. Hifa & Miselium bercabang di dasar
+    const baseY = 78 + exp * 0.6;
+    ctx.strokeStyle = selHypha ? '#f43f5e' : '#e2e8f0';
+    ctx.lineWidth = 2;
+    const branches = [-1, -0.6, -0.25, 0.25, 0.6, 1];
+    branches.forEach((b, i) => {
+      ctx.beginPath();
+      ctx.moveTo(b * 12, baseY - 12);
+      ctx.quadraticCurveTo(b * 55, baseY + 18, b * (95 + Math.sin(ry + i) * 10), baseY + 28 + (i % 2) * 8);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(b * 48, baseY + 12);
+      ctx.lineTo(b * 68, baseY + 34);
+      ctx.stroke();
+    });
+    drawLabel(2, 100, baseY + 18);
+
+    // 2. Tangkai (Stipe) & Cincin (Annulus)
+    const stemY = 12;
+    ctx.fillStyle = selStem ? '#f43f5e' : '#fef3c7';
+    ctx.strokeStyle = '#d97706';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-16, -24);
+    ctx.quadraticCurveTo(-18, 25, -24, baseY - 10);
+    ctx.lineTo(24, baseY - 10);
+    ctx.quadraticCurveTo(18, 25, 16, -24);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Cincin annulus
+    ctx.fillStyle = selStem ? '#fda4af' : '#fde68a';
+    ctx.beginPath();
+    ctx.ellipse(0, 12, 23, 6.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    drawLabel(1, 56, stemY + 6);
+
+    // 1. Tudung (Pileus) & Lamela (Bilah Spora)
+    const capY = -28 - exp * 0.7 + tilt * 0.25;
+    ctx.save();
+    ctx.translate(0, capY);
+    // Bagian bawah tudung (lamela)
+    ctx.fillStyle = '#78350f';
+    ctx.beginPath();
+    ctx.ellipse(0, 6, 86, 22, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 16; i++) {
+      const a = (i * Math.PI * 2) / 16 + ry * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(0, 6);
+      ctx.lineTo(Math.cos(a) * 84, 6 + Math.sin(a) * 20);
+      ctx.stroke();
+    }
+    // Kubah tudung jamur
+    const capGrad = ctx.createRadialGradient(-24, -40, 12, 0, -10, 92);
+    capGrad.addColorStop(0, selCap ? '#fda4af' : '#fb923c');
+    capGrad.addColorStop(1, selCap ? '#be123c' : '#991b1b');
+    ctx.fillStyle = capGrad;
+    ctx.beginPath();
+    ctx.moveTo(-88, 6);
+    ctx.bezierCurveTo(-88, -76, 88, -76, 88, 6);
+    ctx.quadraticCurveTo(0, 22, -88, 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#fed7aa';
+    ctx.lineWidth = selCap ? 2.6 : 1.4;
+    ctx.stroke();
+
+    // Bintik putih alami pada tudung
+    const spots = [[-42, -26, 8], [-12, -46, 10], [28, -38, 9], [52, -16, 7], [-5, -18, 6], [-62, -6, 5]];
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    spots.forEach(([sx, sy, sr]) => {
+      const shiftX = sx + Math.sin(ry) * 6;
+      ctx.beginPath();
+      ctx.ellipse(shiftX, sy, sr, sr * 0.68, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+    drawLabel(0, 96, capY - 24);
+  }
+
+  // ================= 4. SEL TUMBUHAN =================
+  else if (m.includes('plant') || m.includes('tumbuhan')) {
     const sel0 = v3dState.selectedPart === 0;
     const sel1 = v3dState.selectedPart === 1;
     const sel2 = v3dState.selectedPart === 2;
 
-    // Dinding sel kaku
-    ctx.fillStyle = sel0 ? 'rgba(244,63,94,0.22)' : 'rgba(34,197,94,0.18)';
-    ctx.strokeStyle = sel0 ? '#f43f5e' : '#22c55e';
-    ctx.lineWidth = 8;
+    // Dinding sel heksagonal/segi panjang berlapis + membran plasma
+    ctx.fillStyle = sel0 ? 'rgba(244,63,94,0.2)' : 'rgba(21,128,61,0.3)';
+    ctx.strokeStyle = sel0 ? '#f43f5e' : '#16a34a';
+    ctx.lineWidth = 10;
     ctx.beginPath();
-    ctx.roundRect(-125 - exp * 0.3, -88 - exp * 0.2, 250 + exp * 0.6, 176 + exp * 0.4, 20);
+    ctx.roundRect(-136 - exp * 0.2, -96 - exp * 0.15, 272 + exp * 0.4, 192 + exp * 0.3, 24);
+    ctx.fill();
+    ctx.stroke();
+
+    // Membran dalam
+    ctx.fillStyle = 'rgba(134,239,172,0.12)';
+    ctx.strokeStyle = '#86efac';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-124, -84, 248, 168, 18);
     ctx.fill();
     ctx.stroke();
 
     // Vakuola tengah besar
-    ctx.fillStyle = 'rgba(56,189,248,0.32)';
+    ctx.fillStyle = 'rgba(56,189,248,0.28)';
     ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.roundRect(-95, -56, 118, 112, 24);
+    ctx.moveTo(-104, -50);
+    ctx.bezierCurveTo(-110, 42, -88, 66, -15, 62);
+    ctx.bezierCurveTo(28, 60, 26, -54, -22, -62);
+    ctx.bezierCurveTo(-72, -68, -98, -60, -104, -50);
     ctx.fill();
     ctx.stroke();
 
-    // Nukleus + nukleolus
-    const nx = 68 + exp * 0.25, ny = -25 + Math.sin(ry) * 4;
-    ctx.fillStyle = sel1 ? '#f43f5e' : '#a855f7';
-    ctx.beginPath();
-    ctx.arc(nx, ny, 28, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#581c87';
-    ctx.beginPath();
-    ctx.arc(nx + 4, ny - 3, 10, 0, Math.PI * 2);
-    ctx.fill();
+    // Nukleus + Retikulum Endoplasma di sekitarnya
+    const nx = 68 + exp * 0.15, ny = -30;
+    ctx.strokeStyle = '#c084fc';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(nx, ny, 38, 0.2, Math.PI * 1.4); ctx.stroke();
+    ctx.fillStyle = sel1 ? '#f43f5e' : '#9333ea';
+    ctx.beginPath(); ctx.arc(nx, ny, 28, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#3b0764';
+    ctx.beginPath(); ctx.arc(nx + 5, ny - 4, 10, 0, Math.PI * 2); ctx.fill();
 
-    // Kloroplas hijau
-    const chPos = [[-65, -72], [25, 58], [72, 42], [-20, 68]];
-    chPos.forEach(([px, py]) => {
-      ctx.fillStyle = sel2 ? '#f43f5e' : '#16a34a';
+    // Kloroplas bertumpuk grana
+    const chPos = [[-68, -72, 0.1], [28, 60, -0.1], [78, 42, 0.3], [-24, 72, 0]];
+    chPos.forEach(([px, py, ang]) => {
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(ang);
+      ctx.fillStyle = sel2 ? '#f43f5e' : '#15803d';
       ctx.strokeStyle = '#bbf7d0';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.ellipse(px, py, 20, 10, 0.25, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.ellipse(0, 0, 22, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#86efac';
+      ctx.fillRect(-10, -4, 5, 8); ctx.fillRect(-2, -5, 5, 10); ctx.fillRect(6, -4, 5, 8);
+      ctx.restore();
     });
 
-    drawLabel(0, 138, -50);
-    drawLabel(1, 138, 0);
-    drawLabel(2, 138, 50);
+    // Mitokondria kecil
+    ctx.fillStyle = '#ea580c';
+    ctx.beginPath(); ctx.ellipse(84, -72, 15, 7, 0.4, 0, Math.PI * 2); ctx.fill();
+
+    drawLabel(0, 146, -54); drawLabel(1, 146, 0); drawLabel(2, 146, 54);
   }
 
-  // ================= 4. SEL HEWAN =================
-  else if (m.includes('animal')) {
+  // ================= 5. SEL HEWAN =================
+  else if (m.includes('animal') || m.includes('hewan')) {
     const sel0 = v3dState.selectedPart === 0;
     const sel1 = v3dState.selectedPart === 1;
     const sel2 = v3dState.selectedPart === 2;
 
-    // Membran plasma oval lentur
-    ctx.fillStyle = sel0 ? 'rgba(244,63,94,0.22)' : 'rgba(56,189,248,0.18)';
+    // Membran plasma organik lentur
+    const rX = 132 + exp * 0.25, rY = 98 + exp * 0.2;
+    ctx.fillStyle = sel0 ? 'rgba(244,63,94,0.2)' : 'rgba(56,189,248,0.16)';
     ctx.strokeStyle = sel0 ? '#f43f5e' : '#38bdf8';
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 4.5;
     ctx.beginPath();
-    ctx.ellipse(0, 0, 128 + exp * 0.3, 94 + exp * 0.2, Math.sin(ry * 0.5) * 0.08, 0, Math.PI * 2);
+    for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.2) {
+      const wobble = 1 + Math.sin(a * 5 + ry) * 0.03;
+      const px = Math.cos(a) * rX * wobble;
+      const py = Math.sin(a) * rY * wobble;
+      if (a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Nukleus di tengah
-    ctx.fillStyle = sel1 ? '#f43f5e' : '#9333ea';
-    ctx.beginPath();
-    ctx.arc(0, 0, 34, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#3b0764';
-    ctx.beginPath();
-    ctx.arc(6, -5, 11, 0, Math.PI * 2);
-    ctx.fill();
+    // Retikulum Endoplasma & Badan Golgi
+    ctx.strokeStyle = '#60a5fa';
+    ctx.lineWidth = 4;
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.arc(0, 0, 44 + i * 9, Math.PI * 0.75, Math.PI * 1.65);
+      ctx.stroke();
+    }
+    // Badan Golgi (oranye-kuning bertumpuk)
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 4;
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.arc(62, -26 + i * 10, 18 - i * 2, Math.PI * 0.1, Math.PI * 0.9);
+      ctx.stroke();
+    }
 
-    // Mitokondria
-    const mPos = [[-68, -28, -0.5], [68, 30, 0.4], [-48, 52, 0.2]];
+    // Nukleus + pori + nukleolus
+    ctx.fillStyle = sel1 ? '#f43f5e' : '#9333ea';
+    ctx.strokeStyle = '#e9d5ff';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#3b0764';
+    ctx.beginPath(); ctx.arc(7, -5, 11, 0, Math.PI * 2); ctx.fill();
+
+    // Mitokondria berkrista
+    const mPos = [[-74, 24, -0.5], [70, 38, 0.4], [-58, -56, 0.25]];
     mPos.forEach(([px, py, ang]) => {
       ctx.save();
       ctx.translate(px, py);
       ctx.rotate(ang);
-      ctx.fillStyle = sel2 ? '#f43f5e' : '#f97316';
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 24, 11, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#ffedd5';
-      ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      ctx.moveTo(-14, 0); ctx.lineTo(-8, -5); ctx.lineTo(-2, 5); ctx.lineTo(6, -5); ctx.lineTo(14, 0);
-      ctx.stroke();
+      ctx.fillStyle = sel2 ? '#f43f5e' : '#ea580c';
+      ctx.beginPath(); ctx.ellipse(0, 0, 24, 11, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(-8, -5); ctx.lineTo(-2, 5); ctx.lineTo(6, -5); ctx.lineTo(14, 0); ctx.stroke();
       ctx.restore();
     });
 
-    drawLabel(0, 138, -40);
-    drawLabel(1, 138, 0);
-    drawLabel(2, 138, 40);
+    // Sentriol (sepasang silinder tegak lurus)
+    ctx.fillStyle = '#34d399';
+    ctx.fillRect(36, -66, 16, 6);
+    ctx.fillRect(41, -72, 6, 16);
+
+    drawLabel(0, 146, -42); drawLabel(1, 146, 0); drawLabel(2, 146, 42);
   }
 
-  // ================= 5. BAKTERI =================
-  else if (m.includes('bacter')) {
+  // ================= 6. ORGAN JANTUNG =================
+  else if (m.includes('heart') || m.includes('jantung')) {
+    const beat = 1 + Math.sin(performance.now() * 0.0055) * 0.035;
     const sel0 = v3dState.selectedPart === 0;
     const sel1 = v3dState.selectedPart === 1;
     const sel2 = v3dState.selectedPart === 2;
 
-    // Flagela bergelombang
+    ctx.save();
+    ctx.scale(beat, beat);
+
+    // Pembuluh besar: Vena Cava (biru) & Aorta (merah melengkung)
+    ctx.strokeStyle = sel2 ? '#f43f5e' : '#2563eb';
+    ctx.lineWidth = 18; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-36, -40); ctx.lineTo(-42, -96); ctx.stroke();
+
+    ctx.strokeStyle = sel2 ? '#fb7185' : '#dc2626';
+    ctx.lineWidth = 20;
+    ctx.beginPath();
+    ctx.moveTo(6, -42);
+    ctx.bezierCurveTo(6, -104, 54, -104, 58, -48);
+    ctx.stroke();
+
+    // Arteri pulmonalis (biru-ungu menyilang)
+    ctx.strokeStyle = '#3b82f6';
+    ctx.lineWidth = 14;
+    ctx.beginPath(); ctx.moveTo(-14, -44); ctx.lineTo(28, -74); ctx.stroke();
+
+    // Badan otot jantung (miokardium) - bentuk anatomi asimetris
+    const hGrad = ctx.createRadialGradient(-20, -10, 12, 0, 15, 95);
+    hGrad.addColorStop(0, sel0 ? '#fda4af' : '#ef4444');
+    hGrad.addColorStop(1, sel0 ? '#9f1239' : '#7f1d1d');
+    ctx.fillStyle = hGrad;
+    ctx.strokeStyle = '#fecaca';
+    ctx.lineWidth = sel0 ? 3 : 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-48, -32);
+    ctx.bezierCurveTo(-84, -18, -76, 56, 8, 96);
+    ctx.bezierCurveTo(86, 56, 82, -26, 40, -38);
+    ctx.bezierCurveTo(18, -50, -18, -50, -48, -32);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Sekat antar bilik & atrium (garis koroner)
+    ctx.strokeStyle = sel1 ? '#fde047' : 'rgba(254,202,202,0.75)';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(-6, -34);
+    ctx.quadraticCurveTo(4, 18, 12, 74);
+    ctx.moveTo(-44, -4);
+    ctx.quadraticCurveTo(0, 6, 46, -12);
+    ctx.stroke();
+
+    // Percabangan pembuluh koroner halus
+    ctx.strokeStyle = '#60a5fa';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-2, 4); ctx.lineTo(-28, 34);
+    ctx.moveTo(4, 24); ctx.lineTo(36, 44);
+    ctx.stroke();
+
+    ctx.restore();
+    drawLabel(0, 96, -38); drawLabel(1, 96, 12); drawLabel(2, 96, 58);
+  }
+
+  // ================= 7. ORGANEL MITOKONDRIA =================
+  else if (m.includes('mito')) {
+    const sel0 = v3dState.selectedPart === 0;
+    const sel1 = v3dState.selectedPart === 1;
+    const sel2 = v3dState.selectedPart === 2;
+
+    ctx.save();
+    ctx.rotate(Math.sin(ry * 0.5) * 0.14);
+
+    // Membran luar (kapsul cokelat-oranye)
+    const mGrad = ctx.createLinearGradient(-130, -65, 130, 65);
+    mGrad.addColorStop(0, sel0 ? '#fda4af' : '#fb923c');
+    mGrad.addColorStop(1, sel0 ? '#9f1239' : '#9a3412');
+    ctx.fillStyle = mGrad;
+    ctx.strokeStyle = '#ffedd5';
+    ctx.lineWidth = sel0 ? 3.5 : 2;
+    ctx.beginPath();
+    ctx.roundRect(-132, -64, 264, 128, 64);
+    ctx.fill();
+    ctx.stroke();
+
+    // Ruang matriks di dalam
+    ctx.fillStyle = sel2 ? 'rgba(244,63,94,0.45)' : '#fef3c7';
+    ctx.beginPath();
+    ctx.roundRect(-118, -50, 236, 100, 50);
+    ctx.fill();
+
+    // Membran dalam berlipat-lipat (Krista)
+    ctx.strokeStyle = sel1 ? '#f43f5e' : '#c2410c';
+    ctx.lineWidth = 6;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-110, 0);
+    const folds = [
+      [-95, -36], [-80, 34], [-64, -38], [-48, 36],
+      [-30, -40], [-14, 38], [4, -40], [20, 38],
+      [38, -38], [54, 34], [72, -36], [88, 32], [108, 0]
+    ];
+    folds.forEach(([fx, fy]) => ctx.lineTo(fx, fy));
+    ctx.stroke();
+
+    // DNA mitokondria melingkar & titik ribosom
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(-40, 0, 9, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#0f172a';
+    [[10, -8], [46, 12], [-12, 14], [76, -8]].forEach(([dx, dy]) => {
+      ctx.beginPath(); ctx.arc(dx, dy, 2.5, 0, Math.PI * 2); ctx.fill();
+    });
+
+    ctx.restore();
+    drawLabel(0, 142, -46); drawLabel(1, 142, 4); drawLabel(2, 142, 52);
+  }
+
+  // ================= 8. BAKTERI =================
+  else if (m.includes('bacter') || m.includes('bakteri')) {
+    const sel0 = v3dState.selectedPart === 0;
+    const sel1 = v3dState.selectedPart === 1;
+    const sel2 = v3dState.selectedPart === 2;
     ctx.strokeStyle = sel2 ? '#f43f5e' : '#fde047';
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -674,127 +895,49 @@ function draw3DViewer(dt) {
       if (x === 0) ctx.moveTo(85, 0); else ctx.lineTo(85 + x, fy);
     }
     ctx.stroke();
-
-    // Pili di sekeliling
-    ctx.strokeStyle = 'rgba(167,243,208,0.65)';
-    ctx.lineWidth = 1.4;
-    for (let i = 0; i < 12; i++) {
-      const a = (i * Math.PI * 2) / 12;
-      const px = Math.cos(a) * 84;
-      const py = Math.sin(a) * 42;
-      ctx.beginPath();
-      ctx.moveTo(px, py);
-      ctx.lineTo(px * 1.18, py * 1.28);
-      ctx.stroke();
-    }
-
-    // Kapsul batang (basil)
     ctx.fillStyle = sel0 ? '#f43f5e' : '#10b981';
-    ctx.strokeStyle = '#d1fae5';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.roundRect(-88, -42, 176, 84, 42);
-    ctx.fill();
-    ctx.stroke();
-
-    // DNA nukleoid
-    ctx.strokeStyle = sel1 ? '#f43f5e' : '#38bdf8';
-    ctx.lineWidth = 3.2;
+    ctx.strokeStyle = '#d1fae5'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.roundRect(-88, -42, 176, 84, 42); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = sel1 ? '#f43f5e' : '#38bdf8'; ctx.lineWidth = 3.2;
     ctx.beginPath();
     for (let x = -48; x <= 48; x += 5) {
       const dy = Math.sin(x * 0.2 + ry * 2) * 15;
       if (x === -48) ctx.moveTo(x, dy); else ctx.lineTo(x, dy);
     }
     ctx.stroke();
-
-    drawLabel(0, -130, -56);
-    drawLabel(1, -130, 58);
-    drawLabel(2, 100, 32);
+    drawLabel(0, -130, -56); drawLabel(1, -130, 58); drawLabel(2, 100, 32);
   }
 
-  // ================= 6. DOUBLE HELIX DNA =================
+  // ================= 9. DOUBLE HELIX DNA =================
   else if (m.includes('dna')) {
     const sel0 = v3dState.selectedPart === 0;
     const sel1 = v3dState.selectedPart === 1;
-    const pairs = 12;
     const pairColors = ['#38bdf8', '#34d399', '#fbbf24', '#f43f5e'];
-
-    for (let i = 0; i < pairs; i++) {
+    for (let i = 0; i < 12; i++) {
       const yy = -100 + i * 18;
       const phase = i * 0.55 + ry * 1.4;
-      const x1 = Math.sin(phase) * (54 + exp * 0.35);
-      const x2 = -x1;
-
-      // Basa nitrogen penghubung
+      const x1 = Math.sin(phase) * (54 + exp * 0.35), x2 = -x1;
       ctx.strokeStyle = sel1 ? '#f43f5e' : pairColors[i % 4];
       ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.moveTo(x1, yy);
-      ctx.lineTo(x2, yy);
-      ctx.stroke();
-
-      // Tulang punggung gula-fosfat
+      ctx.beginPath(); ctx.moveTo(x1, yy); ctx.lineTo(x2, yy); ctx.stroke();
       ctx.fillStyle = sel0 ? '#f43f5e' : '#e2e8f0';
-      ctx.beginPath();
-      ctx.arc(x1, yy, 6, 0, Math.PI * 2);
-      ctx.arc(x2, yy, 6, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(x1, yy, 6, 0, Math.PI * 2); ctx.arc(x2, yy, 6, 0, Math.PI * 2); ctx.fill();
     }
-
-    drawLabel(0, 82, -40);
-    drawLabel(1, 82, 0);
-    drawLabel(2, 82, 40);
+    drawLabel(0, 82, -40); drawLabel(1, 82, 0); drawLabel(2, 82, 40);
   }
 
-  // ================= 7. MITOKONDRIA =================
-  else if (m.includes('mito')) {
-    const sel0 = v3dState.selectedPart === 0;
-    const sel1 = v3dState.selectedPart === 1;
-
-    ctx.rotate(Math.sin(ry * 0.5) * 0.15);
-    ctx.fillStyle = sel0 ? 'rgba(244,63,94,0.65)' : '#ea580c';
-    ctx.strokeStyle = '#ffedd5';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 125 + exp * 0.2, 62 + exp * 0.15, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Lipatan krista di dalam
-    ctx.strokeStyle = sel1 ? '#f43f5e' : '#fde047';
-    ctx.lineWidth = 5;
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-90, 0);
-    ctx.lineTo(-65, -34); ctx.lineTo(-40, 34);
-    ctx.lineTo(-15, -36); ctx.lineTo(10, 36);
-    ctx.lineTo(35, -34); ctx.lineTo(60, 32);
-    ctx.lineTo(88, 0);
-    ctx.stroke();
-
-    drawLabel(0, 95, -52);
-    drawLabel(1, 95, 10);
-    drawLabel(2, 95, 58);
-  }
-
-  // ================= FALLBACK MODEL LAINNYA =================
+  // ================= FALLBACK =================
   else {
     const colors = ['#38bdf8', '#34d399', '#fbbf24'];
     for (let i = 0; i < 3; i++) {
       const angle = ry + (i * Math.PI * 2) / 3;
       const ox = Math.cos(angle) * (25 + exp);
       const oy = (i - 1) * (42 + exp * 0.6) + tilt;
-      const isSel = v3dState.selectedPart === i;
-
-      ctx.fillStyle = isSel ? '#f43f5e' : colors[i];
+      ctx.fillStyle = v3dState.selectedPart === i ? '#f43f5e' : colors[i];
       ctx.beginPath();
       ctx.ellipse(ox, oy, 58 - i * 8, 36 - i * 4, Math.sin(ry) * 0.3, 0, Math.PI * 2);
-      ctx.globalAlpha = 0.78;
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = isSel ? 3 : 1.2;
-      ctx.stroke();
+      ctx.globalAlpha = 0.78; ctx.fill(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = v3dState.selectedPart === i ? 3 : 1.2; ctx.stroke();
       drawLabel(i, ox + 65, oy);
     }
   }

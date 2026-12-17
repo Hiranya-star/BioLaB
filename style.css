@@ -618,7 +618,7 @@ body.light-mode .data-table th { background: #e2e8f0 !important; color: #0369a1 
 body.light-mode .data-table td { border-color: #cbd5e1 !important; color: #0f172a !important; }
 
 
-/* ================= V6 DESIGN SYSTEM & INTERACTIVE MODULE STYLES ================= */
+
 :root {
   --accent: #38bdf8;
   --accent-green: #34d399;
@@ -826,7 +826,7 @@ body.light-mode {
   font-weight: 700;
 }
 
-/* Light Mode Overrides for V6 Classes */
+
 body.light-mode .section-header {
   background: linear-gradient(135deg, #f8fafc, #e2e8f0) !important;
   border-color: #cbd5e1 !important;
@@ -852,4 +852,192 @@ body.light-mode .biolearn-detail-drawer,
 body.light-mode .case-clue-box {
   background: #f8fafc !important;
   color: #1e293b !important;
+}
+
+
+/* ================= PENINGKATAN VISUAL INTERAKTIF & MODERN ================= */
+:root {
+  --glass-bg: rgba(15, 23, 42, 0.72);
+  --glass-border: rgba(148, 163, 184, 0.18);
+  --accent-lab: linear-gradient(135deg, #10b981, #06b6d4);
+  --accent-explore: linear-gradient(135deg, #38bdf8, #6366f1);
+  --accent-research: linear-gradient(135deg, #f59e0b, #f97316);
+  --accent-report: linear-gradient(135deg, #a855f7, #ec4899);
+}
+
+body.light-mode {
+  --glass-bg: rgba(255, 255, 255, 0.82);
+  --glass-border: rgba(15, 23, 42, 0.12);
+}
+
+/* Transisi halus antar tampilan */
+.view-section.active {
+  animation: viewFadeSlide 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes viewFadeSlide {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Glassmorphism & efek hover pada kartu pilar */
+.pillar-card, .panel-card, .canvas-panel, .control-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.pillar-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 34px rgba(16, 185, 129, 0.18);
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+.pillar-card:nth-child(2):hover {
+  box-shadow: 0 14px 34px rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.pillar-card:nth-child(3):hover {
+  box-shadow: 0 14px 34px rgba(251, 191, 36, 0.18);
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+.pillar-card:nth-child(4):hover {
+  box-shadow: 0 14px 34px rgba(192, 132, 252, 0.18);
+  border-color: rgba(192, 132, 252, 0.45);
+}
+
+/* Home Hero gradasi segar */
+.home-hero {
+  background: linear-gradient(125deg, rgba(16, 185, 129, 0.18), rgba(56, 189, 248, 0.16), rgba(99, 102, 241, 0.14));
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+}
+
+/* Micro-interaction tombol & chip */
+.ui-btn, .chip-btn, .nav-item {
+  transition: transform 0.16s ease, background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.ui-btn:hover, .chip-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.2);
+}
+
+.ui-btn:active, .chip-btn:active {
+  transform: translateY(0);
+}
+
+.nav-item.active {
+  box-shadow: inset 3px 0 0 #34d399, 0 2px 10px rgba(16, 185, 129, 0.18);
+}
+
+/* Indikator pulse untuk sensor & status aktif */
+.sensor-box b {
+  animation: subtlePulse 2.4s ease-in-out infinite;
+}
+
+@keyframes subtlePulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.78; }
+}
+
+/* Tata letak 2 kolom BioCase */
+.case-layout {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+.case-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.14);
+}
+
+.case-opt-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  margin-bottom: 7px;
+  border-radius: 8px;
+  border: 1px solid var(--glass-border);
+  background: rgba(30, 41, 59, 0.65);
+  color: #e2e8f0;
+  cursor: pointer;
+  font-size: 0.84rem;
+  transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.case-opt-btn:hover {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+  transform: translateX(3px);
+}
+
+.case-opt-btn.correct {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.22);
+  color: #a7f3d0;
+}
+
+.case-opt-btn.wrong {
+  border-color: #f43f5e;
+  background: rgba(244, 63, 94, 0.2);
+  color: #fecdd3;
+}
+
+/* Tooltip melayang untuk Cell Explorer & Histology */
+.canvas-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(2, 6, 23, 0.92);
+  color: #f8fafc;
+  border: 1px solid #38bdf8;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 11px;
+  z-index: 30;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  max-width: 220px;
+}
+
+/* BioLearn filter chips */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.filter-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: rgba(15, 23, 42, 0.6);
+  color: #cbd5e1;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.filter-chip:hover, .filter-chip.active {
+  background: var(--accent-explore);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+/* Responsif */
+@media (max-width: 960px) {
+  .workspace-grid, .case-layout, .pillars-grid {
+    grid-template-columns: 1fr !important;
+  }
 }

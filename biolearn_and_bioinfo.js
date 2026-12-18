@@ -97,6 +97,7 @@ function initBioProcess() {
   drawBioProcess();
 }
 
+/* ---------- BIOPROCESS ANIMATION (DIPERHALUS & LEBIH REALISTIS) ---------- */
 function drawBioProcess() {
   const cv = document.getElementById('bp-canvas');
   const sel = document.getElementById('bp-select');
@@ -110,75 +111,126 @@ function drawBioProcess() {
   ctx.fillRect(0, 0, w, h);
 
   if (key === 'mitosis' || key === 'meiosis') {
-    const split = bpStage === 3 ? 58 : 0;
     const count = key === 'meiosis' && bpStage === 3 ? 4 : (bpStage === 3 ? 2 : 1);
     for (let i = 0; i < count; i++) {
       const cx = count === 1 ? w / 2 : (w / (count + 1)) * (i + 1);
+      const r = count === 4 ? 38 : (bpStage === 3 ? 52 : 76);
+
+      // Membran sel
       ctx.beginPath();
-      ctx.arc(cx, h / 2, count === 4 ? 38 : (split ? 54 : 78), 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(16,185,129,0.16)';
+      ctx.arc(cx, h / 2, r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(16,185,129,0.14)';
       ctx.fill();
       ctx.strokeStyle = '#34d399';
       ctx.lineWidth = 2.5;
       ctx.stroke();
 
-      // Kromosom
+      // Benang spindel saat metafase & anafase
+      if (bpStage === 1 || bpStage === 2) {
+        ctx.strokeStyle = 'rgba(148,163,184,0.45)';
+        ctx.lineWidth = 1.2;
+        [-22, 0, 22].forEach(dy => {
+          ctx.beginPath();
+          ctx.moveTo(cx - r + 6, h / 2);
+          ctx.lineTo(cx, h / 2 + dy);
+          ctx.lineTo(cx + r - 6, h / 2);
+          ctx.stroke();
+        });
+        // Sentriol di kedua kutub
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(cx - r + 2, h / 2 - 5, 6, 10);
+        ctx.fillRect(cx + r - 8, h / 2 - 5, 6, 10);
+      }
+
+      // Kromosom bentuk X
       const colors = ['#f43f5e', '#38bdf8', '#fbbf24'];
       colors.forEach((col, j) => {
         ctx.strokeStyle = col;
-        ctx.lineWidth = 4;
-        const dx = bpStage === 2 ? (j % 2 === 0 ? -36 : 36) : (bpStage === 1 ? 0 : (j - 1) * 14);
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = 'round';
+        const dx = bpStage === 2 ? (j % 2 === 0 ? -34 : 34) : (bpStage === 1 ? 0 : (j - 1) * 16);
         const dy = bpStage === 1 ? (j - 1) * 24 : (j - 1) * 12;
         ctx.beginPath();
-        ctx.moveTo(cx + dx - 8, h / 2 + dy - 8);
-        ctx.lineTo(cx + dx + 8, h / 2 + dy + 8);
+        ctx.moveTo(cx + dx - 7, h / 2 + dy - 9); ctx.lineTo(cx + dx + 7, h / 2 + dy + 9);
+        ctx.moveTo(cx + dx + 7, h / 2 + dy - 9); ctx.lineTo(cx + dx - 7, h / 2 + dy + 9);
         ctx.stroke();
       });
     }
   } else if (key === 'photosynthesis') {
-    // Kloroplas + tilakoid + sinar matahari
-    ctx.beginPath(); ctx.ellipse(w / 2, h / 2 + 12, 135, 72, 0, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(16,185,129,0.25)'; ctx.fill();
-    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3; ctx.stroke();
+    // Kloroplas berlapis
+    ctx.beginPath(); ctx.ellipse(w / 2 + 12, h / 2 + 10, 142, 74, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(21,128,61,0.32)'; ctx.fill();
+    ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 3; ctx.stroke();
+
+    // Tumpukan Grana (tilakoid)
     for (let g = 0; g < 3; g++) {
-      for (let s = 0; s < 4; s++) {
-        ctx.fillStyle = '#059669';
-        ctx.fillRect(120 + g * 65, 118 + s * 10, 40, 7);
+      for (let s = 0; s < 5; s++) {
+        ctx.fillStyle = bpStage <= 2 ? '#16a34a' : '#059669';
+        ctx.strokeStyle = '#86efac'; ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.roundRect(122 + g * 68, 108 + s * 9, 44, 7, 3); ctx.fill(); ctx.stroke();
       }
     }
+
+    // Sinar matahari + foton bergerak
     ctx.fillStyle = '#fbbf24';
-    ctx.beginPath(); ctx.arc(65, 50, 22, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(251,191,36,0.7)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(85, 68); ctx.lineTo(140, 118); ctx.stroke();
-    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px sans-serif';
-    ctx.fillText(bpStage === 3 ? 'CO₂ → Glukosa (C₆H₁₂O₆)' : 'H₂O + Cahaya → O₂ + ATP', 115, 220);
-  } else if (key === 'protein') {
-    // Untai mRNA + ribosom bergerak
-    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(30, 125); ctx.lineTo(390, 125); ctx.stroke();
-    const rx = 80 + bpStage * 78;
-    ctx.fillStyle = 'rgba(168,85,247,0.75)';
-    ctx.beginPath(); ctx.ellipse(rx, 125, 42, 28, 0, 0, Math.PI * 2); ctx.fill();
-    for (let a = 0; a <= bpStage; a++) {
-      ctx.fillStyle = '#fbbf24';
-      ctx.beginPath(); ctx.arc(rx - a * 18, 86, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(62, 46, 22, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(251,191,36,0.75)'; ctx.lineWidth = 2;
+    for (let f = 0; f < 3; f++) {
+      const fx = 84 + ((bpTick * 2 + f * 22) % 60);
+      const fy = 62 + ((bpTick * 2 + f * 22) % 60) * 0.8;
+      ctx.beginPath(); ctx.arc(fx, fy, 3.5, 0, Math.PI * 2); ctx.stroke();
     }
-    ctx.fillStyle = '#cbd5e1'; ctx.font = '12px sans-serif';
-    ctx.fillText('Ribosom membaca kodon mRNA → polipeptida', 80, 200);
+
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(
+      bpStage === 0 ? 'Penyerapan Foton di Tilakoid' :
+      bpStage === 1 ? 'Fotolisis: 2H₂O → 4H⁺ + 4e⁻ + O₂↑' :
+      bpStage === 2 ? 'Sintesis ATP & NADPH' :
+      'Siklus Calvin (Stroma): CO₂ → C₆H₁₂O₆',
+      w / 2, 224
+    );
+  } else if (key === 'protein') {
+    // Untai mRNA dengan kodon warna-warni
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(28, 134); ctx.lineTo(w - 28, 134); ctx.stroke();
+    const rx = 86 + bpStage * 72;
+
+    // Subunit besar & kecil ribosom
+    ctx.fillStyle = 'rgba(168,85,247,0.82)';
+    ctx.beginPath(); ctx.ellipse(rx, 116, 44, 24, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(126,34,206,0.85)';
+    ctx.beginPath(); ctx.ellipse(rx, 148, 36, 14, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Rantai polipeptida (asam amino) keluar dari ribosom
+    const aaCols = ['#fbbf24', '#34d399', '#f43f5e', '#38bdf8'];
+    for (let a = 0; a <= bpStage; a++) {
+      ctx.fillStyle = aaCols[a % aaCols.length];
+      ctx.beginPath(); ctx.arc(rx - a * 18, 76 - Math.sin(a) * 6, 8.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1; ctx.stroke();
+    }
+
+    ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Ribosom membaca kodon mRNA → merangkai asam amino', w / 2, 208);
   } else {
-    // Peredaran darah ganda
-    ctx.fillStyle = 'rgba(239,68,68,0.22)'; ctx.strokeStyle = '#f87171'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(w / 2, h / 2, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#bae6fd'; ctx.beginPath(); ctx.arc(w / 2, 42, 24, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(w / 2, h - 42, 24, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 11px sans-serif';
-    ctx.fillText('Paru', w / 2 - 13, 46);
-    ctx.fillText('Jantung', w / 2 - 22, h / 2 + 4);
-    ctx.fillText('Tubuh', w / 2 - 17, h - 38);
-    // Partikel darah bergerak
-    const angle = (bpTick / 28) * Math.PI * 2 + bpStage;
-    ctx.fillStyle = bpStage >= 2 ? '#ef4444' : '#3b82f6';
-    ctx.beginPath(); ctx.arc(w / 2 + Math.cos(angle) * 68, h / 2 + Math.sin(angle) * 68, 7, 0, Math.PI * 2); ctx.fill();
+    // Peredaran darah ganda (Paru - Jantung - Tubuh)
+    ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.arc(w / 2 - 42, h / 2, 58, Math.PI * 0.5, Math.PI * 1.5); ctx.stroke();
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.arc(w / 2 + 42, h / 2, 58, -Math.PI * 0.5, Math.PI * 0.5); ctx.stroke();
+
+    ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.roundRect(w / 2 - 46, 18, 92, 34, 14); ctx.fill();
+    ctx.fillStyle = '#be123c'; ctx.beginPath(); ctx.arc(w / 2, h / 2, 32, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.roundRect(w / 2 - 52, h - 52, 104, 34, 14); ctx.fill();
+
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('PARU-PARU', w / 2, 39);
+    ctx.fillText('JANTUNG', w / 2, h / 2 + 4);
+    ctx.fillText('SELURUH TUBUH', w / 2, h - 31);
+
+    const ang = (bpTick / 28) * Math.PI * 2 + bpStage * 1.5;
+    const isRich = Math.cos(ang) >= 0;
+    ctx.fillStyle = isRich ? '#fca5a5' : '#93c5fd';
+    ctx.beginPath(); ctx.arc(w / 2 + Math.cos(ang) * 76, h / 2 + Math.sin(ang) * 66, 7, 0, Math.PI * 2); ctx.fill();
   }
 
   const st = (BP_STAGES[key] || BP_STAGES.mitosis)[bpStage];
@@ -361,31 +413,89 @@ const ANAT_DATA = {
   }
 };
 
+/* ---------- HUMAN ANATOMY EXPLORER (5 ORGAN DENGAN KANVAS SIMULASI) ---------- */
+let anatTimer = null;
 function initAnatomy3D() {
   const sel = document.getElementById('anat-sel');
   if (!sel) return;
   const render = () => {
-    const d = ANAT_DATA[sel.value] || ANAT_DATA.jantung;
+    const key = sel.value || 'jantung';
+    const d = ANAT_DATA[key] || ANAT_DATA.jantung;
     const out = document.getElementById('anat-out');
     if (!out) return;
     out.innerHTML = `
       <h4 style="color:#38bdf8;margin-bottom:8px;">${d.title}</h4>
+      <canvas id="anat-canvas" width="420" height="220" style="width:100%;max-width:460px;background:#090d16;border:1px solid rgba(56,189,248,0.28);border-radius:10px;margin-bottom:10px;display:block;"></canvas>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-        ${d.parts.map((p, i) => `<button class="ui-btn ${i===0?'active':''}" onclick="showAnatPart('${sel.value}', ${i}, this)">📍 ${p[0]}</button>`).join('')}
+        ${d.parts.map((p, i) => `<button class="ui-btn ${i===0?'active':''}" onclick="showAnatPart('${key}', ${i}, this)">📍 ${p[0]}</button>`).join('')}
       </div>
       <div id="anat-part-desc" class="info-card" style="border-left:4px solid #34d399;"><b>${d.parts[0][0]}:</b> ${d.parts[0][1]}</div>
     `;
+    if (anatTimer) clearInterval(anatTimer);
+    drawAnatomyCanvas(key);
+    anatTimer = setInterval(() => {
+      if (!document.getElementById('anat-canvas')) { clearInterval(anatTimer); return; }
+      drawAnatomyCanvas(key);
+    }, 60);
   };
   sel.onchange = render;
   render();
 }
 
-function showAnatPart(key, idx, btn) {
-  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  const p = ANAT_DATA[key].parts[idx];
-  const box = document.getElementById('anat-part-desc');
-  if (box) box.innerHTML = `<b>${p[0]}:</b> ${p[1]}`;
+function drawAnatomyCanvas(key) {
+  const cv = document.getElementById('anat-canvas');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const w = cv.width, h = cv.height, cx = w / 2, cy = h / 2;
+  const t = performance.now() * 0.004;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, w, h);
+
+  if (key === 'jantung') {
+    const beat = 1 + Math.sin(t * 2.2) * 0.05;
+    ctx.save(); ctx.translate(cx, cy + 8); ctx.scale(beat, beat);
+    ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 14; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-26, -24); ctx.lineTo(-32, -72); ctx.stroke();
+    ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 16;
+    ctx.beginPath(); ctx.moveTo(6, -26); ctx.bezierCurveTo(6, -78, 44, -78, 46, -34); ctx.stroke();
+    ctx.fillStyle = '#b91c1c'; ctx.strokeStyle = '#fecaca'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-36, -22); ctx.bezierCurveTo(-64, -8, -56, 44, 6, 70); ctx.bezierCurveTo(64, 44, 62, -18, 28, -26); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(254,202,202,0.7)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-4, -22); ctx.lineTo(8, 52); ctx.moveTo(-30, -2); ctx.lineTo(34, -8); ctx.stroke();
+    ctx.restore();
+  } else if (key === 'paru') {
+    const breath = Math.sin(t) * 6;
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 12;
+    ctx.beginPath(); ctx.moveTo(cx, 18); ctx.lineTo(cx, 78); ctx.stroke();
+    ctx.fillStyle = '#fb7185'; ctx.strokeStyle = '#fecdd3'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(cx - 48, cy + 8, 38 + breath, 56 + breath * 0.5, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx + 48, cy + 8, 38 + breath, 56 + breath * 0.5, 0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(cx - 88, cy + 78 - breath * 0.6); ctx.quadraticCurveTo(cx, cy + 62 + breath * 0.8, cx + 88, cy + 78 - breath * 0.6); ctx.stroke();
+  } else if (key === 'ginjal') {
+    ctx.fillStyle = '#9a3412'; ctx.strokeStyle = '#fdba74'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(cx - 80, cy, 44, 68, -0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(cx + 30, cy - 28, 18, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(cx + 48, cy - 28); ctx.lineTo(cx + 120, cy - 28); ctx.lineTo(cx + 120, cy + 48); ctx.lineTo(cx + 76, cy + 48); ctx.lineTo(cx + 76, cy - 10); ctx.stroke();
+  } else if (key === 'saraf') {
+    ctx.fillStyle = '#a855f7'; ctx.beginPath(); ctx.arc(cx - 95, cy, 24, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#e9d5ff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(cx - 71, cy); ctx.lineTo(cx + 120, cy); ctx.stroke();
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.roundRect(cx - 46 + i * 54, cy - 10, 40, 20, 6); ctx.fill();
+    }
+    const px = cx - 46 + ((t * 48) % 160);
+    ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(px, cy, 6, 0, Math.PI * 2); ctx.fill();
+  } else {
+    // Pencernaan: Hati, Lambung, Usus
+    ctx.fillStyle = '#7f1d1d';
+    ctx.beginPath(); ctx.moveTo(cx - 78, cy - 32); ctx.lineTo(cx - 10, cy - 32); ctx.lineTo(cx - 56, cy + 16); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#f97316'; ctx.strokeStyle = '#ffedd5'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(cx + 22, cy - 8, 34, 48, 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#fda4af'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx - 32, cy + 56); ctx.lineTo(cx + 42, cy + 56); ctx.lineTo(cx - 28, cy + 76); ctx.lineTo(cx + 38, cy + 76); ctx.stroke();
+  }
 }
 
 /* ---------- ECOSYSTEM SIMULATOR (LOTKA-VOLTERRA + VISUALISASI HIDUP) ---------- */

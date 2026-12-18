@@ -1,4 +1,6 @@
-// ================= 7 MODUL PRAKTIKUM BAB 1 & BAB 2 =================
+
+
+// ================= 7 MODUL PRAKTIKUM BAB 1 & BAB 2 (REALISTIS) =================
 const MODULES_BIOTECH_MICRO = {
   fermentation: {
     name: "1. Bioteknologi Konvensional (Fermentasi Anaerob)",
@@ -30,51 +32,93 @@ const MODULES_BIOTECH_MICRO = {
       const phEff = Math.max(0, 1 - Math.abs(s.ph - 5.0) / 3.5);
       const rate = (s.yeast / 100) * tempEff * phEff * 100;
 
-      // Tabung Erlenmeyer & Balon Gas
-      const cx = w / 2, cy = h / 2 + 30;
-      ctx.fillStyle = `rgba(251, 191, 36, ${0.15 + (s.yeast / 150)})`;
+      const cx = w / 2, cy = h / 2 + 40;
+
+      // Meja lab samar
+      ctx.fillStyle = "rgba(30,41,59,0.7)";
+      ctx.fillRect(cx - 160, cy + 92, 320, 8);
+
+      // Cairan substrat glukosa + ragi di dalam Erlenmeyer
+      const liqGrad = ctx.createLinearGradient(cx, cy - 10, cx, cy + 90);
+      liqGrad.addColorStop(0, `rgba(251,191,36,${0.25 + s.yeast / 250})`);
+      liqGrad.addColorStop(1, `rgba(180,83,9,${0.45 + s.yeast / 220})`);
+      ctx.fillStyle = liqGrad;
       ctx.beginPath();
-      ctx.moveTo(cx - 75, cy + 85);
-      ctx.lineTo(cx + 75, cy + 85);
-      ctx.lineTo(cx + 42, cy - 10);
-      ctx.lineTo(cx - 42, cy - 10);
+      ctx.moveTo(cx - 46, cy - 6);
+      ctx.lineTo(cx + 46, cy - 6);
+      ctx.lineTo(cx + 80, cy + 88);
+      ctx.quadraticCurveTo(cx, cy + 96, cx - 80, cy + 88);
       ctx.closePath();
       ctx.fill();
 
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(cx - 25, cy - 85);
-      ctx.lineTo(cx - 25, cy - 45);
-      ctx.lineTo(cx - 80, cy + 90);
-      ctx.lineTo(cx + 80, cy + 90);
-      ctx.lineTo(cx + 25, cy - 45);
-      ctx.lineTo(cx + 25, cy - 85);
-      ctx.stroke();
-
-      // Balon penampung CO2
-      const balonR = 16 + rate * 0.34;
-      ctx.fillStyle = "rgba(244, 63, 94, 0.72)";
-      ctx.beginPath();
-      ctx.arc(cx, cy - 88 - balonR * 0.7, balonR, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#fff";
-      ctx.font = "bold 11px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(`Gas CO₂: ${rate.toFixed(0)}%`, cx, cy - 85 - balonR * 0.7);
-
-      // Gelembung CO2
-      if (rate > 5 && Math.random() < rate / 110) {
-        s.bubbles.push({ x: cx + (Math.random() - 0.5) * 90, y: cy + 75, r: 2 + Math.random() * 4 });
+      // Endapan sel ragi di dasar
+      if (s.yeast > 0) {
+        ctx.fillStyle = `rgba(254,243,199,${0.3 + s.yeast / 160})`;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 82, 58, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
       }
-      ctx.fillStyle = "rgba(255,255,255,0.65)";
+
+      // Lapisan busa di permukaan cairan
+      if (rate > 12) {
+        ctx.fillStyle = "rgba(255,255,255,0.65)";
+        for (let i = -36; i <= 36; i += 10) {
+          ctx.beginPath();
+          ctx.arc(cx + i, cy - 6, 4 + (rate / 40), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Gelembung CO2 naik
+      if (rate > 4 && Math.random() < rate / 90) {
+        s.bubbles.push({ x: cx + (Math.random() - 0.5) * 90, y: cy + 78, r: 2 + Math.random() * 3.5 });
+      }
+      ctx.fillStyle = "rgba(255,255,255,0.72)";
       s.bubbles.forEach(b => {
-        b.y -= (1 + rate * 0.03) * dt * 45;
+        b.y -= (1.2 + rate * 0.035) * dt * 45;
         ctx.beginPath();
         ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
         ctx.fill();
       });
-      s.bubbles = s.bubbles.filter(b => b.y > cy - 35);
+      s.bubbles = s.bubbles.filter(b => b.y > cy - 10);
+
+      // Dinding kaca Erlenmeyer + kilap
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx - 24, cy - 82);
+      ctx.lineTo(cx - 24, cy - 42);
+      ctx.lineTo(cx - 82, cy + 88);
+      ctx.quadraticCurveTo(cx, cy + 98, cx + 82, cy + 88);
+      ctx.lineTo(cx + 24, cy - 42);
+      ctx.lineTo(cx + 24, cy - 82);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(255,255,255,0.3)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 60, cy + 72);
+      ctx.lineTo(cx - 28, cy - 15);
+      ctx.stroke();
+
+      // Balon penampung CO2
+      const balonR = 16 + rate * 0.36;
+      const balonGrad = ctx.createRadialGradient(cx - 8, cy - 95 - balonR * 0.85, 5, cx, cy - 85 - balonR * 0.72, balonR);
+      balonGrad.addColorStop(0, "#fda4af");
+      balonGrad.addColorStop(1, "#e11d48");
+      ctx.fillStyle = balonGrad;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - 84 - balonR * 0.75, balonR * 0.92, balonR, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Leher karet balon
+      ctx.fillStyle = "#be123c";
+      ctx.fillRect(cx - 26, cy - 86, 52, 8);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`CO₂: ${rate.toFixed(0)}%`, cx, cy - 80 - balonR * 0.75);
 
       const status = s.temp > 52 ? "Enzim Denaturasi" : rate > 60 ? "Fermentasi Optimum" : s.yeast === 0 ? "Belum Ada Ragi" : "Laju Rendah";
       return {
@@ -106,31 +150,62 @@ const MODULES_BIOTECH_MICRO = {
       const pFactor = Math.max(0.05, 1 - Math.abs(s.ph - 7) / 4.5);
       const activity = tFactor * pFactor * 100;
 
-      const cx = w / 2, cy = h / 2;
-      // Tabung reaksi
-      ctx.strokeStyle = "#94a3b8";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(cx - 35, cy - 110, 70, 220);
-      ctx.fillStyle = "rgba(190, 18, 60, 0.55)";
-      ctx.fillRect(cx - 33, cy + 30, 66, 78);
+      const cx = w / 2, cy = h / 2 + 10;
 
-      // Busa O2 & Bara api
-      const foamH = activity * 1.1;
-      ctx.fillStyle = "rgba(248, 250, 252, 0.85)";
-      ctx.fillRect(cx - 33, cy + 30 - foamH, 66, foamH);
-
-      // Lidi bara api di atas tabung
-      ctx.strokeStyle = "#78350f";
-      ctx.lineWidth = 4;
+      // Ekstrak hati ayam (merah gelap)
+      ctx.fillStyle = "rgba(159, 18, 57, 0.8)";
       ctx.beginPath();
-      ctx.moveTo(cx + 55, cy - 135);
-      ctx.lineTo(cx, cy - 55);
+      ctx.roundRect(cx - 32, cy + 28, 64, 72, [0, 0, 32, 32]);
+      ctx.fill();
+
+      // Busa O2 berlapis gelembung
+      const foamH = Math.min(130, activity * 1.15);
+      if (foamH > 3) {
+        ctx.fillStyle = "rgba(241, 245, 249, 0.88)";
+        ctx.fillRect(cx - 32, cy + 28 - foamH, 64, foamH);
+        ctx.fillStyle = "#cbd5e1";
+        for (let i = 0; i < Math.floor(foamH / 7); i++) {
+          const bx = cx - 22 + ((i * 17) % 44);
+          const by = cy + 24 - ((i * 9) % Math.max(10, foamH));
+          ctx.beginPath();
+          ctx.arc(bx, by, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Tabung reaksi kaca melengkung
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx - 34, cy - 115);
+      ctx.lineTo(cx - 34, cy + 68);
+      ctx.arc(cx, cy + 68, 34, Math.PI, 0, true);
+      ctx.lineTo(cx + 34, cy - 115);
       ctx.stroke();
 
+      // Lidi bara api di mulut tabung
+      ctx.strokeStyle = "#92400e";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(cx + 58, cy - 140);
+      ctx.lineTo(cx, cy - 52);
+      ctx.stroke();
+
+      // Nyala / bara api sesuai oksigen
       if (activity > 55) {
-        ctx.fillStyle = "#fbbf24";
+        const flicker = Math.sin(Date.now() * 0.025) * 3;
+        ctx.fillStyle = "#f97316";
         ctx.beginPath();
-        ctx.arc(cx, cy - 55, 11 + Math.sin(Date.now() * 0.02) * 3, 0, Math.PI * 2);
+        ctx.ellipse(cx, cy - 54, 12 + flicker * 0.5, 18 + flicker, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.ellipse(cx, cy - 52, 6, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.arc(cx, cy - 52, 4, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -147,9 +222,9 @@ const MODULES_BIOTECH_MICRO = {
     name: "3. Fotosintesis Ingenhousz (Hydrilla verticillata)",
     category: "biotech",
     m1: "Intensitas Cahaya", m2: "Kadar NaHCO3", m3: "Gelembung O2",
-    state: { light: 75, co2: 60, color: "white", bubbles: [] },
+    state: { light: 75, co2: 60, color: "white", bubbles: [], gasLevel: 0 },
     init() {
-      this.state = { light: 75, co2: 60, color: "white", bubbles: [] };
+      this.state = { light: 75, co2: 60, color: "white", bubbles: [], gasLevel: 0 };
       document.getElementById('dynamic-controls').innerHTML = `
         <div class="control-group">
           <div class="control-label"><span>Intensitas Cahaya Lampu</span><span class="val" id="v-pho-l">75%</span></div>
@@ -167,40 +242,82 @@ const MODULES_BIOTECH_MICRO = {
       const s = this.state;
       const specFactor = s.color === "white" ? 1.0 : s.color === "red" ? 0.92 : 0.25;
       const o2Rate = Math.min(s.light, s.co2 * 1.1) * specFactor;
+      s.gasLevel = Math.min(48, s.gasLevel + o2Rate * dt * 0.04);
 
-      const cx = w / 2, cy = h / 2 + 20;
-      // Gelas beker & corong terbalik
-      ctx.fillStyle = "rgba(14, 165, 233, 0.2)";
-      ctx.fillRect(cx - 100, cy - 80, 200, 170);
-      ctx.strokeStyle = "#38bdf8";
-      ctx.strokeRect(cx - 100, cy - 80, 200, 170);
+      const cx = w / 2, cy = h / 2 + 25;
 
-      // Tanaman Hydrilla
-      ctx.strokeStyle = "#22c55e";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy + 75);
-      ctx.lineTo(cx, cy - 10);
-      ctx.stroke();
-
-      // Cahaya
-      const glow = s.color === "red" ? "rgba(244,63,94,0.25)" : s.color === "green" ? "rgba(34,197,94,0.22)" : "rgba(253,224,71,0.25)";
+      // Lampu sorot
+      const glow = s.color === "red" ? "rgba(244,63,94,0.28)" : s.color === "green" ? "rgba(34,197,94,0.22)" : "rgba(253,224,71,0.28)";
       ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.arc(110, 70, 25 + s.light * 0.35, 0, Math.PI * 2);
+      ctx.moveTo(95, 65);
+      ctx.lineTo(cx - 50, cy - 60);
+      ctx.lineTo(cx - 50, cy + 80);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = s.color === "red" ? "#f43f5e" : s.color === "green" ? "#22c55e" : "#fde047";
+      ctx.beginPath();
+      ctx.arc(95, 65, 16 + s.light * 0.14, 0, Math.PI * 2);
       ctx.fill();
 
-      if (Math.random() < o2Rate / 95) {
-        s.bubbles.push({ x: cx + (Math.random() - 0.5) * 24, y: cy - 15 });
+      // Gelas beker berisi air
+      ctx.fillStyle = "rgba(14, 165, 233, 0.22)";
+      ctx.fillRect(cx - 95, cy - 72, 190, 160);
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx - 95, cy - 82);
+      ctx.lineTo(cx - 95, cy + 88);
+      ctx.lineTo(cx + 95, cy + 88);
+      ctx.lineTo(cx + 95, cy - 82);
+      ctx.stroke();
+
+      // Tanaman Hydrilla bertingkat daun
+      ctx.strokeStyle = "#16a34a";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + 82);
+      ctx.lineTo(cx, cy - 12);
+      ctx.stroke();
+      for (let ly = cy + 68; ly >= cy - 2; ly -= 14) {
+        ctx.fillStyle = "#22c55e";
+        ctx.beginPath();
+        ctx.ellipse(cx - 14, ly, 12, 4, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(cx + 14, ly - 3, 12, 4, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Corong kaca terbalik
+      ctx.strokeStyle = "rgba(226,232,240,0.8)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 60, cy + 82);
+      ctx.lineTo(cx - 14, cy - 20);
+      ctx.lineTo(cx - 14, cy - 55);
+      ctx.moveTo(cx + 60, cy + 82);
+      ctx.lineTo(cx + 14, cy - 20);
+      ctx.lineTo(cx + 14, cy - 55);
+      ctx.stroke();
+
+      // Tabung reaksi penampung O2 di atas corong
+      ctx.fillStyle = "rgba(226,232,240,0.85)";
+      ctx.fillRect(cx - 16, cy - 118, 32, s.gasLevel);
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cx - 16, cy - 118, 32, 68);
+
+      // Gelembung O2 naik ke tabung
+      if (Math.random() < o2Rate / 90) {
+        s.bubbles.push({ x: cx + (Math.random() - 0.5) * 18, y: cy + 10 });
       }
       ctx.fillStyle = "#e0f2fe";
       s.bubbles.forEach(b => {
         b.y -= (1.5 + o2Rate * 0.03) * dt * 45;
         ctx.beginPath();
-        ctx.arc(b.x, b.y, 3, 0, Math.PI * 2);
+        ctx.arc(b.x, b.y, 2.8, 0, Math.PI * 2);
         ctx.fill();
       });
-      s.bubbles = s.bubbles.filter(b => b.y > cy - 105);
+      s.bubbles = s.bubbles.filter(b => b.y > cy - 115 + s.gasLevel);
 
       return {
         m1: s.light + "%", m2: s.co2 + "% CO2", m3: Math.round(o2Rate * 0.6) + " g/mnt", m4: s.color === "green" ? "Dipantulkan" : "Aktif", chartVal: o2Rate,
@@ -229,41 +346,99 @@ const MODULES_BIOTECH_MICRO = {
     },
     update(dt, ctx, w, h) {
       const s = this.state;
-      s.stage = Math.min(100, s.stage + dt * 11);
+      s.stage = Math.min(100, s.stage + dt * 10);
       const sl = document.getElementById('vir-slider');
       if (sl) sl.value = Math.round(s.stage);
       const lbl = document.getElementById('v-vir-s');
       if (lbl) lbl.textContent = Math.round(s.stage) + "%";
 
-      const cx = w / 2, cy = h / 2 + 20;
+      const cx = w / 2, cy = h / 2 + 28;
       const isLysing = s.mode === "lytic" && s.stage > 82;
 
+      const drawT4 = (x, y, sc = 1, empty = false) => {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(sc, sc);
+        // Serabut ekor
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 1.8;
+        [[-1, 1], [1, 1]].forEach(([dir]) => {
+          ctx.beginPath();
+          ctx.moveTo(dir * 6, 12);
+          ctx.lineTo(dir * 16, 4);
+          ctx.lineTo(dir * 22, 20);
+          ctx.stroke();
+        });
+        // Selubung ekor berulir
+        ctx.fillStyle = "#10b981";
+        ctx.fillRect(-4, -8, 8, 20);
+        // Lempeng dasar
+        ctx.fillStyle = "#fbbf24";
+        ctx.fillRect(-8, 10, 16, 3);
+        // Kepala ikosahedral
+        ctx.fillStyle = empty ? "rgba(56,189,248,0.28)" : "#0ea5e9";
+        ctx.strokeStyle = "#e0f2fe";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const a = (k * Math.PI) / 3 - Math.PI / 6;
+          const px = Math.cos(a) * 13, py = -20 + Math.sin(a) * 15;
+          if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      };
+
       // Sel bakteri E. coli inang
+      ctx.fillStyle = "rgba(16,185,129,0.12)";
       ctx.strokeStyle = isLysing ? "#f43f5e" : "#34d399";
-      ctx.lineWidth = 4;
-      ctx.setLineDash(isLysing ? [12, 8] : []);
+      ctx.lineWidth = 5;
+      ctx.setLineDash(isLysing ? [12, 9] : []);
       ctx.beginPath();
-      ctx.roundRect(cx - 135, cy - 65, 270, 130, 60);
+      ctx.roundRect(cx - 140, cy - 62, 280, 124, 62);
+      ctx.fill();
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Bakteriofag T4 di puncak sel
-      const fagY = s.stage < 20 ? cy - 125 + s.stage * 2.2 : cy - 82;
-      ctx.fillStyle = "#38bdf8";
+      // Kromosom bakteri (lingkaran biru samar)
+      ctx.strokeStyle = "rgba(56,189,248,0.45)";
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(cx, fagY - 22, 14, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillRect(cx - 3, fagY - 8, 6, 22);
+      ctx.ellipse(cx - 45, cy, 42, 22, 0.2, 0, Math.PI * 2);
+      ctx.stroke();
 
-      // Virion di dalam sel
-      const virCount = s.mode === "lytic" && s.stage > 45 ? Math.floor((s.stage - 45) / 5) : 0;
-      ctx.fillStyle = "#fbbf24";
-      for (let i = 0; i < virCount; i++) {
-        const vx = cx - 85 + (i % 6) * 32;
-        const vy = cy - 20 + Math.floor(i / 6) * 35;
+      // Profag menyisip (khusus lisogenik > 40%)
+      if (s.mode === "lysogenic" && s.stage > 40) {
+        ctx.strokeStyle = "#f43f5e";
+        ctx.lineWidth = 4;
         ctx.beginPath();
-        ctx.arc(vx, vy, 7, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.arc(cx - 45, cy, 24, -0.4, 0.9);
+        ctx.stroke();
+      }
+
+      // Bakteriofag T4 utama menempel di permukaan
+      const fagY = s.stage < 18 ? cy - 125 + s.stage * 2.5 : cy - 80;
+      drawT4(cx, fagY, 1.05, s.stage > 26);
+
+      // DNA virus disuntikkan ke dalam sel
+      if (s.stage > 18 && s.stage < 45) {
+        ctx.strokeStyle = "#f43f5e";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        const depth = (s.stage - 18) * 1.8;
+        ctx.moveTo(cx, cy - 62);
+        ctx.quadraticCurveTo(cx + 8, cy - 62 + depth * 0.5, cx, cy - 62 + depth);
+        ctx.stroke();
+      }
+
+      // Perakitan virion T4 baru di dalam sel (siklus litik)
+      const virCount = s.mode === "lytic" && s.stage > 45 ? Math.floor((s.stage - 45) / 7) : 0;
+      for (let i = 0; i < virCount; i++) {
+        const vx = cx + 12 + (i % 4) * 32 + (isLysing ? (i % 2 === 0 ? -18 : 22) : 0);
+        const vy = cy - 10 + Math.floor(i / 4) * 34 + (isLysing ? -24 : 0);
+        drawT4(vx, vy, 0.52, false);
       }
 
       const steps = s.mode === "lytic"
@@ -275,8 +450,8 @@ const MODULES_BIOTECH_MICRO = {
         m1: steps[idx].split(".")[0], m2: virCount + " Virion", m3: isLysing ? "0% (Lisis)" : "100%", m4: s.mode === "lytic" ? "Litik" : "Lisogenik", chartVal: s.stage,
         title: `Siklus ${s.mode === "lytic" ? "Litik" : "Lisogenik"} — ${steps[idx]}`,
         desc: s.mode === "lytic"
-          ? "Virion mengambil alih mesin sintesis bakteri dan menghancurkan dinding sel inang (lisis) untuk melepaskan ratusan virus baru."
-          : "DNA virus menyisip ke kromosom bakteri membentuk profag tanpa melisiskan inang; ikut terkopi setiap bakteri membelah."
+          ? "Virion T4 menempel pada reseptor E. coli, menyuntikkan DNA, merakit virion baru, lalu melisiskan dinding sel inang."
+          : "DNA virus menyisip ke kromosom bakteri membentuk profag (merah) tanpa melisiskan inang; ikut terkopi setiap bakteri membelah."
       };
     }
   },
@@ -302,19 +477,72 @@ const MODULES_BIOTECH_MICRO = {
     update(dt, ctx, w, h) {
       const s = this.state;
       const cx = w / 2, cy = h / 2;
-      const color = s.type === "gram_pos" ? "#9333ea" : s.type === "gram_neg" ? "#f43f5e" : "#f59e0b";
-      const wallThick = s.type === "gram_pos" ? 12 : 4;
 
-      ctx.strokeStyle = color;
-      ctx.lineWidth = wallThick;
+      // Flagela bergerak
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.roundRect(cx - 110, cy - 45, 220, 90, 45);
+      for (let x = 0; x <= 75; x += 4) {
+        const fy = Math.sin(x * 0.16 - Date.now() * 0.008) * 12;
+        if (x === 0) ctx.moveTo(cx + 110, cy); else ctx.lineTo(cx + 110 + x, cy + fy);
+      }
       ctx.stroke();
 
-      ctx.fillStyle = "#38bdf8";
-      ctx.font = "12px monospace";
+      // Pili di sekeliling
+      ctx.strokeStyle = "rgba(203,213,225,0.6)";
+      ctx.lineWidth = 1.4;
+      for (let i = 0; i < 10; i++) {
+        const a = (i * Math.PI * 2) / 10;
+        const px = cx + Math.cos(a) * 112;
+        const py = cy + Math.sin(a) * 48;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(cx + Math.cos(a) * 128, cy + Math.sin(a) * 62);
+        ctx.stroke();
+      }
+
+      // Lapisan dinding sel sesuai tipe
+      if (s.type === "gram_pos") {
+        // Peptidoglikan tebal ungu (kristal violet)
+        ctx.fillStyle = "rgba(147,51,234,0.22)";
+        ctx.strokeStyle = "#9333ea";
+        ctx.lineWidth = 14;
+        ctx.beginPath(); ctx.roundRect(cx - 112, cy - 48, 224, 96, 48); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "#e9d5ff"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(cx - 98, cy - 34, 196, 68, 34); ctx.stroke();
+      } else if (s.type === "gram_neg") {
+        // Membran luar LPS merah muda + peptidoglikan tipis
+        ctx.fillStyle = "rgba(244,63,94,0.2)";
+        ctx.strokeStyle = "#f43f5e";
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.roundRect(cx - 114, cy - 50, 228, 100, 50); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "#fb7185"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.roundRect(cx - 104, cy - 40, 208, 80, 40); ctx.stroke(); ctx.setLineDash([]);
+      } else {
+        // Archaea ekstremofil: ikatan eter tahan panas
+        ctx.fillStyle = "rgba(245,158,11,0.22)";
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.roundRect(cx - 112, cy - 48, 224, 96, 48); ctx.fill(); ctx.stroke();
+      }
+
+      // DNA Nukleoid di dalam
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let x = -52; x <= 52; x += 5) {
+        const dy = Math.sin(x * 0.2) * 12;
+        if (x === -52) ctx.moveTo(cx + x, cy + dy); else ctx.lineTo(cx + x, cy + dy);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 11px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(s.type === "archaea" ? "Pseudopeptidoglikan + Lipid Eter" : `Peptidoglikan (${s.type === "gram_pos" ? "Tebal" : "Tipis + LPS"})`, cx, cy + 4);
+      ctx.fillText(
+        s.type === "archaea" ? "Pseudopeptidoglikan + Lipid Eter" : (s.type === "gram_pos" ? "Peptidoglikan Tebal (Ungu)" : "Membran Luar LPS + Peptidoglikan Tipis"),
+        cx, cy + 72
+      );
 
       const survive = s.type === "archaea" ? (s.temp > 60 ? 100 : 45) : (s.temp < 55 ? 95 : 10);
       return {
@@ -345,20 +573,74 @@ const MODULES_BIOTECH_MICRO = {
     },
     update(dt, ctx, w, h) {
       const s = this.state;
-      const targetX = s.org === "euglena" ? (w / 2) + (s.light - 50) * 2.2 : w / 2 + Math.sin(Date.now() * 0.002) * 55;
+      const targetX = s.org === "euglena" ? (w / 2) + (s.light - 50) * 2.2 : w / 2 + Math.sin(Date.now() * 0.002) * 50;
       s.pos += (targetX - (s.pos || w / 2)) * dt * 2;
       const cy = h / 2;
+      const t = Date.now() * 0.006;
 
-      ctx.fillStyle = s.org === "euglena" ? "#22c55e" : "#38bdf8";
-      ctx.beginPath();
-      ctx.ellipse(s.pos, cy, s.org === "amoeba" ? 48 : 65, 28, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.save();
+      ctx.translate(s.pos, cy);
+
+      if (s.org === "paramecium") {
+        // Silia bergetar di sekeliling
+        ctx.strokeStyle = "rgba(186,230,253,0.75)";
+        ctx.lineWidth = 1.5;
+        for (let a = 0; a < Math.PI * 2; a += 0.25) {
+          const x0 = Math.cos(a) * 66, y0 = Math.sin(a) * 28;
+          ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 * 1.15 + Math.sin(t + a * 3) * 3, y0 * 1.25); ctx.stroke();
+        }
+        ctx.fillStyle = "rgba(56,189,248,0.6)";
+        ctx.strokeStyle = "#e0f2fe";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(0, 0, 66, 28, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Makronukleus
+        ctx.fillStyle = "#1e3a8a";
+        ctx.beginPath(); ctx.ellipse(-10, -2, 16, 8, 0.2, 0, Math.PI * 2); ctx.fill();
+        // Vakuola kontraktil bintang
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath(); ctx.arc(34, 0, 6, 0, Math.PI * 2); ctx.fill();
+      } else if (s.org === "euglena") {
+        // Flagela panjang bergerak
+        ctx.strokeStyle = "#bef264";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let x = 0; x <= 55; x += 4) {
+          const fy = Math.sin(x * 0.2 - t * 2) * 8;
+          if (x === 0) ctx.moveTo(58, 0); else ctx.lineTo(58 + x, fy);
+        }
+        ctx.stroke();
+        // Tubuh hijau lonjong
+        ctx.fillStyle = "rgba(34,197,94,0.72)";
+        ctx.strokeStyle = "#bbf7d0";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(0, 0, 60, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Stigma (bintik mata merah)
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath(); ctx.arc(38, -6, 4.5, 0, Math.PI * 2); ctx.fill();
+      } else {
+        // Amoeba dengan pseudopodia dinamis
+        ctx.fillStyle = "rgba(56,189,248,0.45)";
+        ctx.strokeStyle = "#bae6fd";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.2) {
+          const r = 38 + Math.sin(a * 4 + t * 0.5) * 14 + Math.cos(a * 3 - t * 0.3) * 8;
+          const px = Math.cos(a) * r, py = Math.sin(a) * r * 0.8;
+          if (a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#1d4ed8";
+        ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
 
       const tool = s.org === "paramecium" ? "Silia" : s.org === "euglena" ? "Flagela + Stigma" : "Pseudopodia";
       return {
         m1: s.org.toUpperCase(), m2: tool, m3: s.org === "euglena" ? "Positif" : "Netral", m4: "Aktif", chartVal: s.light,
         title: `Protista: ${s.org.charAt(0).toUpperCase() + s.org.slice(1)}`,
-        desc: "Euglena memiliki bintik mata (stigma) dan kloroplas sehingga bergerak mendekati cahaya (fototaksis positif) untuk berfotosintesis."
+        desc: "Euglena memiliki bintik mata (stigma merah) dan kloroplas sehingga bergerak mendekati cahaya (fototaksis positif) untuk berfotosintesis."
       };
     }
   },
@@ -380,22 +662,33 @@ const MODULES_BIOTECH_MICRO = {
     update(dt, ctx, w, h) {
       const s = this.state;
       const cx = w / 2, cy = h / 2;
-      // Cawan petri
-      ctx.fillStyle = "#1e293b";
-      ctx.beginPath();
-      ctx.arc(cx, cy, 130, 0, Math.PI * 2);
-      ctx.fill();
 
-      const zone = s.penicillin ? 52 : 0;
+      // Cawan petri kaca + media agar
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(cx, cy, 132, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Koloni bakteri kuning merata di media agar
+      ctx.fillStyle = "rgba(250,204,21,0.28)";
+      ctx.beginPath(); ctx.arc(cx, cy, 124, 0, Math.PI * 2); ctx.fill();
+
+      const zone = s.penicillin ? 54 : 0;
       if (s.penicillin) {
-        ctx.fillStyle = "rgba(2, 6, 23, 0.85)";
-        ctx.beginPath();
-        ctx.arc(cx, cy, zone, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#34d399";
-        ctx.beginPath();
-        ctx.arc(cx, cy, 14, 0, Math.PI * 2);
-        ctx.fill();
+        // Zona bening (clear zone) tanpa bakteri
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath(); ctx.arc(cx, cy, zone, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(56,189,248,0.4)";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Koloni jamur Penicillium hijau kebiruan bertepi putih
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#0d9488";
+        ctx.beginPath(); ctx.arc(cx, cy, 13, 0, Math.PI * 2); ctx.fill();
       }
 
       return {

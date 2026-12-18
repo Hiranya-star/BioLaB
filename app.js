@@ -1,3 +1,4 @@
+
 // ================= INISIALISASI GLOBAL =================
 const LAB_MODULES = Object.assign({}, MODULES_BIOTECH_MICRO, MODULES_CELL_PHYSIO_GEN);
 let currentView = 'home';
@@ -220,7 +221,6 @@ function updateMicroscope() {
   ctx.restore();
   ctx.filter = 'none';
 
-  // Efek Pewarnaan (Staining)
   const tintMap = {
     none: null,
     iodine: 'rgba(180, 83, 9, 0.24)',
@@ -232,7 +232,6 @@ function updateMicroscope() {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
 
-  // Skala Mikrometer Okuler & Koordinat Stage
   const umScale = Math.round(10000 / mag);
   ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
   ctx.lineWidth = 2;
@@ -331,7 +330,7 @@ function openSpecimenAction(type, target) {
   }
 }
 
-// ================= 3. 3D BIOLOGY VIEWER =================
+// ================= 3. 3D BIOLOGY VIEWER (MODEL REALISTIS) =================
 const v3dState = {
   model: 'virus_t4',
   rotX: 0.3,
@@ -536,31 +535,78 @@ function draw3DViewer(dt) {
     drawLabel(0, 82, -32); drawLabel(1, 82, 8); drawLabel(2, 82, 48);
   }
 
-  // ================= 3. JAMUR / FUNGI =================
-  else if (m.includes('fungi') || m.includes('jamur') || m.includes('mushroom') || m.includes('rhizopus')) {
+  // ================= 3A. JAMUR ASCOMYCOTA (ASKOKARP & ASKUS) =================
+  else if (m.includes('asco')) {
+    const sel0 = v3dState.selectedPart === 0;
+    const sel1 = v3dState.selectedPart === 1;
+    const sel2 = v3dState.selectedPart === 2;
+
+    // Hifa / Miselium bersekat di dasar
+    ctx.strokeStyle = sel2 ? '#f43f5e' : '#e2e8f0';
+    ctx.lineWidth = 2.2;
+    [-0.9, -0.45, 0, 0.45, 0.9].forEach((b, i) => {
+      ctx.beginPath();
+      ctx.moveTo(b * 18, 66);
+      ctx.quadraticCurveTo(b * 58, 92, b * (92 + Math.sin(ry + i) * 8), 108);
+      ctx.stroke();
+    });
+    drawLabel(2, 98, 96);
+
+    // Mangkuk / Cawan Askokarp (Apotesium)
+    const cupGrad = ctx.createLinearGradient(-82, -20, 82, 70);
+    cupGrad.addColorStop(0, sel0 ? '#fda4af' : '#f59e0b');
+    cupGrad.addColorStop(1, sel0 ? '#be123c' : '#92400e');
+    ctx.fillStyle = cupGrad;
+    ctx.strokeStyle = '#fde68a';
+    ctx.lineWidth = sel0 ? 2.8 : 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-78, -28 - exp * 0.25);
+    ctx.bezierCurveTo(-84, 52, -32, 72, 0, 72);
+    ctx.bezierCurveTo(32, 72, 84, 52, 78, -28 - exp * 0.25);
+    ctx.quadraticCurveTo(0, -4, -78, -28 - exp * 0.25);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    drawLabel(0, 92, 22);
+
+    // Kantong Askus berisi 8 Askospora
+    [-40, -14, 14, 40].forEach((ax, idx) => {
+      const ay = -18 - exp * 0.55 + Math.sin(ry + idx) * 2;
+      ctx.fillStyle = sel1 ? 'rgba(244,63,94,0.45)' : 'rgba(56,189,248,0.28)';
+      ctx.strokeStyle = sel1 ? '#f43f5e' : '#7dd3fc';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(ax - 9, ay - 52, 18, 56, 9);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#fde047';
+      for (let s = 0; s < 8; s++) {
+        ctx.beginPath();
+        ctx.ellipse(ax, ay - 44 + s * 6, 4.2, 2.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+    drawLabel(1, 72, -52);
+  }
+
+  // ================= 3B. JAMUR BASIDIOMYCOTA (TUDUNG, LAMELA & BASIDIUM) =================
+  else if (m.includes('basidio') || m.includes('fungi') || m.includes('jamur') || m.includes('mushroom')) {
     const selCap = v3dState.selectedPart === 0;
     const selStem = v3dState.selectedPart === 1;
     const selHypha = v3dState.selectedPart === 2;
 
-    // 3. Hifa & Miselium bercabang di dasar
-    const baseY = 78 + exp * 0.6;
+    const baseY = 78 + exp * 0.5;
     ctx.strokeStyle = selHypha ? '#f43f5e' : '#e2e8f0';
     ctx.lineWidth = 2;
-    const branches = [-1, -0.6, -0.25, 0.25, 0.6, 1];
-    branches.forEach((b, i) => {
+    [-1, -0.6, -0.25, 0.25, 0.6, 1].forEach((b, i) => {
       ctx.beginPath();
       ctx.moveTo(b * 12, baseY - 12);
-      ctx.quadraticCurveTo(b * 55, baseY + 18, b * (95 + Math.sin(ry + i) * 10), baseY + 28 + (i % 2) * 8);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(b * 48, baseY + 12);
-      ctx.lineTo(b * 68, baseY + 34);
+      ctx.quadraticCurveTo(b * 55, baseY + 16, b * (95 + Math.sin(ry + i) * 8), baseY + 28);
       ctx.stroke();
     });
     drawLabel(2, 100, baseY + 18);
 
-    // 2. Tangkai (Stipe) & Cincin (Annulus)
-    const stemY = 12;
     ctx.fillStyle = selStem ? '#f43f5e' : '#fef3c7';
     ctx.strokeStyle = '#d97706';
     ctx.lineWidth = 1.6;
@@ -572,33 +618,30 @@ function draw3DViewer(dt) {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    // Cincin annulus
+
     ctx.fillStyle = selStem ? '#fda4af' : '#fde68a';
     ctx.beginPath();
     ctx.ellipse(0, 12, 23, 6.5, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    drawLabel(1, 56, stemY + 6);
+    drawLabel(1, 56, 18);
 
-    // 1. Tudung (Pileus) & Lamela (Bilah Spora)
-    const capY = -28 - exp * 0.7 + tilt * 0.25;
+    const capY = -28 - exp * 0.6 + tilt * 0.25;
     ctx.save();
     ctx.translate(0, capY);
-    // Bagian bawah tudung (lamela)
-    ctx.fillStyle = '#78350f';
+    ctx.fillStyle = '#451a03';
     ctx.beginPath();
     ctx.ellipse(0, 6, 86, 22, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = '#fbbf24';
-    ctx.lineWidth = 1;
-    for (let i = 0; i < 16; i++) {
-      const a = (i * Math.PI * 2) / 16 + ry * 0.5;
+    ctx.lineWidth = 1.1;
+    for (let i = 0; i < 18; i++) {
+      const a = (i * Math.PI * 2) / 18 + ry * 0.4;
       ctx.beginPath();
       ctx.moveTo(0, 6);
       ctx.lineTo(Math.cos(a) * 84, 6 + Math.sin(a) * 20);
       ctx.stroke();
     }
-    // Kubah tudung jamur
     const capGrad = ctx.createRadialGradient(-24, -40, 12, 0, -10, 92);
     capGrad.addColorStop(0, selCap ? '#fda4af' : '#fb923c');
     capGrad.addColorStop(1, selCap ? '#be123c' : '#991b1b');
@@ -612,16 +655,6 @@ function draw3DViewer(dt) {
     ctx.strokeStyle = '#fed7aa';
     ctx.lineWidth = selCap ? 2.6 : 1.4;
     ctx.stroke();
-
-    // Bintik putih alami pada tudung
-    const spots = [[-42, -26, 8], [-12, -46, 10], [28, -38, 9], [52, -16, 7], [-5, -18, 6], [-62, -6, 5]];
-    ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    spots.forEach(([sx, sy, sr]) => {
-      const shiftX = sx + Math.sin(ry) * 6;
-      ctx.beginPath();
-      ctx.ellipse(shiftX, sy, sr, sr * 0.68, 0, 0, Math.PI * 2);
-      ctx.fill();
-    });
     ctx.restore();
     drawLabel(0, 96, capY - 24);
   }
@@ -632,7 +665,6 @@ function draw3DViewer(dt) {
     const sel1 = v3dState.selectedPart === 1;
     const sel2 = v3dState.selectedPart === 2;
 
-    // Dinding sel heksagonal/segi panjang berlapis + membran plasma
     ctx.fillStyle = sel0 ? 'rgba(244,63,94,0.2)' : 'rgba(21,128,61,0.3)';
     ctx.strokeStyle = sel0 ? '#f43f5e' : '#16a34a';
     ctx.lineWidth = 10;
@@ -641,7 +673,6 @@ function draw3DViewer(dt) {
     ctx.fill();
     ctx.stroke();
 
-    // Membran dalam
     ctx.fillStyle = 'rgba(134,239,172,0.12)';
     ctx.strokeStyle = '#86efac';
     ctx.lineWidth = 2;
@@ -650,7 +681,6 @@ function draw3DViewer(dt) {
     ctx.fill();
     ctx.stroke();
 
-    // Vakuola tengah besar
     ctx.fillStyle = 'rgba(56,189,248,0.28)';
     ctx.strokeStyle = '#38bdf8';
     ctx.lineWidth = 2.2;
@@ -662,7 +692,6 @@ function draw3DViewer(dt) {
     ctx.fill();
     ctx.stroke();
 
-    // Nukleus + Retikulum Endoplasma di sekitarnya
     const nx = 68 + exp * 0.15, ny = -30;
     ctx.strokeStyle = '#c084fc';
     ctx.lineWidth = 3;
@@ -672,7 +701,6 @@ function draw3DViewer(dt) {
     ctx.fillStyle = '#3b0764';
     ctx.beginPath(); ctx.arc(nx + 5, ny - 4, 10, 0, Math.PI * 2); ctx.fill();
 
-    // Kloroplas bertumpuk grana
     const chPos = [[-68, -72, 0.1], [28, 60, -0.1], [78, 42, 0.3], [-24, 72, 0]];
     chPos.forEach(([px, py, ang]) => {
       ctx.save();
@@ -687,7 +715,6 @@ function draw3DViewer(dt) {
       ctx.restore();
     });
 
-    // Mitokondria kecil
     ctx.fillStyle = '#ea580c';
     ctx.beginPath(); ctx.ellipse(84, -72, 15, 7, 0.4, 0, Math.PI * 2); ctx.fill();
 
@@ -700,7 +727,6 @@ function draw3DViewer(dt) {
     const sel1 = v3dState.selectedPart === 1;
     const sel2 = v3dState.selectedPart === 2;
 
-    // Membran plasma organik lentur
     const rX = 132 + exp * 0.25, rY = 98 + exp * 0.2;
     ctx.fillStyle = sel0 ? 'rgba(244,63,94,0.2)' : 'rgba(56,189,248,0.16)';
     ctx.strokeStyle = sel0 ? '#f43f5e' : '#38bdf8';
@@ -716,7 +742,6 @@ function draw3DViewer(dt) {
     ctx.fill();
     ctx.stroke();
 
-    // Retikulum Endoplasma & Badan Golgi
     ctx.strokeStyle = '#60a5fa';
     ctx.lineWidth = 4;
     for (let i = 0; i < 3; i++) {
@@ -724,7 +749,6 @@ function draw3DViewer(dt) {
       ctx.arc(0, 0, 44 + i * 9, Math.PI * 0.75, Math.PI * 1.65);
       ctx.stroke();
     }
-    // Badan Golgi (oranye-kuning bertumpuk)
     ctx.strokeStyle = '#fbbf24';
     ctx.lineWidth = 4;
     for (let i = 0; i < 3; i++) {
@@ -733,7 +757,6 @@ function draw3DViewer(dt) {
       ctx.stroke();
     }
 
-    // Nukleus + pori + nukleolus
     ctx.fillStyle = sel1 ? '#f43f5e' : '#9333ea';
     ctx.strokeStyle = '#e9d5ff';
     ctx.lineWidth = 2;
@@ -741,7 +764,6 @@ function draw3DViewer(dt) {
     ctx.fillStyle = '#3b0764';
     ctx.beginPath(); ctx.arc(7, -5, 11, 0, Math.PI * 2); ctx.fill();
 
-    // Mitokondria berkrista
     const mPos = [[-74, 24, -0.5], [70, 38, 0.4], [-58, -56, 0.25]];
     mPos.forEach(([px, py, ang]) => {
       ctx.save();
@@ -754,7 +776,6 @@ function draw3DViewer(dt) {
       ctx.restore();
     });
 
-    // Sentriol (sepasang silinder tegak lurus)
     ctx.fillStyle = '#34d399';
     ctx.fillRect(36, -66, 16, 6);
     ctx.fillRect(41, -72, 6, 16);
@@ -772,7 +793,6 @@ function draw3DViewer(dt) {
     ctx.save();
     ctx.scale(beat, beat);
 
-    // Pembuluh besar: Vena Cava (biru) & Aorta (merah melengkung)
     ctx.strokeStyle = sel2 ? '#f43f5e' : '#2563eb';
     ctx.lineWidth = 18; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(-36, -40); ctx.lineTo(-42, -96); ctx.stroke();
@@ -784,12 +804,10 @@ function draw3DViewer(dt) {
     ctx.bezierCurveTo(6, -104, 54, -104, 58, -48);
     ctx.stroke();
 
-    // Arteri pulmonalis (biru-ungu menyilang)
     ctx.strokeStyle = '#3b82f6';
     ctx.lineWidth = 14;
     ctx.beginPath(); ctx.moveTo(-14, -44); ctx.lineTo(28, -74); ctx.stroke();
 
-    // Badan otot jantung (miokardium) - bentuk anatomi asimetris
     const hGrad = ctx.createRadialGradient(-20, -10, 12, 0, 15, 95);
     hGrad.addColorStop(0, sel0 ? '#fda4af' : '#ef4444');
     hGrad.addColorStop(1, sel0 ? '#9f1239' : '#7f1d1d');
@@ -805,7 +823,6 @@ function draw3DViewer(dt) {
     ctx.fill();
     ctx.stroke();
 
-    // Sekat antar bilik & atrium (garis koroner)
     ctx.strokeStyle = sel1 ? '#fde047' : 'rgba(254,202,202,0.75)';
     ctx.lineWidth = 2.6;
     ctx.beginPath();
@@ -815,7 +832,6 @@ function draw3DViewer(dt) {
     ctx.quadraticCurveTo(0, 6, 46, -12);
     ctx.stroke();
 
-    // Percabangan pembuluh koroner halus
     ctx.strokeStyle = '#60a5fa';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
@@ -836,7 +852,6 @@ function draw3DViewer(dt) {
     ctx.save();
     ctx.rotate(Math.sin(ry * 0.5) * 0.14);
 
-    // Membran luar (kapsul cokelat-oranye)
     const mGrad = ctx.createLinearGradient(-130, -65, 130, 65);
     mGrad.addColorStop(0, sel0 ? '#fda4af' : '#fb923c');
     mGrad.addColorStop(1, sel0 ? '#9f1239' : '#9a3412');
@@ -848,28 +863,24 @@ function draw3DViewer(dt) {
     ctx.fill();
     ctx.stroke();
 
-    // Ruang matriks di dalam
     ctx.fillStyle = sel2 ? 'rgba(244,63,94,0.45)' : '#fef3c7';
     ctx.beginPath();
     ctx.roundRect(-118, -50, 236, 100, 50);
     ctx.fill();
 
-    // Membran dalam berlipat-lipat (Krista)
     ctx.strokeStyle = sel1 ? '#f43f5e' : '#c2410c';
     ctx.lineWidth = 6;
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(-110, 0);
-    const folds = [
+    [
       [-95, -36], [-80, 34], [-64, -38], [-48, 36],
       [-30, -40], [-14, 38], [4, -40], [20, 38],
       [38, -38], [54, 34], [72, -36], [88, 32], [108, 0]
-    ];
-    folds.forEach(([fx, fy]) => ctx.lineTo(fx, fy));
+    ].forEach(([fx, fy]) => ctx.lineTo(fx, fy));
     ctx.stroke();
 
-    // DNA mitokondria melingkar & titik ribosom
     ctx.strokeStyle = '#2563eb';
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(-40, 0, 9, 0, Math.PI * 2); ctx.stroke();
@@ -1261,7 +1272,7 @@ function saveGrowthToNotebook() {
   alert("Data kurva pertumbuhan berhasil disimpan ke Digital Lab Notebook!");
 }
 
-// ================= 5. CELL EXPLORER =================
+// ================= 5. CELL EXPLORER (REALISTIS) =================
 let cellExpType = 'plant';
 let cellPathwayActive = false;
 let cellPathwayTimer = null;
@@ -1290,36 +1301,60 @@ function drawCellExplorer() {
   const cx = c.width / 2, cy = c.height / 2;
 
   if (cellExpType === 'plant') {
-    ctx.strokeStyle = '#22c55e';
-    ctx.lineWidth = 8;
-    ctx.strokeRect(cx - 190, cy - 135, 380, 270);
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
-    ctx.fillRect(cx - 155, cy - 95, 160, 180);
-    ctx.fillStyle = '#16a34a';
-    ctx.beginPath();
-    ctx.ellipse(cx + 110, cy - 65, 35, 18, 0.3, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.fillStyle = 'rgba(21,128,61,0.22)';
+    ctx.strokeStyle = '#16a34a';
+    ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.roundRect(cx - 200, cy - 140, 400, 280, 22); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#86efac'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(cx - 188, cy - 128, 376, 256, 16); ctx.stroke();
+
+    ctx.fillStyle = 'rgba(56,189,248,0.28)';
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(cx - 165, cy - 95, 180, 185, 28); ctx.fill(); ctx.stroke();
+
+    [[cx + 120, cy - 82], [cx + 42, cy + 92], [cx - 110, cy - 110]].forEach(([px, py]) => {
+      ctx.fillStyle = '#15803d'; ctx.strokeStyle = '#bbf7d0'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.ellipse(px, py, 26, 12, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#86efac';
+      ctx.fillRect(px - 10, py - 4, 5, 8); ctx.fillRect(px - 2, py - 5, 5, 10); ctx.fillRect(px + 6, py - 4, 5, 8);
+    });
   } else {
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, 195, 140, 0, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.fillStyle = 'rgba(56,189,248,0.16)';
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.ellipse(cx, cy, 200, 142, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
     ctx.fillStyle = '#fbbf24';
-    ctx.fillRect(cx - 110, cy - 60, 18, 8);
-    ctx.fillRect(cx - 105, cy - 65, 8, 18);
+    ctx.fillRect(cx - 125, cy - 68, 20, 7);
+    ctx.fillRect(cx - 119, cy - 75, 7, 20);
+
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 4;
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.arc(cx + 112, cy - 45 + i * 10, 20 - i * 2, Math.PI * 0.1, Math.PI * 0.9);
+      ctx.stroke();
+    }
   }
 
-  // Nukleus & Mitokondria
-  ctx.fillStyle = '#9333ea';
-  ctx.beginPath();
-  ctx.arc(cx + 65, cy + 35, 42, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 4;
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    ctx.arc(cx + 68, cy + 20, 48 + i * 9, Math.PI * 0.7, Math.PI * 1.55);
+    ctx.stroke();
+  }
 
-  ctx.fillStyle = '#f43f5e';
-  ctx.beginPath();
-  ctx.ellipse(cx - 65, cy + 65, 34, 16, -0.4, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.fillStyle = '#9333ea'; ctx.strokeStyle = '#e9d5ff'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cx + 68, cy + 20, 38, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#3b0764';
+  ctx.beginPath(); ctx.arc(cx + 76, cy + 14, 12, 0, Math.PI * 2); ctx.fill();
+
+  ctx.save();
+  ctx.translate(cx - 60, cy + 65);
+  ctx.rotate(-0.35);
+  ctx.fillStyle = '#ea580c';
+  ctx.beginPath(); ctx.ellipse(0, 0, 34, 16, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-20, 0); ctx.lineTo(-10, -8); ctx.lineTo(0, 8); ctx.lineTo(10, -8); ctx.lineTo(20, 0); ctx.stroke();
+  ctx.restore();
 
   const keys = cellExpType === 'plant'
     ? ['Nukleus', 'Mitokondria', 'Ribosom', 'Kloroplas', 'Vakuola']
@@ -1460,106 +1495,7 @@ function askDnaQuiz() {
     </div>`;
 }
 
-// ================= 7. BIO CASE INVESTIGATION =================
-let caseAnswersState = {};
-
-function loadBioCase(idx) {
-  const c = BIO_CASES[+idx];
-  const container = document.getElementById('case-container');
-  if (!container) return;
-
-  if (!c) {
-    container.innerHTML = `<div class="info-card">Data kasus #${+idx + 1} belum ditemukan.</div>`;
-    return;
-  }
-
-  caseAnswersState = {};
-  const questionsList = c.questions || [];
-
-  const qHtml = questionsList.map((item, qIdx) => `
-    <div class="guide-block" style="margin-top:8px;">
-      <h4>${item.q}</h4>
-      <div style="display:flex; flex-direction:column; gap:5px; margin-top:6px;">
-        ${item.opts.map((opt, oIdx) => `
-          <button class="ui-btn" style="text-align:left;" id="case-q-${qIdx}-o-${oIdx}" onclick="answerBioCaseQuestion(${idx}, ${qIdx}, ${oIdx})">
-            ${String.fromCharCode(65 + oIdx)}. ${opt}
-          </button>
-        `).join('')}
-      </div>
-      <div id="case-exp-${qIdx}" style="font-size:11px; margin-top:5px; display:none;"></div>
-    </div>
-  `).join('');
-
-  container.innerHTML = `
-    <div class="pillar-card" style="width:100%;">
-      <div class="pillar-badge">STUDI KASUS ILMIAH #${+idx + 1}</div>
-      <h3>${c.title}</h3>
-      <p style="margin-top:6px;"><b>Skenario Lapangan:</b> ${c.scenario}</p>
-      <div class="info-card" style="margin-top:8px; border-left-color:#fbbf24;">
-        <b>🔬 Temuan Data Laboratorium:</b><br>${c.data}
-      </div>
-      <div style="margin-top:10px;">
-        <b style="color:#38bdf8; font-size:12px;">🧪 Pertanyaan Investigasi Bertingkat:</b>
-        ${qHtml}
-      </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; flex-wrap:wrap; gap:8px;">
-        <span id="case-score-label" style="font-size:12px; font-weight:700; color:#34d399;">Skor Investigasi: 0 / ${questionsList.length}</span>
-        <button class="ui-btn green-active" onclick="saveBioCaseToNotebook(${idx})">📌 Simpan Hasil Investigasi ke Lab Notebook</button>
-      </div>
-    </div>
-  `;
-}
-
-function answerBioCaseQuestion(caseIdx, qIdx, optIdx) {
-  const c = BIO_CASES[caseIdx];
-  if (!c) return;
-  const questionsList = c.questions || [];
-  const qObj = questionsList[qIdx];
-  if (!qObj || caseAnswersState[qIdx] !== undefined) return;
-
-  caseAnswersState[qIdx] = optIdx;
-  const isCorrect = optIdx === qObj.ans;
-
-  qObj.opts.forEach((_, i) => {
-    const btn = document.getElementById(`case-q-${qIdx}-o-${i}`);
-    if (!btn) return;
-    if (i === qObj.ans) btn.classList.add('green-active');
-    else if (i === optIdx && !isCorrect) btn.classList.add('danger-active');
-  });
-
-  const expBox = document.getElementById(`case-exp-${qIdx}`);
-  if (expBox) {
-    expBox.style.display = 'block';
-    expBox.style.color = isCorrect ? '#34d399' : '#fda4af';
-    expBox.innerHTML = `${isCorrect ? '✅ <b>Tepat!</b>' : '❌ <b>Kurang tepat.</b>'} ${qObj.exp}`;
-  }
-
-  let correctCount = 0;
-  Object.keys(caseAnswersState).forEach(k => {
-    if (caseAnswersState[k] === questionsList[k]?.ans) correctCount++;
-  });
-  const scoreLbl = document.getElementById('case-score-label');
-  if (scoreLbl) scoreLbl.textContent = `Skor Investigasi: ${correctCount} / ${questionsList.length}`;
-}
-
-function saveBioCaseToNotebook(caseIdx) {
-  const c = BIO_CASES[caseIdx];
-  if (!c) return;
-  labNotes.unshift({
-    id: Date.now(),
-    title: `Investigasi Kasus: ${c.title}`,
-    problem: c.scenario,
-    hypothesis: "Analisis keterkaitan data laboratorium dengan mekanisme biologis.",
-    tools: "Data Observasi Lapangan & Uji Laboratorium",
-    steps: "1. Telaah skenario kasus; 2. Analisis data uji lab; 3. Uji hipotesis melalui pertanyaan bertingkat.",
-    result: `Temuan: ${c.data} | ${document.getElementById('case-score-label')?.textContent || 'Selesai'}`,
-    date: new Date().toLocaleDateString('id-ID')
-  });
-  saveNotesStorage();
-  alert("Hasil investigasi kasus berhasil disimpan ke Digital Lab Notebook!");
-}
-
-// ================= 8. DIGITAL LAB NOTEBOOK =================
+// ================= 7. DIGITAL LAB NOTEBOOK =================
 function saveNotesStorage() {
   localStorage.setItem('biolab_notes', JSON.stringify(labNotes));
   document.getElementById('nb-badge').textContent = labNotes.length;
@@ -1609,7 +1545,7 @@ function renderNotebook() {
   `).join('');
 }
 
-// ================= 9. EXPERIMENT COMPARISON =================
+// ================= 8. EXPERIMENT COMPARISON =================
 function runComparisonDemo() {
   compRows = [
     { name: 'Fermentasi Ragi', variable: 'Suhu 32°C, pH 5.0', resultText: '92 mL/m', numVal: 92, status: 'Optimum' },
@@ -1654,7 +1590,7 @@ function renderComparison() {
     : 'Belum ada data perbandingan. Klik <b>🔄 Muat Contoh Perbandingan</b> atau tekan tombol <b>📊 Bandingkan</b> dari Experiment Simulator.';
 }
 
-// ================= 10. MICROSCOPE ANNOTATION =================
+// ================= 9. MICROSCOPE ANNOTATION =================
 let annoColor = '#fbbf24';
 let annoMarkers = [];
 let annoBgImg = null;
@@ -1749,7 +1685,7 @@ function saveAnnotatedImage() {
   link.click();
 }
 
-// ================= 11. LIVE SENSOR MONITOR =================
+// ================= 10. LIVE SENSOR MONITOR =================
 let sensorRunning = true;
 let sensorSeries = [30.2, 30.4, 30.3, 30.6, 30.8, 30.7, 30.9];
 
@@ -1806,7 +1742,7 @@ function saveSensorSnapshot() {
   alert('Data pembacaan sensor direkam ke Digital Lab Notebook!');
 }
 
-// ================= 12. SCIENTIFIC REPORT BUILDER & PDF =================
+// ================= 11. SCIENTIFIC REPORT BUILDER & PDF (SPESIFIK) =================
 function syncReportFromNotebook() {
   if (!labNotes.length) return alert('Digital Lab Notebook masih kosong.');
   const latest = labNotes[0];
@@ -1823,32 +1759,40 @@ function renderReportPreview() {
   const author = document.getElementById('rep-author').value || '[Nama Peneliti / Kelas]';
   const title = document.getElementById('rep-title').value || 'LAPORAN PRAKTIKUM BIOLOGI VIRTUAL';
   const bg = document.getElementById('rep-bg').value || 'Praktikum dilaksanakan menggunakan platform Virtual BioLab SMA untuk menguji pengaruh variabel perlakuan terhadap sistem biologis.';
-  const method = document.getElementById('rep-method').value || 'Pengaturan variabel pada simulator dan pencatatan pada instrumen digital.';
-  const discuss = document.getElementById('rep-discuss').value || 'Hasil pengamatan menunjukkan kesesuaian antara perlakuan variabel dengan konsep fisiologi dan biologi sel.';
+  const method = document.getElementById('rep-method').value || 'Pengaturan variabel bebas pada simulator, pengamatan visual/sensor real-time, dan pencatatan hasil.';
+  const discuss = document.getElementById('rep-discuss').value || 'Hasil pengamatan menunjukkan hubungan langsung antara perubahan variabel bebas terhadap respons biologis terukur sesuai teori.';
   const conc = document.getElementById('rep-conc').value || 'Hipotesis terbukti; variabel lingkungan berpengaruh signifikan terhadap aktivitas biologis yang diamati.';
-  const ref = document.getElementById('rep-ref').value;
+  const ref = document.getElementById('rep-ref').value || 'Campbell, N.A. et al. Biology. Pearson Education.';
 
-  const rowsHtml = labNotes.slice(0, 5).map((n, i) => `
-    <tr><td>${i + 1}</td><td>${n.title}</td><td>${n.result}</td><td>${n.date}</td></tr>
-  `).join('') || '<tr><td colspan="4">Belum ada data pengamatan terlampir.</td></tr>';
+  const latest = labNotes[0] || {};
+  const rowsHtml = labNotes.slice(0, 6).map((n, i) => `
+    <tr><td>${i + 1}</td><td>${n.title}</td><td>${n.problem || '-'}</td><td>${n.result || '-'}</td><td>${n.date}</td></tr>
+  `).join('') || '<tr><td colspan="5">Belum ada data pengamatan terlampir.</td></tr>';
 
   box.innerHTML = `
     <h2>${title.toUpperCase()}</h2>
-    <p><b>Peneliti / Kelompok:</b> ${author} &nbsp;|&nbsp; <b>Tanggal:</b> ${new Date().toLocaleDateString('id-ID')}</p>
+    <p><b>Peneliti / Kelompok:</b> ${author} &nbsp;|&nbsp; <b>Tanggal Praktikum:</b> ${new Date().toLocaleDateString('id-ID')}</p>
     <h4>I. Latar Belakang & Rumusan Masalah</h4>
     <p>${bg}</p>
-    <h4>II. Metode Praktikum</h4>
+    <h4>II. Hipotesis & Variabel Penelitian</h4>
+    <p><b>Hipotesis:</b> ${latest.hypothesis || 'Terdapat pengaruh nyata antara perlakuan variabel bebas terhadap respons biologis yang diamati.'}</p>
+    <ul>
+      <li><b>Variabel Bebas:</b> Parameter perlakuan yang diubah pada simulator (suhu, pH, konsentrasi, atau jenis spesimen).</li>
+      <li><b>Variabel Terikat:</b> Laju reaksi / perubahan fisiologis / struktur morfologi yang terukur.</li>
+      <li><b>Variabel Kontrol:</b> Kondisi lingkungan standar lainnya yang dijaga tetap.</li>
+    </ul>
+    <h4>III. Alat, Bahan & Metode Praktikum</h4>
     <p>${method}</p>
-    <h4>III. Tabel Data Hasil Pengamatan</h4>
+    <h4>IV. Data Hasil Pengamatan Terukur</h4>
     <table>
-      <thead><tr><th>No</th><th>Objek / Praktikum</th><th>Data Hasil Terukur</th><th>Tanggal</th></tr></thead>
+      <thead><tr><th>No</th><th>Objek / Praktikum</th><th>Rumusan</th><th>Data Hasil Terukur</th><th>Tanggal</th></tr></thead>
       <tbody>${rowsHtml}</tbody>
     </table>
-    <h4>IV. Pembahasan & Analisis</h4>
+    <h4>V. Analisis Data & Pembahasan</h4>
     <p>${discuss}</p>
-    <h4>V. Kesimpulan</h4>
+    <h4>VI. Kesimpulan</h4>
     <p>${conc}</p>
-    <h4>VI. Daftar Pustaka</h4>
+    <h4>VII. Daftar Pustaka</h4>
     <p>${ref}</p>
   `;
 }
@@ -2013,7 +1957,6 @@ function answerBioCase(caseIdx, qIdx, optIdx, btn) {
   if (badge) badge.textContent = `Skor: ${caseProgress.correct} / ${c.questions.length}`;
 }
 
-
 // ================= BOOTSTRAP =================
 populateSimDropdown('all');
 switchSimModule('fermentation');
@@ -2021,4 +1964,3 @@ saveNotesStorage();
 resetGrowthSim();
 loadBioCase(0);
 requestAnimationFrame(mainLoop);
-

@@ -9,9 +9,15 @@ const SPECIMEN_DATA = [
   { name: "Bakteriofag T4", latin: "Escherichia virus T4", category: "Virus & Fungi", size: "90 nm × 200 nm", desc: "Virus kompleks pemakan bakteri E. coli dengan kapsid ikosahedral berisi DNA untai ganda, selubung kontraktil, dan serabut ekor.", actionType: "viewer3d", actionTarget: "virus_t4" },
   { name: "Kapang Tempe (Rhizopus)", latin: "Rhizopus oryzae", category: "Virus & Fungi", size: "Hifa Ø 6–15 µm", desc: "Jamur Zygomycota tidak bersekat (senositik) dengan stolon, rizoid penembus substrat kedelai, dan sporangiofor.", actionType: "viewer3d", actionTarget: "fungi_rhizopus" },
   { name: "Ragi Roti & Fermentasi", latin: "Saccharomyces cerevisiae", category: "Virus & Fungi", size: "5–10 µm", desc: "Jamur uniseluler Ascomycota yang bereproduksi dengan tunas (budding) dan mengubah glukosa menjadi etanol serta CO2.", actionType: "growth", actionTarget: "fungi" },
-  { name: "Jamur Penicillium", latin: "Penicillium chrysogenum", category: "Virus & Fungi", size: "Konidia Ø 3–5 µm", desc: "Jamur Ascomycota berhifa sekat dengan konidiofor menyerupai kuas; penghasil antibiotik penisilin.", actionType: "viewer3d", actionTarget: "fungi_ascomycota" },
-  { name: "Parasit Malaria", latin: "Plasmodium falciparum", category: "Mikroorganisme", size: "1.5–4 µm", desc: "Protozoa Sporozoa parasit intraseluler yang menginfeksi sel hati dan eritrosit manusia melalui vektor nyamuk Anopheles.", actionType: "microscope", actionTarget: "paramecium" },
-  { name: "Tumbuhan Paku & Lumut", latin: "Nephrolepis & Bryophyta", category: "Organisme", size: "5–60 cm", desc: "Tumbuhan berspora yang mengalami pergiliran keturunan (metagenesis) antara fase gametofit dan sporofit.", actionType: "simulator", actionTarget: "taxonomy" }
+  { name: "Jamur Ascomycota (Penicillium & Peziza)", latin: "Penicillium chrysogenum / Peziza", category: "Virus & Fungi", size: "Konidia Ø 3–5 µm", desc: "Kelompok Ascomycota berhifa sekat. Spesies Penicillium menghasilkan antibiotik penisilin; tampilan 3D memperlihatkan contoh tubuh buah apotesium berkantung askus.", actionType: "viewer3d", actionTarget: "fungi_ascomycota" },
+  { name: "Parasit Malaria", latin: "Plasmodium falciparum", category: "Mikroorganisme", size: "1.5–4 µm", desc: "Protozoa Sporozoa parasit intraseluler yang menginfeksi sel hati dan eritrosit manusia melalui vektor nyamuk Anopheles. (Sediaan apus darah khusus belum tersedia di mikroskop virtual; buka Taxonomy Explorer untuk klasifikasi.)", actionType: "page", actionTarget: "taxonomy" },
+  { name: "Tumbuhan Paku & Lumut", latin: "Nephrolepis & Bryophyta", category: "Organisme", size: "5–60 cm", desc: "Tumbuhan berspora yang mengalami pergiliran keturunan (metagenesis) antara fase gametofit dan sporofit.", actionType: "page", actionTarget: "taxonomy" },
+  { name: "Virus Bersampul (Coronavirus)", latin: "SARS-CoV-2", category: "Virus & Fungi", size: "80–120 nm", desc: "Virus RNA untai tunggal beramplop lipid dengan glikoprotein Spike (S) pengikat reseptor ACE2 pada sel inang.", actionType: "viewer3d", actionTarget: "virus_covid" },
+  { name: "Bakteri Escherichia coli", latin: "Escherichia coli", category: "Mikroorganisme", size: "1–3 µm", desc: "Bakteri Gram negatif berbentuk batang dengan membran luar LPS, plasmid, pili konjugasi, dan flagela.", actionType: "viewer3d", actionTarget: "bacteria_ecoli" },
+  { name: "Jamur Tudung (Basidiomycota)", latin: "Agaricus / Pleurotus", category: "Virus & Fungi", size: "3–15 cm", desc: "Jamur makroskopis dengan tubuh buah basidiokarp (pileus, lamela, stipe, dan cincin) penghasil basidiospora.", actionType: "viewer3d", actionTarget: "fungi_basidiomycota" },
+  { name: "Sel Tumbuhan (Eukariotik)", latin: "Cellula vegetalis", category: "Sel & Organel", size: "40–120 µm", desc: "Sel berdinding selulosa kaku dengan vakuola sentral besar dan kloroplas untuk fotosintesis.", actionType: "viewer3d", actionTarget: "plant_cell" },
+  { name: "Sel Hewan (Eukariotik)", latin: "Cellula animalis", category: "Sel & Organel", size: "10–30 µm", desc: "Sel fleksibel tanpa dinding sel maupun kloroplas; dilengkapi sentriol untuk pembelahan sel.", actionType: "viewer3d", actionTarget: "animal_cell" },
+  { name: "Mitokondria", latin: "Mitochondrion", category: "Sel & Organel", size: "0.5–3 µm", desc: "Organel bermembran ganda dengan lipatan krista tempat respirasi aerob (Siklus Krebs & rantai transpor elektron).", actionType: "viewer3d", actionTarget: "mitochondria" }
 ];
 
 const MODELS_3D_INFO = {
@@ -19,19 +25,20 @@ const MODELS_3D_INFO = {
   virus_covid: { title: "Virus Bersampul (Coronavirus)", parts: ["Glikoprotein Spike (S)", "Amplop Lipid Bilayer", "Kapsid Heliks & RNA (+)"], desc: "Protein Spike berikatan dengan reseptor ACE2 sel inang untuk memulai fusi membran." },
   bacteria_ecoli: { title: "Sel Bakteri (Escherichia coli)", parts: ["Dinding Peptidoglikan & Kapsul", "Nukleoid DNA Sirkuler & Plasmid", "Flagela & Pili Konjugasi"], desc: "Sel prokariotik tanpa membran inti dengan ribosom 70S tersebar di sitoplasma." },
   fungi_rhizopus: { title: "Zygomycota (Rhizopus oryzae)", parts: ["Sporangium & Sporangiospora", "Sporangiofor & Stolon", "Rizoid Penyerap Nutrisi"], desc: "Hifa senositik tidak bersekat; berperan dalam fermentasi kedelai menjadi tempe." },
-  fungi_ascomycota: { title: "Ascomycota (Penicillium)", parts: ["Konidia (Spora Aseksual)", "Konidiofor Bercabang", "Hifa Bersekat (Septa)"], desc: "Menghasilkan metabolit sekunder antibiotik penisilin untuk menghambat bakteri." },
-  fungi_basidiomycota: { title: "Basidiomycota (Jamur Tudung)", parts: ["Pileus (Tudung) & Lamela", "Basidiospora", "Stipe (Tangkai) & Miselium"], desc: "Tubuh buah makroskopis (basidiokarp) dengan bilah insang penghasil basidiospora." },
+  fungi_ascomycota: { title: "Ascomycota (Apotesium & Askus)", parts: ["Cawan Askokarp (Apotesium)", "Kantung Askus & 8 Askospora", "Hifa Bersekat (Septa)"], desc: "Tubuh buah berbentuk cawan (apotesium) yang tersusun dari hifa bersekat dan menghasilkan askospora di dalam kantung askus (contoh genus Penicillium dikenal lewat konidiofor bercabang penghasil antibiotik)." },
+  fungi_basidiomycota: { title: "Basidiomycota (Jamur Tudung)", parts: ["Pileus (Tudung) & Lamela", "Stipe (Tangkai) & Cincin", "Miselium Vegetatif"], desc: "Tubuh buah makroskopis (basidiokarp): lamela di bawah tudung menghasilkan basidiospora, ditopang stipe bercincin di atas jaringan miselium." },
   plant_cell: { title: "Sel Tumbuhan (Eukariotik)", parts: ["Dinding Sel Selulosa", "Kloroplas (Tilakoid & Stroma)", "Vakuola Sentral & Nukleus"], desc: "Memiliki bentuk tetap berkat dinding sel selulosa dan mampu berfotosintesis." },
   animal_cell: { title: "Sel Hewan (Eukariotik)", parts: ["Membran Plasma Fosfolipid", "Nukleus & Retikulum Endoplasma", "Mitokondria & Sentriol"], desc: "Tidak memiliki dinding sel maupun plastida; memiliki sentriol untuk pembelahan sel." },
   heart_organ: { title: "Organ Jantung Manusia", parts: ["Atrium Kanan & Kiri", "Ventrikel Kanan & Kiri", "Aorta & Katup Semilunar"], desc: "Ventrikel kiri memiliki dinding miokardium paling tebal untuk memompa darah ke seluruh tubuh." },
-  mitochondria: { title: "Organel Mitokondria", parts: ["Membran Luar Permeabel", "Krista (Lipatan Membran Dalam)", "Matriks & DNA Mitokondria"], desc: "Tempat respirasi seluler aerob (siklus Krebs dan rantai transpor elektron) penghasil ATP." }
+  mitochondria: { title: "Organel Mitokondria", parts: ["Membran Luar Permeabel", "Krista (Lipatan Membran Dalam)", "Matriks & DNA Mitokondria"], desc: "Tempat respirasi seluler aerob (siklus Krebs dan rantai transpor elektron) penghasil ATP." },
+  dna_helix: { title: "Struktur Heliks Ganda DNA", parts: ["Tulang Punggung Gula–Fosfat", "Pasangan Basa A–T (2 Ikatan H)", "Pasangan Basa G–C (3 Ikatan H)"], desc: "Dua untai antiparalel (5'→3' dan 3'→5') membentuk heliks ganda dengan pasangan basa komplementer menurut aturan Chargaff." }
 };
-
 
 const BIO_CASES = [
   {
     "title": "Ledakan Alga (Eutrofikasi) di Danau Pertanian",
     "chapter": "Bab 5: Ekosistem",
+    "simTarget": "ecosystem",
     "scenario": "Warga sekitar danau melaporkan permukaan air berubah hijau pekat dan ratusan ikan mati mengambang dalam 2 minggu terakhir setelah musim pemupukan di lahan pertanian sekitar.",
     "data": [
       "Kadar Nitrat (NO₃⁻): 18 mg/L (Normal: < 2 mg/L)",
@@ -67,6 +74,8 @@ const BIO_CASES = [
   {
     "title": "Infeksi Bakteri Resisten Antibiotik di Klinik",
     "chapter": "Bab 2: Mikrobiologi",
+    "simTarget": "simulator",
+    "simTopic": "bacteria",
     "scenario": "Seorang pasien pasca-operasi mengalami infeksi luka akibat Staphylococcus aureus yang tidak membaik setelah diberi antibiotik beta-laktam dosis standar.",
     "data": [
       "Pewarnaan Gram: Kokus ungu bergerombol (Gram positif)",
@@ -90,6 +99,8 @@ const BIO_CASES = [
   {
     "title": "Kegagalan Fermentasi Tapai Singkong",
     "chapter": "Bab 1: Bioteknologi",
+    "simTarget": "simulator",
+    "simTopic": "fermentation",
     "scenario": "Kelompok praktikum membuat tapai singkong, tetapi setelah 3 hari singkong tidak menjadi manis, terasa keras, berbau asam menyengat, dan ditumbuhi jamur hitam di permukaan.",
     "data": [
       "Suhu inkubasi tercatat: 48 °C (Dekat oven lab)",
@@ -113,6 +124,8 @@ const BIO_CASES = [
   {
     "title": "Keracunan Makanan Kaleng (Clostridium botulinum)",
     "chapter": "Bab 2: Mikrobiologi",
+    "simTarget": "simulator",
+    "simTopic": "bacteria",
     "scenario": "Beberapa orang mengalami penglihatan kabur, sulit menelan, dan kelemahan otot setelah mengonsumsi makanan kaleng yang bagian tutupnya menggembung.",
     "data": [
       "Kondisi kaleng: Menggembung (tekanan gas CO₂/H₂ tinggi)",
@@ -136,6 +149,7 @@ const BIO_CASES = [
   {
     "title": "Analisis Pewarisan Sifat Thalassemia pada Keluarga",
     "chapter": "Bab 5: Genetika",
+    "simTarget": "bioinfo",
     "scenario": "Sepasang orang tua yang tampak sehat memiliki seorang anak yang didiagnosis thalassemia mayor (anemia berat karena kelainan sintesis rantai globin hemoglobin).",
     "data": [
       "Ayah: Sehat (Carrier / Heterozigot Tt)",
@@ -159,6 +173,7 @@ const BIO_CASES = [
   {
     "title": "Pemutihan Terumbu Karang (Coral Bleaching)",
     "chapter": "Bab 5: Ekosistem",
+    "simTarget": "ecosystem",
     "scenario": "Suhu laut meningkat 2,5 °C selama 3 bulan berturut-turut. Terumbu karang di perairan dangkal berubah warna dari cokelat keemasan menjadi putih pucat.",
     "data": [
       "Suhu permukaan laut: 31,2 °C (Ambang batas: 29,0 °C)",
@@ -182,6 +197,8 @@ const BIO_CASES = [
   {
     "title": "Mutasi Genetik Virus Influenza (Antigenic Drift)",
     "chapter": "Bab 2: Mikrobiologi",
+    "simTarget": "simulator",
+    "simTopic": "virus",
     "scenario": "Seseorang tetap terinfeksi flu pada musim berikutnya meskipun tahun lalu sudah divaksinasi influenza.",
     "data": [
       "Materi genetik virus: RNA bersegmen (rantai tunggal)",
@@ -205,6 +222,7 @@ const BIO_CASES = [
   {
     "title": "Gangguan Filtrasi Nefron Ginjal & Proteinuria",
     "chapter": "Bab 4: Fisiologi Manusia",
+    "simTarget": "anatomy3d",
     "scenario": "Hasil uji laboratorium urine seorang pasien menunjukkan urine berbusa dan perubahan warna ungu saat ditetesi reagen Biuret.",
     "data": [
       "Uji Biuret pada urine: Positif (+) Ungu",
@@ -228,6 +246,7 @@ const BIO_CASES = [
   {
     "title": "Defisiensi Enzim Pencernaan (Intoleransi Laktosa)",
     "chapter": "Bab 4: Fisiologi Manusia",
+    "simTarget": "anatomy3d",
     "scenario": "Seorang siswa mengalami kembung, kram perut, dan diare setiap kali meminum susu sapi segar, tetapi tidak bermasalah saat mengonsumsi yogurt.",
     "data": [
       "Kadar gas H₂ napas pasca-minum susu: Meningkat tajam (> 30 ppm)",
@@ -251,6 +270,7 @@ const BIO_CASES = [
   {
     "title": "Suksesi Hutan Ekologis Pasca-Kebakaran",
     "chapter": "Bab 5: Ekosistem",
+    "simTarget": "ecosystem",
     "scenario": "Dua tahun setelah kebakaran hutan hebat, tim peneliti memantau kembalinya vegetasi di lahan bekas terbakar yang tanahnya masih mengandung abu kaya mineral.",
     "data": [
       "Tahun ke-0: Tanah gundul tertutup abu (biji dorman masih ada di tanah)",

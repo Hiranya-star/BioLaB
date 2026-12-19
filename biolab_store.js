@@ -19,7 +19,7 @@
     scenarios: [],             // disiapkan untuk Tahap 2 (Sandbox)
     worksheets: {},            // disiapkan untuk Tahap 3 (LKPD)
     researchProjects: [],      // disiapkan untuk Tahap 3 (BioResearch)
-    badges: []                 // [{ id, title, icon, at }]
+    badges: []                 // [{ id, title, icon, desc, at }]
   };
 
   const BADGE_DEFS = {
@@ -57,7 +57,7 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(_store));
     } catch {
-      // Abaikan bila localStorage penuh atau mode privat memblokir penyimpanan
+      // Abaikan bila localStorage penuh atau diblokir mode privat
     }
   }
 
@@ -178,12 +178,9 @@
       .toUpperCase()
       .replace(/[^ATGCU]/g, '');
 
-    let detected = 'DNA_CODING';
-    if (mode === 'AUTO') {
-      detected = body.includes('U') ? 'MRNA' : 'DNA_CODING';
-    } else {
-      detected = mode;
-    }
+    const detected = mode === 'AUTO'
+      ? (body.includes('U') ? 'MRNA' : 'DNA_CODING')
+      : mode;
 
     const cleaned = detected === 'MRNA'
       ? body.replace(/T/g, 'U')
@@ -207,7 +204,6 @@
       const map = { A: 'U', T: 'A', G: 'C', C: 'G' };
       return seq.split('').map(b => map[b] || b).join('');
     }
-    // DNA coding strand (sense): sama dengan mRNA kecuali T -> U
     return seq.replace(/T/g, 'U');
   }
 
@@ -241,8 +237,12 @@
         if (startAtAug) break;
       }
     }
-    const peptide1 = codons.map(c => c.c1).join('');
-    return { codons, peptide1, foundStart, foundStop };
+    return {
+      codons,
+      peptide1: codons.map(c => c.c1).join(''),
+      foundStart,
+      foundStop
+    };
   }
 
   /* ---------- RUMUS KATALASE TUNGGAL (SINKRON DENGAN HEATMAP) ---------- */

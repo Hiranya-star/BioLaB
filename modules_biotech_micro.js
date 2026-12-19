@@ -8,40 +8,55 @@ const MODULES_BIOTECH_MICRO = {
     init() {
       this.state = {
         temp: 32, ph: 5.0, yeast: 40, sugar: 80, bubbles: [], balonR: 20,
-        particles: Array.from({ length: 24 }, () => ({
-          x: (Math.random() - 0.5) * 90,
-          y: 12 + Math.random() * 68,
-          phase: Math.random() * Math.PI * 2,
-          type: Math.random() < 0.55 ? 'glc' : 'yst'
-        }))
+        particles: [
+          ...Array.from({ length: 18 }, () => ({
+            x: (Math.random() - 0.5) * 90,
+            y: 12 + Math.random() * 68,
+            phase: Math.random() * Math.PI * 2,
+            type: 'glc'
+          })),
+          ...Array.from({ length: 18 }, () => ({
+            x: (Math.random() - 0.5) * 90,
+            y: 12 + Math.random() * 68,
+            phase: Math.random() * Math.PI * 2,
+            type: 'yst'
+          }))
+        ]
       };
       document.getElementById('dynamic-controls').innerHTML = `
         <div class="control-group">
           <div class="control-label"><span>Suhu Inkubator</span><span class="val" id="v-temp">32 °C</span></div>
           <input type="range" min="15" max="65" value="32" oninput="LAB_MODULES.fermentation.state.temp=+this.value; document.getElementById('v-temp').textContent=this.value+' °C'">
           <div class="control-label" style="margin-top:4px;"><span>Derajat Keasaman (pH)</span><span class="val" id="v-ph">5.0</span></div>
-          <input type="range" min="2" max="9" step="0.5" value="5.0" oninput="LAB_MODULES.fermentation.state.ph=+this.value; document.getElementById('v-ph').textContent=this.value">
+          <input type="range" min="2" max="9" step="0.5" value="5.0" oninput="LAB_MODULES.fermentation.state.ph=+this.value; document.getElementById('v-ph').textContent=(+this.value).toFixed(1)">
           <div class="control-label" style="margin-top:4px;"><span>Kadar Substrat Glukosa</span><span class="val" id="v-sug">80%</span></div>
           <input type="range" min="0" max="100" value="80" oninput="LAB_MODULES.fermentation.state.sugar=+this.value; document.getElementById('v-sug').textContent=this.value+'%'">
+          <div class="control-label" style="margin-top:4px;"><span>Konsentrasi Ragi</span><span class="val" id="v-yst">40%</span></div>
+          <input type="range" id="sl-yst" min="0" max="100" value="40" oninput="LAB_MODULES.fermentation.state.yeast=+this.value; document.getElementById('v-yst').textContent=this.value+'%'">
           <div class="btn-row" style="margin-top:6px;">
-            <button class="ui-btn green-active" onclick="LAB_MODULES.fermentation.state.yeast=Math.min(100, LAB_MODULES.fermentation.state.yeast+30)">🧫 Tambah Ragi (+30%)</button>
-            <button class="ui-btn" onclick="LAB_MODULES.fermentation.state.yeast=0; LAB_MODULES.fermentation.state.bubbles=[]">🔄 Kosongkan Ragi</button>
+            <button type="button" class="ui-btn green-active" onclick="const s=LAB_MODULES.fermentation.state; s.yeast=Math.min(100,s.yeast+30); const sl=document.getElementById('sl-yst'); if(sl) sl.value=Math.round(s.yeast); const lb=document.getElementById('v-yst'); if(lb) lb.textContent=Math.round(s.yeast)+'%';">🧫 Tambah Ragi (+30%)</button>
+            <button type="button" class="ui-btn" onclick="const s=LAB_MODULES.fermentation.state; s.yeast=0; s.bubbles=[]; const sl=document.getElementById('sl-yst'); if(sl) sl.value=0; const lb=document.getElementById('v-yst'); if(lb) lb.textContent='0%';">🔄 Kosongkan Ragi</button>
           </div>
         </div>`;
     },
     onHandInput(hand) {
       if (hand.isPinching || hand.tiltAngle > 0.35) {
         this.state.yeast = Math.min(100, this.state.yeast + 1.2);
+        const sl = document.getElementById('sl-yst');
+        const lb = document.getElementById('v-yst');
+        if (sl) sl.value = Math.round(this.state.yeast);
+        if (lb) lb.textContent = Math.round(this.state.yeast) + '%';
       }
     },
     update(dt, ctx, w, h) {
       const s = this.state;
+      const safeDt = Math.min(0.1, dt || 0.016);
       const t = performance.now() * 0.003;
       const tempEff = s.temp > 52 ? 0 : Math.max(0, 1 - Math.abs(s.temp - 32) / 22);
       const phEff = Math.max(0, 1 - Math.abs(s.ph - 5.0) / 3.5);
       const rate = (s.yeast / 100) * (s.sugar / 100) * tempEff * phEff * 100;
       const targetBalon = 16 + rate * 0.36;
-      s.balonR += (targetBalon - s.balonR) * Math.min(1, dt * 3);
+      s.balonR += (targetBalon - s.balonR) * Math.min(1, safeDt * 3);
 
       const cx = w / 2, cy = h / 2 + 46;
 
@@ -51,7 +66,7 @@ const MODULES_BIOTECH_MICRO = {
       ctx.fillStyle = "rgba(56,189,248,0.18)";
       ctx.fillRect(cx - 175, cy + 90, 350, 2);
 
-      // Efek uap panas bila denaturasi (>52°C)
+      // Efek uap panas bila denaturasi (>50°C)
       if (s.temp > 50) {
         ctx.strokeStyle = "rgba(248,113,113,0.35)";
         ctx.lineWidth = 2;
@@ -87,10 +102,13 @@ const MODULES_BIOTECH_MICRO = {
         ctx.fill();
       }
 
-      // Partikel glukosa (kuning) & sel ragi (krem) bergerak acak
-      s.particles.forEach((p, i) => {
-        if (p.type === 'glc' && i > s.sugar * 0.24) return;
-        if (p.type === 'yst' && s.yeast === 0) return;
+      // Partikel glukosa (kuning) & sel ragi (krem) proporsional per tipe
+      let glcDrawn = 0, ystDrawn = 0;
+      const glcLimit = Math.round((s.sugar / 100) * 18);
+      const ystLimit = Math.round((s.yeast / 100) * 18);
+      s.particles.forEach(p => {
+        if (p.type === 'glc' && glcDrawn++ >= glcLimit) return;
+        if (p.type === 'yst' && ystDrawn++ >= ystLimit) return;
         const speed = 0.5 + rate * 0.025;
         const px = cx + p.x * (0.45 + (p.y / 90) * 0.55) + Math.sin(t * speed + p.phase) * 6;
         const py = cy + p.y + Math.cos(t * speed + p.phase) * 3;
@@ -111,8 +129,8 @@ const MODULES_BIOTECH_MICRO = {
         }
       }
 
-      // Gelembung gas CO2 naik sinusoidal
-      if (rate > 3 && Math.random() < rate / 85) {
+      // Gelembung gas CO2 naik sinusoidal (stabil di semua refresh rate)
+      if (rate > 3 && Math.random() < Math.min(1, (rate / 85) * safeDt * 60)) {
         s.bubbles.push({
           x: cx + (Math.random() - 0.5) * 90,
           y: cy + 78,
@@ -122,7 +140,7 @@ const MODULES_BIOTECH_MICRO = {
       }
       ctx.fillStyle = "rgba(255,255,255,0.75)";
       s.bubbles.forEach(b => {
-        b.y -= (1.1 + rate * 0.036) * dt * 45;
+        b.y -= (1.1 + rate * 0.036) * safeDt * 45;
         b.x += Math.sin(t * 3 + b.ph) * 0.35;
         ctx.beginPath();
         ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
@@ -194,7 +212,7 @@ const MODULES_BIOTECH_MICRO = {
       return {
         m1: s.temp + " °C", m2: "pH " + s.ph.toFixed(1), m3: rate.toFixed(1) + " mL/m", m4: status, chartVal: rate,
         title: "Fermentasi Alkohol (Saccharomyces cerevisiae)",
-        desc: `Reaksi: C₆H₁₂O₆ → 2 C₂H₅OH + 2 CO₂ + 2 ATP (tanpa O₂). Enzim zimase dalam ragi bekerja optimum pada suhu 30–35°C dan pH asam ringan (4,5–5,5). Di atas 52°C protein enzim mengalami denaturasi permanen. Contoh penerapan: tapai, roti (CO₂ mengembangkan adonan), dan bioetanol. Ragi: ${s.yeast.toFixed(0)}% | Glukosa: ${s.sugar}%.`
+        desc: `Reaksi: C₆H₁₂O₆ → 2 C₂H₅OH + 2 CO₂ + 2 ATP (tanpa O₂). Enzim zimase dalam ragi bekerja optimum pada suhu 30–35°C dan pH asam ringan (4,5–5,5). Di atas 52°C protein enzim mengalami denaturasi permanen. Contoh penerapan: tapai, roti (CO₂ mengembangkan adonan), dan bioetanol. Ragi: ${Math.round(s.yeast)}% | Glukosa: ${s.sugar}%.`
       };
     }
   },
@@ -203,26 +221,33 @@ const MODULES_BIOTECH_MICRO = {
     name: "2. Uji Aktivitas Enzim Katalase (Ekstrak Hati + H2O2)",
     category: "biotech",
     m1: "Suhu Tabung", m2: "pH Larutan", m3: "Gelembung O2",
-    state: { temp: 37, ph: 7, h2o2: true, bubbles: [] },
+    state: { temp: 37, ph: 7, h2o2: true, denatured: false, bubbles: [] },
     init() {
-      this.state = { temp: 37, ph: 7, h2o2: true, bubbles: [] };
+      this.state = { temp: 37, ph: 7, h2o2: true, denatured: false, bubbles: [] };
       document.getElementById('dynamic-controls').innerHTML = `
         <div class="control-group">
           <div class="control-label"><span>Suhu Perlakuan</span><span class="val" id="v-cat-t">37 °C</span></div>
-          <input type="range" min="0" max="80" value="37" oninput="LAB_MODULES.enzyme_catalase.state.temp=+this.value; document.getElementById('v-cat-t').textContent=this.value+' °C'">
+          <input type="range" id="sl-cat-t" min="0" max="80" value="37" oninput="const s=LAB_MODULES.enzyme_catalase.state; s.temp=+this.value; if(s.temp>55) s.denatured=true; document.getElementById('v-cat-t').textContent=this.value+' °C'">
           <div class="control-label" style="margin-top:4px;"><span>pH Ekstrak Hati</span><span class="val" id="v-cat-p">7.0</span></div>
-          <input type="range" min="2" max="12" step="1" value="7" oninput="LAB_MODULES.enzyme_catalase.state.ph=+this.value; document.getElementById('v-cat-p').textContent=this.value">
+          <input type="range" min="2" max="12" step="1" value="7" oninput="LAB_MODULES.enzyme_catalase.state.ph=+this.value; document.getElementById('v-cat-p').textContent=(+this.value).toFixed(1)">
           <div class="btn-row" style="margin-top:6px;">
-            <button id="btn-cat-h2o2" class="ui-btn green-active full-btn" onclick="LAB_MODULES.enzyme_catalase.state.h2o2=!LAB_MODULES.enzyme_catalase.state.h2o2; this.textContent=LAB_MODULES.enzyme_catalase.state.h2o2?'🧪 Substrat H₂O₂: ADA':'🧪 Substrat H₂O₂: KOSONG (Kontrol)'; this.classList.toggle('green-active', LAB_MODULES.enzyme_catalase.state.h2o2);">🧪 Substrat H₂O₂: ADA</button>
+            <button type="button" id="btn-cat-h2o2" class="ui-btn green-active full-btn" onclick="const s=LAB_MODULES.enzyme_catalase.state; s.h2o2=!s.h2o2; this.textContent=s.h2o2?'🧪 Substrat H₂O₂: ADA':'🧪 Substrat H₂O₂: KOSONG (Kontrol)'; this.classList.toggle('green-active', s.h2o2);">🧪 Substrat H₂O₂: ADA</button>
           </div>
+          <button type="button" class="ui-btn amber-active full-btn" style="margin-top:5px;" onclick="const s=LAB_MODULES.enzyme_catalase.state; s.denatured=false; s.temp=37; s.bubbles=[]; const sl=document.getElementById('sl-cat-t'); if(sl) sl.value=37; const lb=document.getElementById('v-cat-t'); if(lb) lb.textContent='37 °C';">🔄 Ganti Ekstrak Hati Baru</button>
         </div>`;
     },
     update(dt, ctx, w, h) {
       const s = this.state;
+      const safeDt = Math.min(0.1, dt || 0.016);
       const t = performance.now() * 0.004;
-      const tFactor = s.temp > 55 ? 0 : Math.max(0.06, 1 - Math.abs(s.temp - 37) / 36);
-      const pFactor = Math.max(0.05, 1 - Math.abs(s.ph - 7) / 4.8);
-      const activity = s.h2o2 ? tFactor * pFactor * 100 : 0;
+      if (s.temp > 55) s.denatured = true;
+
+      const activity = window.BioLabStore
+        ? window.BioLabStore.calcCatalaseActivity(s.temp, s.ph, s.h2o2, s.denatured)
+        : (!s.h2o2 || s.denatured || s.temp > 55 ? 0 : Math.round(
+            (s.temp <= 0 ? 0.05 : s.temp <= 37 ? 0.08 + (s.temp / 37) * 0.92 : Math.max(0.1, 1 - ((s.temp - 37) / 18) * 0.9)) *
+            Math.max(0, 1 - Math.abs(s.ph - 7) / 4.8) * 100
+          ));
 
       const cx = w / 2 - 20, cy = h / 2 + 12;
 
@@ -261,15 +286,15 @@ const MODULES_BIOTECH_MICRO = {
         }
       }
 
-      // Gelembung gas keluar dari mulut tabung
-      if (activity > 25 && Math.random() < activity / 160) {
+      // Gelembung gas keluar dari mulut tabung (berbasis dt)
+      if (activity > 25 && Math.random() < Math.min(1, (activity / 160) * safeDt * 60)) {
         s.bubbles.push({ x: cx + (Math.random() - 0.5) * 28, y: cy - 105, r: 2 + Math.random() * 3 });
       }
       ctx.fillStyle = "rgba(224,242,254,0.5)";
-      s.bubbles.forEach(b => { b.y -= dt * 48; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); });
+      s.bubbles.forEach(b => { b.y -= safeDt * 48; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); });
       s.bubbles = s.bubbles.filter(b => b.y > cy - 160);
 
-      // Dinding kaca tabung reaksi melengkung + skala
+      // Dinding kaca tabung reaksi melengkung
       ctx.strokeStyle = "#cbd5e1";
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -306,31 +331,31 @@ const MODULES_BIOTECH_MICRO = {
       // Panel status sisi aktif enzim di sebelah kanan
       const px = cx + 82, py = cy - 42;
       ctx.fillStyle = "rgba(15,23,42,0.85)";
-      ctx.strokeStyle = s.temp > 55 ? "#f43f5e" : activity > 55 ? "#22c55e" : "#fbbf24";
+      ctx.strokeStyle = s.denatured ? "#f43f5e" : activity > 55 ? "#22c55e" : "#fbbf24";
       ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.roundRect(px, py, 134, 92, 10); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(px, py, 138, 92, 10); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#e2e8f0"; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("KONDISI SISI AKTIF", px + 67, py + 18);
-      if (s.temp > 55) {
+      ctx.fillText("KONDISI SISI AKTIF", px + 69, py + 18);
+      if (s.denatured) {
         ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(px + 30, py + 52); ctx.quadraticCurveTo(px + 67, py + 32, px + 104, py + 58); ctx.stroke();
-        ctx.fillStyle = "#fda4af"; ctx.fillText("Terdenaturasi (Rusak)", px + 67, py + 78);
+        ctx.beginPath(); ctx.moveTo(px + 30, py + 52); ctx.quadraticCurveTo(px + 69, py + 32, px + 108, py + 58); ctx.stroke();
+        ctx.fillStyle = "#fda4af"; ctx.fillText("Denaturasi Permanen", px + 69, py + 78);
       } else if (s.temp < 12) {
-        ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(px + 67, py + 48, 16, 0.3, Math.PI * 2 - 0.3); ctx.fill();
-        ctx.fillStyle = "#bae6fd"; ctx.fillText("Inaktif Sementara", px + 67, py + 78);
+        ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(px + 69, py + 48, 16, 0.3, Math.PI * 2 - 0.3); ctx.fill();
+        ctx.fillStyle = "#bae6fd"; ctx.fillText("Inaktif Sementara", px + 69, py + 78);
       } else if (Math.abs(s.ph - 7) >= 4) {
-        ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.ellipse(px + 67, py + 48, 22, 11, 0.4, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fde68a"; ctx.fillText("Bentuk Berubah (pH)", px + 67, py + 78);
+        ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.ellipse(px + 69, py + 48, 22, 11, 0.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fde68a"; ctx.fillText("Bentuk Berubah (pH)", px + 69, py + 78);
       } else {
-        ctx.fillStyle = "#22c55e"; ctx.beginPath(); ctx.arc(px + 67, py + 48, 16, 0.45, Math.PI * 2 - 0.45); ctx.fill();
-        ctx.fillStyle = "#86efac"; ctx.fillText("Komplemen Substrat", px + 67, py + 78);
+        ctx.fillStyle = "#22c55e"; ctx.beginPath(); ctx.arc(px + 69, py + 48, 16, 0.45, Math.PI * 2 - 0.45); ctx.fill();
+        ctx.fillStyle = "#86efac"; ctx.fillText("Komplemen Substrat", px + 69, py + 78);
       }
 
-      const status = !s.h2o2 ? "Tidak Ada H₂O₂" : s.temp > 55 ? "Denaturasi Total" : s.temp < 10 ? "Inaktif Dingin" : activity > 65 ? "Bara Menyala Terang" : "Bara Redup";
+      const status = !s.h2o2 ? "Tidak Ada H₂O₂" : s.denatured ? "Denaturasi Permanen" : s.temp < 10 ? "Inaktif Dingin" : activity > 65 ? "Bara Menyala Terang" : "Bara Redup";
       return {
-        m1: s.temp + " °C", m2: "pH " + s.ph, m3: activity.toFixed(0) + "%", m4: status, chartVal: activity,
+        m1: s.temp + " °C", m2: "pH " + s.ph.toFixed(1), m3: activity + "%", m4: status, chartVal: activity,
         title: "Enzim Katalase: 2 H₂O₂ → 2 H₂O + O₂",
-        desc: "Katalase pada peroksisom hati menguraikan hidrogen peroksida (H₂O₂) yang bersifat toksik menjadi air dan oksigen (dibuktikan dengan bara api menyala). Pada suhu >55°C struktur tersier enzim rusak permanen (denaturasi), sedangkan pada 0°C hanya tidak aktif sementara (reversibel). pH optimum katalase berada di kisaran netral (~7)."
+        desc: "Katalase pada peroksisom hati menguraikan hidrogen peroksida (H₂O₂) yang bersifat toksik menjadi air dan oksigen (dibuktikan dengan bara api menyala). Pada suhu >55°C struktur tersier enzim rusak permanen (denaturasi irreversibel) sehingga tetap 0% walau didinginkan kembali — klik 'Ganti Ekstrak Hati Baru' untuk mengulang. Pada 0°C enzim hanya inaktif sementara (reversibel)."
       };
     }
   },
@@ -349,21 +374,22 @@ const MODULES_BIOTECH_MICRO = {
           <div class="control-label" style="margin-top:4px;"><span>Kadar CO₂ (NaHCO₃)</span><span class="val" id="v-pho-c">60%</span></div>
           <input type="range" min="10" max="100" value="60" oninput="LAB_MODULES.photosynthesis.state.co2=+this.value; document.getElementById('v-pho-c').textContent=this.value+'%'">
           <div class="btn-row" style="margin-top:5px;">
-            <button class="ui-btn" onclick="LAB_MODULES.photosynthesis.state.color='white'">⚪ Putih</button>
-            <button class="ui-btn" onclick="LAB_MODULES.photosynthesis.state.color='blue'">🔵 Biru</button>
-            <button class="ui-btn" onclick="LAB_MODULES.photosynthesis.state.color='red'">🔴 Merah</button>
-            <button class="ui-btn" onclick="LAB_MODULES.photosynthesis.state.color='green'">🟢 Hijau</button>
+            <button type="button" class="ui-btn active" onclick="LAB_MODULES.photosynthesis.state.color='white'; this.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('active')); this.classList.add('active');">⚪ Putih</button>
+            <button type="button" class="ui-btn" onclick="LAB_MODULES.photosynthesis.state.color='blue'; this.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('active')); this.classList.add('active');">🔵 Biru</button>
+            <button type="button" class="ui-btn" onclick="LAB_MODULES.photosynthesis.state.color='red'; this.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('active')); this.classList.add('active');">🔴 Merah</button>
+            <button type="button" class="ui-btn" onclick="LAB_MODULES.photosynthesis.state.color='green'; this.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('active')); this.classList.add('active');">🟢 Hijau</button>
           </div>
-          <button class="ui-btn full-btn" style="margin-top:5px;" onclick="LAB_MODULES.photosynthesis.state.gasLevel=0; LAB_MODULES.photosynthesis.state.bubbles=[]">🔄 Reset Tabung Gas O₂</button>
+          <button type="button" class="ui-btn full-btn" style="margin-top:5px;" onclick="LAB_MODULES.photosynthesis.state.gasLevel=0; LAB_MODULES.photosynthesis.state.bubbles=[]">🔄 Reset Tabung Gas O₂</button>
         </div>`;
     },
     update(dt, ctx, w, h) {
       const s = this.state;
+      const safeDt = Math.min(0.1, dt || 0.016);
       const t = performance.now() * 0.002;
       const specMap = { white: 1.0, blue: 0.95, red: 0.88, green: 0.22 };
       const specFactor = specMap[s.color] || 1.0;
       const o2Rate = Math.min(s.light, s.co2 * 1.1) * specFactor;
-      s.gasLevel = Math.min(54, s.gasLevel + o2Rate * dt * 0.045);
+      s.gasLevel = Math.min(56, s.gasLevel + o2Rate * safeDt * 0.045);
 
       const cx = w / 2 + 12, cy = h / 2 + 30;
 
@@ -423,9 +449,18 @@ const MODULES_BIOTECH_MICRO = {
       ctx.moveTo(cx + 60, cy + 80); ctx.lineTo(cx + 14, cy - 20); ctx.lineTo(cx + 14, cy - 60);
       ctx.stroke();
 
-      // Tabung reaksi penampung O2 (terbalik di atas corong)
+      // Tabung reaksi penampung O2 (ter-clip rapi di dalam lengkung tabung)
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx - 16, cy - 52); ctx.lineTo(cx - 16, cy - 110);
+      ctx.arc(cx, cy - 110, 16, Math.PI, 0, false);
+      ctx.lineTo(cx + 16, cy - 52);
+      ctx.closePath();
+      ctx.clip();
       ctx.fillStyle = "rgba(241,245,249,0.85)";
-      ctx.fillRect(cx - 15, cy - 122, 30, s.gasLevel);
+      ctx.fillRect(cx - 16, cy - 126, 32, s.gasLevel);
+      ctx.restore();
+
       ctx.strokeStyle = "#cbd5e1";
       ctx.lineWidth = 2.2;
       ctx.beginPath();
@@ -435,24 +470,24 @@ const MODULES_BIOTECH_MICRO = {
       ctx.fillStyle = "#0f172a";
       ctx.font = "bold 9px sans-serif";
       ctx.textAlign = "center";
-      if (s.gasLevel > 14) ctx.fillText("O₂", cx, cy - 118 + s.gasLevel * 0.65);
+      if (s.gasLevel > 16) ctx.fillText("O₂", cx, cy - 124 + s.gasLevel * 0.65);
 
-      // Gelembung O2 naik menuju ruang gas
-      if (Math.random() < o2Rate / 85) {
+      // Gelembung O2 naik menuju ruang gas (berbasis dt)
+      if (Math.random() < Math.min(1, (o2Rate / 85) * safeDt * 60)) {
         s.bubbles.push({ x: cx + (Math.random() - 0.5) * 18, y: cy + 28 });
       }
       ctx.fillStyle = "#e0f2fe";
       s.bubbles.forEach(b => {
-        b.y -= (1.5 + o2Rate * 0.032) * dt * 45;
+        b.y -= (1.5 + o2Rate * 0.032) * safeDt * 45;
         ctx.beginPath(); ctx.arc(b.x, b.y, 2.7, 0, Math.PI * 2); ctx.fill();
       });
-      s.bubbles = s.bubbles.filter(b => b.y > cy - 118 + s.gasLevel);
+      s.bubbles = s.bubbles.filter(b => b.y > cy - 126 + s.gasLevel);
 
       const waveText = { white: "Putih (Spektrum Lengkap)", blue: "Biru (~450 nm)", red: "Merah (~660 nm)", green: "Hijau (~530 nm - Dipantulkan)" };
       const limiting = s.light < s.co2 * 0.9 ? "Faktor Pembatas: Cahaya" : s.co2 * 1.1 < s.light ? "Faktor Pembatas: CO₂" : "Seimbang";
 
       return {
-        m1: s.light + "%", m2: s.co2 + "% CO₂", m3: Math.round(o2Rate * 0.65) + " g/mnt", m4: limiting, chartVal: o2Rate,
+        m1: s.light + "%", m2: s.co2 + "% CO₂", m3: Math.round(o2Rate * 0.65) + " gel/mnt", m4: limiting, chartVal: o2Rate,
         title: `Percobaan Ingenhousz — ${waveText[s.color]}`,
         desc: `Reaksi: 6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 O₂. Klorofil a dan b menyerap spektrum biru (~450 nm) dan merah (~660 nm) paling kuat, sementara cahaya hijau dipantulkan sehingga laju gelembung O₂ turun tajam. NaHCO₃ berfungsi sebagai penyedia CO₂ terlarut. ${limiting}.`
       };
@@ -469,22 +504,23 @@ const MODULES_BIOTECH_MICRO = {
       document.getElementById('dynamic-controls').innerHTML = `
         <div class="control-group">
           <div class="btn-row">
-            <button class="ui-btn danger-active" onclick="LAB_MODULES.virus.state.mode='lytic'; LAB_MODULES.virus.state.stage=0; LAB_MODULES.virus.state.induced=false; LAB_MODULES.virus.state.playing=true;">💥 Siklus Litik</button>
-            <button class="ui-btn active" onclick="LAB_MODULES.virus.state.mode='lysogenic'; LAB_MODULES.virus.state.stage=0; LAB_MODULES.virus.state.induced=false; LAB_MODULES.virus.state.playing=true;">🧬 Siklus Lisogenik</button>
+            <button type="button" id="btn-vir-lytic" class="ui-btn danger-active active" onclick="LAB_MODULES.virus.state.mode='lytic'; LAB_MODULES.virus.state.stage=0; LAB_MODULES.virus.state.induced=false; LAB_MODULES.virus.state.playing=true; this.classList.add('active'); document.getElementById('btn-vir-lyso')?.classList.remove('active'); const pb=document.getElementById('btn-vir-play'); if(pb) pb.textContent='⏸ Pause';">💥 Siklus Litik</button>
+            <button type="button" id="btn-vir-lyso" class="ui-btn" onclick="LAB_MODULES.virus.state.mode='lysogenic'; LAB_MODULES.virus.state.stage=0; LAB_MODULES.virus.state.induced=false; LAB_MODULES.virus.state.playing=true; this.classList.add('active'); document.getElementById('btn-vir-lytic')?.classList.remove('active'); const pb=document.getElementById('btn-vir-play'); if(pb) pb.textContent='⏸ Pause';">🧬 Siklus Lisogenik</button>
           </div>
           <div class="control-label" style="margin-top:6px;"><span>Progres Tahapan</span><span class="val" id="v-vir-s">0%</span></div>
           <input type="range" id="vir-slider" min="0" max="100" value="0" oninput="LAB_MODULES.virus.state.stage=+this.value">
           <div class="btn-row" style="margin-top:6px;">
-            <button class="ui-btn" onclick="LAB_MODULES.virus.state.playing=!LAB_MODULES.virus.state.playing">⏯ Play / Pause</button>
-            <button class="ui-btn amber-active" onclick="LAB_MODULES.virus.state.mode='lytic'; LAB_MODULES.virus.state.stage=38; LAB_MODULES.virus.state.induced=true; LAB_MODULES.virus.state.playing=true;">☀️ Induksi UV → Litik</button>
-            <button class="ui-btn" onclick="LAB_MODULES.virus.state.stage=0; LAB_MODULES.virus.state.induced=false;">🔄 Ulang</button>
+            <button type="button" id="btn-vir-play" class="ui-btn" onclick="const s=LAB_MODULES.virus.state; s.playing=!s.playing; this.textContent=s.playing?'⏸ Pause':'▶ Play';">⏸ Pause</button>
+            <button type="button" class="ui-btn amber-active" onclick="const s=LAB_MODULES.virus.state; s.mode='lytic'; s.stage=38; s.induced=true; s.playing=true; document.getElementById('btn-vir-lytic')?.classList.add('active'); document.getElementById('btn-vir-lyso')?.classList.remove('active'); const pb=document.getElementById('btn-vir-play'); if(pb) pb.textContent='⏸ Pause';">☀️ Induksi UV → Litik</button>
+            <button type="button" class="ui-btn" onclick="const s=LAB_MODULES.virus.state; s.stage=0; s.induced=false;">🔄 Ulang</button>
           </div>
         </div>`;
     },
     update(dt, ctx, w, h) {
       const s = this.state;
+      const safeDt = Math.min(0.1, dt || 0.016);
       if (s.playing) {
-        s.stage = Math.min(100, s.stage + dt * 7.5);
+        s.stage = Math.min(100, s.stage + safeDt * 7.5);
         const sl = document.getElementById('vir-slider');
         if (sl) sl.value = Math.round(s.stage);
       }
@@ -492,13 +528,12 @@ const MODULES_BIOTECH_MICRO = {
       if (lbl) lbl.textContent = Math.round(s.stage) + "%";
 
       const cx = w / 2, cy = h / 2 + 18;
-      const t = performance.now() * 0.004;
       const isLytic = s.mode === "lytic";
       const isLysing = isLytic && s.stage > 82;
 
       const drawT4 = (x, y, sc = 1, empty = false, contract = false) => {
         ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
-        // 6 serabut ekor (2 kiri, 2 tengah, 2 kanan perspektif)
+        // 4 serabut ekor perspektif
         ctx.strokeStyle = "#fde047"; ctx.lineWidth = 1.8;
         [-1, -0.5, 0.5, 1].forEach(d => {
           ctx.beginPath();
@@ -512,7 +547,7 @@ const MODULES_BIOTECH_MICRO = {
         ctx.fillStyle = "#10b981"; ctx.fillRect(-4.5, -8, 9, sh);
         ctx.strokeStyle = "#064e3b"; ctx.lineWidth = 1;
         for (let yy = -4; yy < sh - 8; yy += 4) { ctx.beginPath(); ctx.moveTo(-4.5, yy); ctx.lineTo(4.5, yy); ctx.stroke(); }
-        // Lempeng dasar & jarum penusuk
+        // Lempeng dasar
         ctx.fillStyle = "#fbbf24"; ctx.fillRect(-8.5, -8 + sh, 17, 3.5);
         // Kepala ikosahedral
         ctx.fillStyle = empty ? "rgba(56,189,248,0.18)" : "#0284c7";
@@ -565,19 +600,16 @@ const MODULES_BIOTECH_MICRO = {
 
         drawCell(cx, cy, 276, 122, { brokenDNA: s.stage > 42, lysing: isLysing });
 
-        // Fag induk di puncak sel
         if (!s.induced && s.stage < 88) {
           const fagY = s.stage < 18 ? cy - 126 + s.stage * 2.5 : cy - 82;
           drawT4(cx, fagY, 1.0, s.stage > 28, s.stage > 22);
         }
-        // Injeksi DNA virus merah
         if (s.stage > 19 && s.stage < 44) {
           ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 2.6;
           const depth = Math.min(46, (s.stage - 19) * 2.0);
           ctx.beginPath(); ctx.moveTo(cx, cy - 61);
           ctx.quadraticCurveTo(cx + 8, cy - 61 + depth * 0.5, cx, cy - 61 + depth); ctx.stroke();
         }
-        // Eklifase: komponen kepala/ekor terpisah
         if (s.stage >= 42 && s.stage < 62) {
           ctx.fillStyle = "#0ea5e9";
           for (let i = 0; i < 4; i++) {
@@ -588,7 +620,6 @@ const MODULES_BIOTECH_MICRO = {
           ctx.fillStyle = "#fde047"; ctx.font = "10px sans-serif"; ctx.textAlign = "center";
           ctx.fillText("Sintesis komponen kapsid, ekor & DNA virus terpisah", cx, cy + 44);
         }
-        // Virion rakitan baru
         const virCount = s.stage >= 60 ? Math.min(8, Math.floor((s.stage - 56) / 5.5)) : 0;
         m2Text = virCount + " Virion";
         for (let i = 0; i < virCount; i++) {
@@ -600,7 +631,6 @@ const MODULES_BIOTECH_MICRO = {
         }
         descText = "Siklus Litik: (1) Adsorpsi fag T4 pada reseptor E. coli → (2) Injeksi DNA dengan kontraksi selubung ekor → (3) Eklifase: enzim virus menghancurkan DNA inang & mengambil alih ribosom untuk menyintesis komponen virus → (4) Perakitan virion baru → (5) Lisis dinding sel oleh enzim lisozim untuk melepaskan ratusan virion.";
       } else {
-        // SIKLUS LISOGENIK LENGKAP 6 TAHAP
         const lsSteps = [
           "1. Adsorpsi",
           "2. Injeksi DNA",
@@ -626,14 +656,11 @@ const MODULES_BIOTECH_MICRO = {
           }
           m2Text = s.stage >= 35 ? "1 Sel Profag" : "DNA Masuk";
         } else if (s.stage < 68) {
-          // Tahap 4: Sel memanjang, kromosom+profag bereplikasi jadi 2 & septum mulai menjepit
           const stretch = (s.stage - 52) * 2.2;
           ctx.fillStyle = "rgba(16,185,129,0.15)"; ctx.strokeStyle = "#34d399"; ctx.lineWidth = 4.5;
           ctx.beginPath(); ctx.roundRect(cx - 140 - stretch * 0.4, cy - 54, 280 + stretch * 0.8, 108, 54); ctx.fill(); ctx.stroke();
-          // Garis septum menjepit di tengah
           ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]);
           ctx.beginPath(); ctx.moveTo(cx, cy - 54); ctx.lineTo(cx, cy + 54); ctx.stroke(); ctx.setLineDash([]);
-          // Dua salinan kromosom + profag merah
           [-68, 68].forEach(dx => {
             ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3;
             ctx.beginPath(); ctx.ellipse(cx + dx, cy, 40, 22, 0.15, 0, Math.PI * 2); ctx.stroke();
@@ -642,13 +669,11 @@ const MODULES_BIOTECH_MICRO = {
           });
           m2Text = "2 Profag (Duplikasi)";
         } else if (s.stage < 84) {
-          // Tahap 5: 2 sel anakan terpisah penuh
           const sep = Math.min(82, 54 + (s.stage - 68) * 1.8);
           drawCell(cx - sep, cy, 134, 86, { profag: true, lisogen: true });
           drawCell(cx + sep, cy, 134, 86, { profag: true, lisogen: true });
           m2Text = "2 Sel Lisogenik";
         } else {
-          // Tahap 6: Koloni 4 sel anakan seluruhnya mewarisi profag + indikator UV
           [[-92, -40], [92, -40], [-92, 42], [92, 42]].forEach(([dx, dy]) => {
             drawCell(cx + dx, cy + dy, 126, 62, { profag: true, lisogen: true });
           });
@@ -673,7 +698,7 @@ const MODULES_BIOTECH_MICRO = {
       ctx.fillStyle = "#f43f5e"; ctx.fillText("■ DNA Virus / Profag", 96, 18);
 
       return {
-        m1: m1Text.split(" ")[0] + " " + (m1Text.split(" ")[1] || ""),
+        m1: m1Text,
         m2: m2Text,
         m3: isLysing ? "0% (Lisis)" : "100% (Utuh)",
         m4: isLytic ? "Litik" : "Lisogenik",
@@ -694,27 +719,29 @@ const MODULES_BIOTECH_MICRO = {
       document.getElementById('dynamic-controls').innerHTML = `
         <div class="control-group">
           <div class="btn-row">
-            <button class="ui-btn active" onclick="LAB_MODULES.bacteria.state.type='gram_pos'">🟣 Gram +</button>
-            <button class="ui-btn danger-active" onclick="LAB_MODULES.bacteria.state.type='gram_neg'">🔴 Gram -</button>
-            <button class="ui-btn amber-active" onclick="LAB_MODULES.bacteria.state.type='archaea'">🌋 Archaea</button>
+            <button type="button" class="ui-btn active" onclick="LAB_MODULES.bacteria.state.type='gram_pos'; this.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('active')); this.classList.add('active');">🟣 Gram +</button>
+            <button type="button" class="ui-btn danger-active" onclick="LAB_MODULES.bacteria.state.type='gram_neg'; this.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('active')); this.classList.add('active');">🔴 Gram -</button>
+            <button type="button" class="ui-btn amber-active" onclick="LAB_MODULES.bacteria.state.type='archaea'; LAB_MODULES.bacteria.state.autoStain=false; this.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('active')); this.classList.add('active');">🌋 Archaea</button>
           </div>
           <div class="control-label" style="margin-top:6px;"><span>Tahap Pewarnaan Gram</span><span class="val" id="v-bac-st">4/4 Safranin</span></div>
-          <div class="btn-row" style="margin-top:4px; flex-wrap:wrap;">
-            <button class="ui-btn" onclick="LAB_MODULES.bacteria.state.stainStep=0; LAB_MODULES.bacteria.state.autoStain=false;">0. Asli</button>
-            <button class="ui-btn" onclick="LAB_MODULES.bacteria.state.stainStep=1; LAB_MODULES.bacteria.state.autoStain=false;">1. Violet</button>
-            <button class="ui-btn" onclick="LAB_MODULES.bacteria.state.stainStep=2; LAB_MODULES.bacteria.state.autoStain=false;">2. Iodin</button>
-            <button class="ui-btn" onclick="LAB_MODULES.bacteria.state.stainStep=3; LAB_MODULES.bacteria.state.autoStain=false;">3. Alkohol</button>
-            <button class="ui-btn" onclick="LAB_MODULES.bacteria.state.stainStep=4; LAB_MODULES.bacteria.state.autoStain=false;">4. Safranin</button>
+          <div class="btn-row" id="bac-stain-row" style="margin-top:4px; flex-wrap:wrap;">
+            <button type="button" class="ui-btn" data-step="0" onclick="LAB_MODULES.bacteria.state.stainStep=0; LAB_MODULES.bacteria.state.autoStain=false;">0. Asli</button>
+            <button type="button" class="ui-btn" data-step="1" onclick="LAB_MODULES.bacteria.state.stainStep=1; LAB_MODULES.bacteria.state.autoStain=false;">1. Violet</button>
+            <button type="button" class="ui-btn" data-step="2" onclick="LAB_MODULES.bacteria.state.stainStep=2; LAB_MODULES.bacteria.state.autoStain=false;">2. Iodin</button>
+            <button type="button" class="ui-btn" data-step="3" onclick="LAB_MODULES.bacteria.state.stainStep=3; LAB_MODULES.bacteria.state.autoStain=false;">3. Alkohol</button>
+            <button type="button" class="ui-btn active" data-step="4" onclick="LAB_MODULES.bacteria.state.stainStep=4; LAB_MODULES.bacteria.state.autoStain=false;">4. Safranin</button>
           </div>
-          <button class="ui-btn green-active full-btn" style="margin-top:4px;" onclick="LAB_MODULES.bacteria.state.stainStep=0; LAB_MODULES.bacteria.state.autoStain=true; LAB_MODULES.bacteria.state.stainTimer=0;">▶ Jalankan Urutan Pewarnaan Otomatis</button>
+          <button type="button" class="ui-btn green-active full-btn" style="margin-top:4px;" onclick="const s=LAB_MODULES.bacteria.state; if(s.type==='archaea'){return;} s.stainStep=0; s.autoStain=true; s.stainTimer=0;">▶ Jalankan Urutan Pewarnaan Otomatis</button>
           <div class="control-label" style="margin-top:6px;"><span>Suhu Lingkungan</span><span class="val" id="v-bac-t">37 °C</span></div>
           <input type="range" min="10" max="105" value="37" oninput="LAB_MODULES.bacteria.state.temp=+this.value; document.getElementById('v-bac-t').textContent=this.value+' °C'">
         </div>`;
     },
     update(dt, ctx, w, h) {
       const s = this.state;
+      const safeDt = Math.min(0.1, dt || 0.016);
+      if (s.type === "archaea") s.autoStain = false;
       if (s.autoStain) {
-        s.stainTimer += dt;
+        s.stainTimer += safeDt;
         if (s.stainTimer >= 1.5) {
           s.stainTimer = 0;
           if (s.stainStep < 4) s.stainStep++; else s.autoStain = false;
@@ -723,6 +750,9 @@ const MODULES_BIOTECH_MICRO = {
       const stepLabels = ["0/4 Tanpa Pewarna", "1/4 Kristal Violet", "2/4 Iodin (Mordan)", "3/4 Dekolorisasi Alkohol", "4/4 Safranin"];
       const sl = document.getElementById('v-bac-st');
       if (sl) sl.textContent = s.type === "archaea" ? "Uji Ekstremofil" : stepLabels[s.stainStep];
+      document.querySelectorAll('#bac-stain-row button').forEach(b => {
+        b.classList.toggle('active', s.type !== 'archaea' && Number(b.dataset.step) === s.stainStep);
+      });
 
       const cx = w / 2, cy = h / 2 - 42;
       const t = performance.now() * 0.005;
@@ -834,7 +864,7 @@ const MODULES_BIOTECH_MICRO = {
       const detailByType = {
         gram_pos: `${stainNotes[s.stainStep]} Dinding peptidoglikan tebal (20–80 nm) rentan antibiotik beta-laktam (penisilin). Contoh: Staphylococcus aureus, Bacillus subtilis.`,
         gram_neg: `${stainNotes[s.stainStep]} Membran luar lipopolisakarida (LPS) melindungi peptidoglikan tipis (2–7 nm) sehingga relatif lebih tahan penisilin & menghasilkan endotoksin. Contoh: Escherichia coli, Salmonella typhi.`,
-        archaea: "Archaea bukan bakteri sejati: tidak punya peptidoglikan melainkan pseudopeptidoglikan/S-layer, dan ikatan ETER pada lipid membrannya tahan suhu ekstrem (>90°C), asam kuat, atau kadar garam tinggi. Contoh: Thermus aquaticus (sumber enzim Taq polimerase PCR) & Halobacterium."
+        archaea: "Archaea bukan bakteri sejati: tidak punya peptidoglikan melainkan pseudopeptidoglikan/S-layer, dan ikatan ETER pada lipid membrannya tahan suhu ekstrem (>90°C), asam kuat, atau kadar garam tinggi. Contoh: Pyrococcus furiosus (sumber enzim Pfu polimerase PCR berketelitian tinggi) & Halobacterium. Catatan: Thermus aquaticus (sumber Taq polimerase) tergolong domain Bacteria, bukan Archaea."
       };
 
       const survive = s.type === "archaea" ? (s.temp > 55 ? 100 : 50) : (s.temp < 58 ? 95 : 10);
@@ -854,15 +884,15 @@ const MODULES_BIOTECH_MICRO = {
     name: "6. Keragaman Protista Air Tawar (Amoeba, Paramecium, Euglena)",
     category: "micro",
     m1: "Spesimen", m2: "Alat Gerak", m3: "Fototaksis",
-    state: { org: "paramecium", light: 70, pos: 0 },
+    state: { org: "paramecium", light: 70, pos: null },
     init() {
-      this.state = { org: "paramecium", light: 70, pos: 0 };
+      this.state = { org: "paramecium", light: 70, pos: null };
       document.getElementById('dynamic-controls').innerHTML = `
         <div class="control-group">
           <div class="btn-row">
-            <button class="ui-btn active" onclick="LAB_MODULES.protista.state.org='paramecium'">Paramecium</button>
-            <button class="ui-btn green-active" onclick="LAB_MODULES.protista.state.org='euglena'">Euglena</button>
-            <button class="ui-btn amber-active" onclick="LAB_MODULES.protista.state.org='amoeba'">Amoeba</button>
+            <button type="button" class="ui-btn active" onclick="LAB_MODULES.protista.state.org='paramecium'; this.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('active')); this.classList.add('active');">Paramecium</button>
+            <button type="button" class="ui-btn green-active" onclick="LAB_MODULES.protista.state.org='euglena'; this.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('active')); this.classList.add('active');">Euglena</button>
+            <button type="button" class="ui-btn amber-active" onclick="LAB_MODULES.protista.state.org='amoeba'; this.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('active')); this.classList.add('active');">Amoeba</button>
           </div>
           <div class="control-label" style="margin-top:6px;"><span>Intensitas Cahaya Kanan</span><span class="val" id="v-pro-l">70%</span></div>
           <input type="range" min="0" max="100" value="70" oninput="LAB_MODULES.protista.state.light=+this.value; document.getElementById('v-pro-l').textContent=this.value+'%'">
@@ -870,6 +900,7 @@ const MODULES_BIOTECH_MICRO = {
     },
     update(dt, ctx, w, h) {
       const s = this.state;
+      const safeDt = Math.min(0.1, dt || 0.016);
       const t = performance.now() * 0.005;
       const cy = h / 2;
 
@@ -893,8 +924,11 @@ const MODULES_BIOTECH_MICRO = {
       ctx.fillStyle = "#cbd5e1"; ctx.font = "10px monospace"; ctx.textAlign = "center";
       ctx.fillText("50 µm", w / 2 - 95, h - 29);
 
-      const targetX = s.org === "euglena" ? (w / 2) + (s.light - 50) * 1.9 : w / 2 + Math.sin(t * 0.35) * 42;
-      s.pos += (targetX - (s.pos || w / 2)) * dt * 2.2;
+      if (s.pos === null) s.pos = w / 2;
+      const targetX = s.org === "euglena"
+        ? (s.light <= 5 ? w / 2 + Math.sin(t * 0.35) * 32 : w / 2 + (s.light - 50) * 1.9)
+        : w / 2 + Math.sin(t * 0.35) * 42;
+      s.pos += (targetX - s.pos) * Math.min(1, safeDt * 2.2);
 
       ctx.save(); ctx.translate(s.pos, cy);
       if (s.org === "paramecium") {
@@ -961,12 +995,12 @@ const MODULES_BIOTECH_MICRO = {
 
       const infoMap = {
         paramecium: ["Silia", "Ciliata — Heterotrof", "Paramecium caudatum bergerak menggunakan ribuan silia, makan lewat lekuk mulut (oral groove), mengatur keseimbangan air memakai 2 vakuola kontraktil berbentuk bintang, dan memiliki makronukleus serta mikronukleus."],
-        euglena: ["Flagela + Stigma", "Flagellata — Miksotrof", "Euglena viridis memiliki kloroplas (fotosintesis) sekaligus dapat menyerap zat organik. Bintik mata (stigma merah) mendeteksi cahaya sehingga Euglena bergerak menuju cahaya (fototaksis positif)."],
+        euglena: ["Flagela + Stigma", "Flagellata — Miksotrof", "Euglena viridis memiliki kloroplas (fotosintesis) sekaligus dapat menyerap zat organik. Bintik mata (stigma merah) mendeteksi cahaya sehingga Euglena bergerak menuju cahaya (fototaksis positif). Saat gelap, Euglena bergerak acak di sekitar pusat lapang pandang."],
         amoeba: ["Pseudopodia", "Rhizopoda — Heterotrof", "Amoeba proteus bergerak & menelan mangsa (fagositosis) menggunakan juluran sitoplasma (kaki semu/pseudopodia), dilengkapi vakuola makanan serta vakuola kontraktil."]
       };
       const cur = infoMap[s.org];
       return {
-        m1: s.org.toUpperCase(), m2: cur[0], m3: s.org === "euglena" ? "Positif" : "Netral", m4: cur[1], chartVal: s.light,
+        m1: s.org.toUpperCase(), m2: cur[0], m3: s.org === "euglena" ? (s.light <= 5 ? "Acak (Gelap)" : "Positif") : "Netral", m4: cur[1], chartVal: s.light,
         title: `Protista: ${s.org.charAt(0).toUpperCase() + s.org.slice(1)}`,
         desc: cur[2]
       };
@@ -987,17 +1021,17 @@ const MODULES_BIOTECH_MICRO = {
           <div class="control-label" style="margin-top:4px;"><span>Lama Inkubasi</span><span class="val" id="v-fun-d">4 Hari</span></div>
           <input type="range" min="1" max="7" value="4" oninput="LAB_MODULES.fungi.state.days=+this.value; document.getElementById('v-fun-d').textContent=this.value+' Hari'">
           <div class="btn-row" style="margin-top:6px;">
-            <button class="ui-btn active" onclick="LAB_MODULES.fungi.state.targetBac='gram_pos'">🟣 Uji Gram +</button>
-            <button class="ui-btn danger-active" onclick="LAB_MODULES.fungi.state.targetBac='gram_neg'">🔴 Uji Gram -</button>
+            <button type="button" class="ui-btn active" onclick="LAB_MODULES.fungi.state.targetBac='gram_pos'; this.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('active')); this.classList.add('active');">🟣 Uji Gram +</button>
+            <button type="button" class="ui-btn danger-active" onclick="LAB_MODULES.fungi.state.targetBac='gram_neg'; this.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('active')); this.classList.add('active');">🔴 Uji Gram -</button>
           </div>
-          <button class="ui-btn green-active full-btn" style="margin-top:5px;" onclick="LAB_MODULES.fungi.state.penicillin=!LAB_MODULES.fungi.state.penicillin">💊 Toggle Koloni Penicillium</button>
+          <button type="button" class="ui-btn green-active full-btn" style="margin-top:5px;" onclick="const s=LAB_MODULES.fungi.state; s.penicillin=!s.penicillin; this.textContent=s.penicillin?'💊 Koloni Penicillium: AKTIF':'💊 Koloni Penicillium: NONAKTIF'; this.classList.toggle('green-active', s.penicillin);">💊 Koloni Penicillium: AKTIF</button>
         </div>`;
     },
     update(dt, ctx, w, h) {
       const s = this.state;
       const cx = w / 2, cy = h / 2;
 
-      // Cawan petri kaca + media nutrien agar
+      // Cawan petri kaca + media nutrien agar (Ø standar 90 mm)
       ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.arc(cx, cy, 130, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
@@ -1005,12 +1039,13 @@ const MODULES_BIOTECH_MICRO = {
       ctx.fillStyle = s.targetBac === "gram_pos" ? "rgba(250,204,21,0.3)" : "rgba(244,63,94,0.22)";
       ctx.beginPath(); ctx.arc(cx, cy, 122, 0, Math.PI * 2); ctx.fill();
 
-      // Titik-titik koloni bakteri merata
+      // Titik-titik koloni bakteri merata (diameter zona maks 84 mm di dalam cawan 90 mm)
       ctx.fillStyle = s.targetBac === "gram_pos" ? "rgba(253,224,71,0.55)" : "rgba(251,113,133,0.45)";
       const effHum = s.hum / 100;
       const bacFactor = s.targetBac === "gram_pos" ? 1.0 : 0.38;
-      const zoneMm = s.penicillin ? Math.round((16 + s.days * 6.5) * effHum * bacFactor) : 0;
-      const zonePx = zoneMm * 1.45;
+      const rawZoneRadiusMm = s.penicillin ? (10 + s.days * 4.5) * effHum * bacFactor : 0;
+      const zoneMm = Math.min(42, Math.round(rawZoneRadiusMm));
+      const zonePx = Math.min(92, zoneMm * 2.1);
 
       for (let i = 0; i < 65; i++) {
         const a = (i * 2.399);
@@ -1027,7 +1062,7 @@ const MODULES_BIOTECH_MICRO = {
         ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
 
         // Hifa bercabang radial
-        const moldR = Math.max(10, 8 + s.days * 2.4 * effHum);
+        const moldR = Math.max(10, Math.min(zonePx - 6, 8 + s.days * 2.2 * effHum));
         ctx.strokeStyle = "rgba(248,250,252,0.85)"; ctx.lineWidth = 1.3;
         for (let i = 0; i < 16; i++) {
           const a = (i * Math.PI * 2) / 16;
@@ -1037,17 +1072,18 @@ const MODULES_BIOTECH_MICRO = {
         ctx.fillStyle = "#0d9488"; ctx.beginPath(); ctx.arc(cx, cy, Math.max(6, moldR - 3), 0, Math.PI * 2); ctx.fill();
 
         // Penggaris ukur diameter zona bening
+        const rulerY = Math.min(h - 28, cy + zonePx + 10);
         ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(cx - zonePx, cy + zonePx + 10); ctx.lineTo(cx + zonePx, cy + zonePx + 10); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx - zonePx, rulerY); ctx.lineTo(cx + zonePx, rulerY); ctx.stroke();
         ctx.fillStyle = "#fde047"; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText(`Diameter ≈ ${zoneMm * 2} mm`, cx, cy + zonePx + 24);
+        ctx.fillText(`Diameter ≈ ${zoneMm * 2} mm`, cx, Math.min(h - 12, rulerY + 14));
       }
 
       const status = !s.penicillin ? "Bakteri Tumbuh Merata" : zoneMm > 28 ? "Daya Hambat Sangat Kuat" : zoneMm > 14 ? "Daya Hambat Sedang" : "Daya Hambat Lemah";
       return {
-        m1: s.hum + "%", m2: (zoneMm * 2) + " mm", m3: s.days + " Hari", m4: status, chartVal: zoneMm * 2,
-        title: `Antibiosis Penicillium notatum vs ${s.targetBac === "gram_pos" ? "Bakteri Gram +" : "Bakteri Gram -"}`,
-        desc: "Jamur Penicillium notatum mensekresikan antibiotik penisilin (cincin beta-laktam) yang menghambat ikatan silang peptidoglikan dinding sel bakteri. Pada bakteri Gram+ (Staphylococcus aureus) zona bening jauh lebih lebar dibanding Gram- (E. coli) karena Gram- memiliki membran luar LPS pelindung."
+        m1: s.hum + "%", m2: (zoneMm * 2) + " mm", m3: s.days + " Hari", m4: status, chartVal: Math.min(100, Math.round((zoneMm / 42) * 100)),
+        title: `Antibiosis Penicillium rubens/chrysogenum vs ${s.targetBac === "gram_pos" ? "Bakteri Gram +" : "Bakteri Gram -"}`,
+        desc: "Jamur Penicillium (galur historis Fleming dulunya disebut P. notatum, kini diklasifikasikan P. rubens; produksi industri memakai P. chrysogenum) mensekresikan antibiotik penisilin (cincin beta-laktam) yang menghambat ikatan silang peptidoglikan dinding sel bakteri. Pada bakteri Gram+ (Staphylococcus aureus) zona bening jauh lebih lebar dibanding Gram- (E. coli) karena Gram- memiliki membran luar LPS pelindung. Skala cawan Petri standar: 90 mm."
       };
     }
   }

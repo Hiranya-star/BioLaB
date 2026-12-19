@@ -1,3 +1,5 @@
+//app.js up
+
 
 // ================= INISIALISASI GLOBAL =================
 const LAB_MODULES = Object.assign({}, MODULES_BIOTECH_MICRO, MODULES_CELL_PHYSIO_GEN);
@@ -657,6 +659,129 @@ function draw3DViewer(dt) {
     ctx.stroke();
     ctx.restore();
     drawLabel(0, 96, capY - 24);
+  }
+
+  // ================= 3C. JAMUR ZYGOMYCOTA (RHIZOPUS STOLONIFER) =================
+  else if (m.includes('zygo') || m.includes('rhizopus')) {
+    const sel0 = v3dState.selectedPart === 0; // Sporangium & Kolumela
+    const sel1 = v3dState.selectedPart === 1; // Sporangiofor & Stolon
+    const sel2 = v3dState.selectedPart === 2; // Rizoid
+
+    // Lapisan substrat (roti / media lembap) di bawah stolon
+    ctx.fillStyle = 'rgba(120, 53, 15, 0.28)';
+    ctx.strokeStyle = 'rgba(217, 119, 6, 0.5)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(-146, 62, 292, 62, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    // Stolon (hifa mendatar melengkung di permukaan substrat)
+    ctx.strokeStyle = sel1 ? '#f43f5e' : '#f1f5f9';
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.moveTo(-132, 60);
+    ctx.quadraticCurveTo(-36, 48, 0, 58);
+    ctx.quadraticCurveTo(46, 46, 132, 60);
+    ctx.stroke();
+
+    // Rizoid (hifa akar semu bercabang masuk ke substrat di tiap simpul)
+    ctx.strokeStyle = sel2 ? '#f43f5e' : '#cbd5e1';
+    ctx.lineWidth = 2.1;
+    [-76, 4, 78].forEach(rxPos => {
+      [-26, -13, 0, 13, 26].forEach(dx => {
+        ctx.beginPath();
+        ctx.moveTo(rxPos, 60);
+        ctx.quadraticCurveTo(rxPos + dx * 0.65, 84, rxPos + dx * 1.45, 110 + (Math.abs(dx) % 10));
+        ctx.stroke();
+      });
+    });
+    drawLabel(2, 106, 104);
+
+    // 3 Sporangiofor (tangkai tegak) + Apofisis + Sporangium bulat + Kolumela
+    [[-76, -34, 24, false], [4, -64, 30, true], [78, -28, 22, false]].forEach(([sx, baseTop, rad, burst], idx) => {
+      const topY = baseTop - exp * 0.42 + Math.sin(ry + idx) * 2.5;
+      ctx.strokeStyle = sel1 ? '#f43f5e' : '#f8fafc';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(sx, 58);
+      ctx.lineTo(sx, topY + rad * 0.72);
+      ctx.stroke();
+
+      // Apofisis (pangkal corong di bawah sporangium)
+      ctx.fillStyle = sel1 ? '#fb7185' : '#94a3b8';
+      ctx.beginPath();
+      ctx.moveTo(sx - 4, topY + rad * 0.9);
+      ctx.lineTo(sx + 4, topY + rad * 0.9);
+      ctx.lineTo(sx + rad * 0.42, topY + rad * 0.45);
+      ctx.lineTo(sx - rad * 0.42, topY + rad * 0.45);
+      ctx.closePath();
+      ctx.fill();
+
+      // Kantung Sporangium bulat gelap (tengah sedikit pecah melepas spora)
+      const sg = ctx.createRadialGradient(sx - 6, topY - 7, 4, sx, topY, rad);
+      sg.addColorStop(0, sel0 ? '#fda4af' : '#475569');
+      sg.addColorStop(1, sel0 ? '#9f1239' : '#0f172a');
+      ctx.fillStyle = sg;
+      ctx.strokeStyle = sel0 ? '#fda4af' : '#cbd5e1';
+      ctx.lineWidth = sel0 ? 2.4 : 1.4;
+      ctx.beginPath();
+      if (burst) {
+        ctx.arc(sx, topY, rad, -Math.PI * 0.15, Math.PI * 1.15, false);
+        ctx.closePath();
+      } else {
+        ctx.arc(sx, topY, rad, 0, Math.PI * 2);
+      }
+      ctx.fill();
+      ctx.stroke();
+
+      // Kolumela kubah di dalam sporangium
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.55)';
+      ctx.beginPath();
+      ctx.arc(sx, topY + rad * 0.42, rad * 0.44, Math.PI, 0);
+      ctx.fill();
+
+      // Spora di dalam sporangium
+      ctx.fillStyle = '#fde047';
+      for (let s = 0; s < 10; s++) {
+        const a = (s * Math.PI * 2) / 10 + ry * 0.5;
+        const sr = rad * 0.62;
+        ctx.beginPath();
+        ctx.arc(sx + Math.cos(a) * sr, topY + Math.sin(a) * sr * 0.68 - 2, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Spora beterbangan dari sporangium tengah yang pecah
+      if (burst) {
+        for (let f = 0; f < 8; f++) {
+          const fa = -Math.PI * 0.85 + f * 0.24;
+          const dist = rad + 10 + ((ry * 22 + f * 9) % 28);
+          ctx.fillStyle = 'rgba(253,224,71,0.85)';
+          ctx.beginPath();
+          ctx.arc(sx + Math.cos(fa) * dist, topY + Math.sin(fa) * dist * 0.75, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    });
+
+    // Zigosporangium berduri (reproduksi seksual khas Zygomycota di sisi kanan)
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(-124, 16); ctx.lineTo(-102, 16); ctx.stroke(); // Suspensor hifa
+    ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (let k = 0; k < 16; k++) {
+      const a = (k * Math.PI * 2) / 16;
+      const r = k % 2 === 0 ? 15 : 11;
+      const zx = -114 + Math.cos(a) * r, zy = 16 + Math.sin(a) * r;
+      if (k === 0) ctx.moveTo(zx, zy); else ctx.lineTo(zx, zy);
+    }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Zigosporangium', -114, -6);
+
+    drawLabel(0, 108, -32);
+    drawLabel(1, 112, 34);
   }
 
   // ================= 4. SEL TUMBUHAN =================
